@@ -139,9 +139,9 @@ class Finding(BaseModel):
     """One verdict for one characteristic."""
 
     characteristic: Characteristic
-    verdict: Verdict
     evidence: list[Evidence] = Field(default_factory=list)
     rationale: str
+    verdict: Verdict
 
     @model_validator(mode="after")
     def _pass_or_fail_needs_evidence(self) -> Self:
