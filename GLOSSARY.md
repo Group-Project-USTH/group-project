@@ -1,7 +1,7 @@
 # Maintainability evaluation
 
-A DeepAgents agent that evaluates the maintainability of code under test (ISO/IEC 25010),
-one characteristic at a time.
+A Claude Code plugin that evaluates the maintainability of Python code (ISO/IEC 25010), one
+Characteristic at a time.
 
 ## Language
 
@@ -68,15 +68,11 @@ _Avoid_: expert, labeller, annotator
 
 **Approach**:
 One way of giving Verdicts on the Evaluation set, scored against the Raters' consensus: size
-only, Ratings only, the DeepAgents agent, or the Claude Code skill.
+only, Ratings only, the Claude Code skill, or the DeepAgents agent (removed, but its recorded
+Findings are still scored).
 _Avoid_: baseline, executor, method, strategy
 
 **Run**:
-One evaluation of one characteristic by the agent, identified by a `run_id` and traced in
-Langfuse.
+One evaluation of one file of the Evaluation set by one Approach, giving a Finding per
+Characteristic. Repeating it on the same file measures stability.
 _Avoid_: job, execution, trial
-
-## Version is ambiguous
-
-Say which one: the agent prompt version is `PROMPT_VERSION`; the version of our code is the
-Langfuse release.

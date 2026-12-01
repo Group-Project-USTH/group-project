@@ -6,13 +6,12 @@ Goal: a layout that is easy to navigate, scale and maintain.
 
 | Path | Holds |
 |---|---|
-| `backend/` | the Python project (own `pyproject.toml`, `uv.lock`, `.env`) |
+| `backend/` | the Python project (own `pyproject.toml`, `uv.lock`) |
 | `backend/src/maintainability_lens/` | the only Python package (src layout) |
 | `backend/tests/` | mirrors `backend/src/maintainability_lens/` |
-| `backend/evaluation/` | phase 4 data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, later Raters' and the tool's Verdicts |
+| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, later Raters' and the tool's Verdicts |
 | `.claude-plugin/` | `marketplace.json` and `plugin.json`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
 | `plugin/` | the plugin's own skills (later agents and hooks); `.claude/skills/` stays for third-party skills |
-| `frontend/` | the web chat UI (not started); its own toolchain, never imports the backend |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
 | `docs/` | skill config in `docs/agents/`; later `architecture.md`, ADRs in `docs/adr/`, research notes in `docs/research/`, the Raters' protocol and the Rating calibration in `docs/evaluation/` |
 | `.github/` | CI, Dependabot, PR template, rulesets |
@@ -23,13 +22,11 @@ research note (from the `research` skill) as `docs/research/<topic>.md`. Don't
 pre-create empty folders.
 
 Backend paths below are relative to `backend/src/maintainability_lens/`. Repo-wide things
-(docs, scripts, CI, the glossary) stay at the root; anything that belongs to one side goes
-in `backend/` or `frontend/`.
+(docs, scripts, CI, the glossary) stay at the root; the plugin's skills, agents and hooks go
+in `plugin/`; Python goes in `backend/`.
 
 ## Organise by domain, not by technical layer
 
-- `agent/`: the DeepAgents agent (`deep_agent.py`) and its read-only file backend
-  (`read_only_filesystem_backend.py`).
 - `measures/`: Measures computed from the code, never by the LLM. `measure_project()` in
   `project_measures.py` is the entry point; `python_units.py` lists the units (functions and
   methods) from `ast`; one module per tool (`function_measures.py` for lizard,
@@ -44,10 +41,11 @@ in `backend/` or `frontend/`.
   `risk_profiles.py` holds the risk bands, `system_property_ratings.py` the Rating tables
   (published and calibrated), `characteristic_ratings.py` the mapping onto Characteristics; every
   threshold is a constant citing its source.
-- `evaluation/`: the phase 4 harness. `evaluation_set.py` loads the Evaluation set and checks
-  out each project at its pinned commit; one module per Approach (`size_only.py`,
-  `ratings_only.py`, `claude_code_skill.py`, `deepagents_agent.py`) turns a file into
-  Findings; `recorded_findings.py` appends them to JSONL;
+- `evaluation/`: the evaluation harness. `evaluation_set.py` loads the Evaluation set and
+  checks out each project at its pinned commit; one module per runnable Approach
+  (`size_only.py`, `ratings_only.py`, `claude_code_skill.py`) turns a file into Findings;
+  `recorded_findings.py` appends them to JSONL and loads them back, including the removed
+  DeepAgents agent's;
   `approach_runs.py` runs an Approach over the set and skips what is already recorded;
   `rater_verdicts.py` loads the Raters' Verdicts, `agreement.py` holds Krippendorff's alpha and
   the consensus rule, `evaluation_scores.py` scores every Approach, `score_report.py` prints it,
@@ -58,23 +56,13 @@ in `backend/` or `frontend/`.
 - `mcp_server.py`: the MCP server (`maintainability-lens mcp`, stdio) that serves the
   Measures and Ratings to Claude Code. MCP only: the work happens in `measures/` and
   `ratings/`.
-- `api/`: the FastAPI app, laid out as in FastAPI's
-  [Bigger Applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/) guide.
-  HTTP only: the work happens in the packages it calls.
-  - `main.py`: `create_app()` builds the app and includes every router.
-  - `routers/`: one module per area (`health.py`, ...), each with its own
-    `APIRouter(prefix="/<area>", tags=["<area>"])`. Import the module, not its `router`
-    (`from maintainability_lens.api.routers import health`, then `health.router`), so the
-    `router` names never collide.
-  - `dependencies.py`: dependencies shared by several routers (settings, auth). Create it
-    with the first one.
-- `schemas.py`: the shared core types. `config.py`: all settings.
+- `schemas.py`: the shared core types.
 - A new capability gets its own package or module; never grow a catch-all.
 
 ## Dependency direction
 
 ```
-cli, api, mcp_server ──> evaluation ──> agent ──> measures, ratings, adapters (observability, masking) ──> schemas, config
+cli, mcp_server ──> evaluation ──> measures, ratings ──> schemas
 ```
 
 - Imports only point down; no cycles. If two packages need the same code, move it down
@@ -84,10 +72,10 @@ cli, api, mcp_server ──> evaluation ──> agent ──> measures, ratings,
 
 - Each package exposes its public API in `__init__.py` (`__all__`); the rest is internal.
   `__init__.py` re-exports, it doesn't hold the implementation.
-- One thin adapter per external system (LLM provider, Langfuse). Nothing else talks to that
-  system directly.
-- Settings are read only in `config.py`; `.env.example` documents them. No `os.environ`
-  anywhere else in `backend/src/`.
+- One thin adapter per external system (today only `claude` in
+  `evaluation/claude_code_skill.py`). Nothing else talks to that system directly.
+- No settings or `os.environ` in `backend/src/` for now: inputs come as CLI flags or MCP tool
+  arguments. If a setting becomes necessary, add one `config.py` that reads them all.
 
 ## Size and focus
 
@@ -106,4 +94,4 @@ None right now.
 2. Do its imports follow the direction above?
 3. Is its name greppable and unique (see `naming.md`)?
 4. Is there a test file mirroring it?
-5. Does it need a new setting? Add it to `config.py` and `.env.example`.
+5. Does it need a new setting? Prefer a CLI flag or tool argument; see Boundaries.

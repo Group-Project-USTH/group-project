@@ -1,7 +1,7 @@
 [project]
 name = "maintainability-lens"
 version = "0.1.0"
-description = "A DeepAgents agent that evaluates ISO/IEC 25010 maintainability."
+description = "ISO/IEC 25010 maintainability Measures and Ratings for Python projects, served to Claude Code over MCP."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -15,19 +15,7 @@ dependencies = [
 maintainability-lens = "maintainability_lens.cli:main"
 
 [dependency-groups]
-# The DeepAgents agent, API and tracing stay for the evaluation baseline (ADR 0001), but
-# are not installed with the CLI.
-agent = [
-    "deepagents>=0.7.37,<0.8",
-    "fastapi>=0.162.5,<0.166",
-    "langchain>=1.4.6,<2",
-    "langchain-openai>=1.7.4,<2",
-    "langfuse>=5.2.0,<6",
-    "pydantic-settings>=2.16.2,<3",
-    "uvicorn>=0.54.0,<0.55",
-]
 dev = [
-    "httpx>=0.28.1",
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -36,7 +24,7 @@ dev = [
 ]
 
 [tool.uv]
-default-groups = ["dev", "agent"]
+default-groups = ["dev"]
 # Why: the plugin starts the server with `uvx --from backend`, which by default rebuilds only
 # when pyproject.toml changes, so it would keep serving stale source.
 cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }]
@@ -66,8 +54,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra -m 'not integration' --cov=maintainability_lens --cov-report=term-missing"
-markers = ["integration: needs real LLM/Langfuse credentials; run with `-m integration`"]
+addopts = "-ra --cov=maintainability_lens --cov-report=term-missing"
 norecursedirs = ["fixtures"]
 
 [tool.coverage.run]

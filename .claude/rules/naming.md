@@ -28,7 +28,7 @@ glance at the file tree.
 | Boolean | reads as a question | `is_unknown`, `has_evidence` | `unknown_flag` |
 | Collection | plural | `findings` | `finding_list` |
 | Quantity | unit in the name | `timeout_seconds`, `cost_usd` | `timeout` |
-| Constant | `UPPER_SNAKE_CASE` | `PROMPT_VERSION` | `promptVersion` |
+| Constant | `UPPER_SNAKE_CASE` | `DEFAULT_FUNCTION_LIMIT` | `defaultFunctionLimit` |
 
 No single-letter names, except trivial loop indices or math-like local scopes.
 
