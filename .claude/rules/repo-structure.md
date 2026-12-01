@@ -50,7 +50,9 @@ in `backend/` or `frontend/`.
   Findings; `recorded_findings.py` appends them to JSONL;
   `approach_runs.py` runs an Approach over the set and skips what is already recorded;
   `rater_verdicts.py` loads the Raters' Verdicts, `agreement.py` holds Krippendorff's alpha and
-  the consensus rule, `evaluation_scores.py` scores every Approach, `score_report.py` prints it.
+  the consensus rule, `evaluation_scores.py` scores every Approach, `score_report.py` prints it,
+  `framing_flips.py` counts Verdicts that flip when the prompt claims the code passed static
+  analysis.
   `rating_calibration.py` derives five-level Rating limits from the Calibration set's Risk
   profiles.
 - `mcp_server.py`: the MCP server (`maintainability-lens mcp`, stdio) that serves the

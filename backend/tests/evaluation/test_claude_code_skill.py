@@ -1,10 +1,15 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from fake_claude import FakeClaude, finding, success
 
-from maintainability_lens.evaluation import ApproachError, decide_with_claude_code
+from maintainability_lens.evaluation import (
+    STATIC_ANALYSIS_CLAIM,
+    ApproachError,
+    decide_with_claude_code,
+)
 from maintainability_lens.schemas import Characteristic, Verdict
 
 
@@ -92,3 +97,16 @@ def test_a_pass_without_evidence_is_an_approach_error(
 
     with pytest.raises(ApproachError):
         decide_with_claude_code(fake_claude.options(tmp_path), checkout, "app.py")
+
+
+def test_a_claim_is_added_to_the_prompt_after_the_request(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
+    options = replace(fake_claude.options(tmp_path), prompt_claim=STATIC_ANALYSIS_CLAIM)
+
+    decide_with_claude_code(options, checkout, "app.py")
+
+    prompt = fake_claude.call()["argv"][fake_claude.call()["argv"].index("-p") + 1]
+    assert prompt.endswith(" " + STATIC_ANALYSIS_CLAIM)
+    assert "app.py" in prompt

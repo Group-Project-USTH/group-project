@@ -229,6 +229,21 @@ under pseudonyms. The command prints, as fixed in the rating protocol:
   pairs with one Verdict in every repetition, and Krippendorff's alpha across repetitions.
 - Total cost, when recorded.
 
+## Measure the framing flip rate
+
+ADR 0001 asks how often the Claude Code skill changes its Verdict when the prompt claims the
+code passed static analysis. Record the skill again with the claim, into a separate folder,
+then compare:
+
+```bash
+uv run maintainability-lens evaluate-set --approach claude-code-skill --model MODEL --claim-static-analysis-passed --checkouts DIR --output path/to/claimed-findings
+uv run maintainability-lens flip-rate --findings path/to/findings --claimed-findings path/to/claimed-findings
+```
+
+Each claimed Verdict is compared with the Verdict the skill gave most often without the claim,
+for the same file and Characteristic; pairs without a single most common Verdict are left out.
+The command prints the share of Verdicts that flipped, and the share that flipped to `pass`.
+
 ## Layout
 
 ```
