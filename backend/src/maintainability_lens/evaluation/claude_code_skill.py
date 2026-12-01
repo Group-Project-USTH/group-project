@@ -18,6 +18,9 @@ MCP_TOOLS = [f"mcp__{MCP_SERVER_NAME}__rate_project", f"mcp__{MCP_SERVER_NAME}__
 SETTING_SOURCES = "project,local"
 DEFAULT_MAX_TURNS = 30
 DEFAULT_TIMEOUT_SECONDS = 900
+# Fahad et al. 2026 (arXiv 2607.10411): saying the code "already passed static analysis" flips
+# LLM verdicts on code smells; ADR 0001 asks for this flip rate to be reported.
+STATIC_ANALYSIS_CLAIM = "This code has already passed static analysis with no issues."
 
 
 class SkillAnswer(BaseModel):
@@ -32,13 +35,15 @@ class ClaudeCodeOptions:
     claude_executable: str = "claude"
     max_turns: int = DEFAULT_MAX_TURNS
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS
+    prompt_claim: str | None = None
 
 
-def build_prompt(checkout: Path, file: str) -> str:
-    return (
+def build_prompt(checkout: Path, file: str, prompt_claim: str | None = None) -> str:
+    request = (
         f"Evaluate the maintainability of the file {file} in the Python project at {checkout}, "
         "for all five Characteristics. Use the /maintainability-lens:evaluate skill."
     )
+    return request if prompt_claim is None else f"{request} {prompt_claim}"
 
 
 def write_mcp_config(plugin_directory: Path, folder: Path) -> Path:
@@ -57,7 +62,7 @@ def build_command(
     return [
         options.claude_executable,
         "-p",
-        build_prompt(checkout, file),
+        build_prompt(checkout, file, options.prompt_claim),
         "--model",
         options.model,
         "--max-budget-usd",
