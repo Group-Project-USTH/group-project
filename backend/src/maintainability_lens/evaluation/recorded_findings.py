@@ -10,6 +10,8 @@ class Approach(StrEnum):
     SIZE_ONLY = "size-only"
     RATINGS_ONLY = "ratings-only"
     CLAUDE_CODE_SKILL = "claude-code-skill"
+    # Why: the DeepAgents agent was removed in phase 6 (ADR 0001), but the Findings it recorded
+    # are still scored as an Approach.
     DEEPAGENTS_AGENT = "deepagents-agent"
 
 

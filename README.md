@@ -1,12 +1,10 @@
 # maintainability-lens
 
-A [DeepAgents](https://docs.langchain.com/oss/python/deepagents/overview) agent that
-evaluates software **maintainability**. For each of the five ISO/IEC 25010
-sub-characteristics (modularity, reusability, analysability, modifiability, testability) it
-reads the code and returns a Pass/Fail/Unknown verdict, citing the files and lines behind it.
-
-It is growing into a web chat product: a FastAPI backend serving the agent and a web
-frontend.
+A Claude Code plugin that evaluates the **maintainability** of Python code (ISO/IEC 25010).
+For each of the five Characteristics (modularity, reusability, analysability, modifiability,
+testability) Claude gives a `pass`, `fail` or `unknown` Verdict, citing the files and lines
+behind it. It decides with a Rating in hand that our code computes from the code's Measures
+and fixed, cited thresholds, never the LLM.
 
 ## Use it in Claude Code
 
@@ -18,28 +16,43 @@ claude plugin install maintainability-lens@maintainability-lens
 ```
 
 Then ask Claude about a Python project's maintainability, or run
-`/maintainability-lens:evaluate`. The plugin's MCP server computes the Measures and a Rating
-per Characteristic from fixed, cited thresholds; the skill reads the code and gives a Verdict
-per Characteristic with that Rating in hand. Unit complexity and duplication use published
-tables; unit size, unit interfacing and module coupling use tables calibrated on 100 Python
-projects. Modularity and testability are partial until components are measured; see
-`docs/adr/0001-deliver-as-claude-code-plugin.md`, decision 8.
+`/maintainability-lens:evaluate`, optionally naming one file or Characteristic.
+
+## How it works
+
+- **MCP server** (`maintainability-lens mcp`, started by the plugin): `rate_project` returns a
+  Rating (`++` to `--`) per Characteristic and per System property, with the Risk profiles
+  and the files with the most duplicated lines and the highest fan-in; `measure_project`
+  returns the Measures of the most complex functions. Both can be scoped to one file.
+- **Skill** (`plugin/skills/evaluate/`): tells Claude to measure, read the code the Measures
+  point at, gather Evidence, then give one Finding per Characteristic.
+- **Thresholds:** unit complexity and duplication use the published tables of Heitlager,
+  Kuipers and Visser (2007); unit size, unit interfacing and module coupling use limits
+  calibrated on 100 Python projects (`docs/evaluation/rating-calibration.md`). Modularity and
+  testability are partial Ratings until components are measured. Ratings never claim SIG or
+  TÜV NORD certification. The decisions: `docs/adr/0001-deliver-as-claude-code-plugin.md`.
+
+## Is it any good?
+
+`backend/` holds a harness that records Verdicts on an Evaluation set of 30 Python files and
+scores each Approach (size only, Ratings only, the DeepAgents agent this project started as,
+and the Claude Code skill) against the consensus of Raters who rated the same files by hand.
+The protocol is fixed in `docs/evaluation/rating-protocol.md`; the commands are in
+`backend/README.md`.
 
 ## Layout
 
 ```
-backend/        Python 3.12 (uv): the agent, the `maintainability-lens` CLI and the FastAPI app.
-                Setup, configuration, tests, tracing: backend/README.md
-frontend/       the web chat UI (not started yet)
-.claude-plugin/ the Claude Code marketplace and plugin manifests; the repo root is the plugin
-plugin/         the plugin's skills
-docs/agents/    how the Claude Code skills use our issue tracker (GitHub Issues)
-docs/evaluation/ the protocol Raters follow for the phase 4 Evaluation set, and the Rating calibration
-scripts/        apply_branch_protection.sh (run manually by a repo admin), select_evaluation_set.py,
-                select_calibration_set.py, calibrate_rating_thresholds.py
-.github/        CI, Dependabot, PR template, CODEOWNERS, main-branch ruleset
-.claude/        shared Claude Code settings, rules and third-party skills (see CLAUDE.md)
-GLOSSARY.md     domain terms (Characteristic, Verdict, Finding, ...); use exactly these
+.claude-plugin/  the marketplace and plugin manifests; the repo root is the plugin
+plugin/          the plugin's skills
+backend/         Python 3.12 (uv): Measures, Ratings, the MCP server, the `maintainability-lens`
+                 CLI and the evaluation harness. Setup and commands: backend/README.md
+docs/            ADRs, the Raters' protocol and the Rating calibration, research notes
+scripts/         select_evaluation_set.py, select_calibration_set.py,
+                 calibrate_rating_thresholds.py, apply_branch_protection.sh (repo admins)
+.github/         CI, Dependabot, PR template, CODEOWNERS, main-branch ruleset
+.claude/         shared Claude Code settings, rules and third-party skills (see CLAUDE.md)
+GLOSSARY.md      domain terms (Characteristic, Verdict, Finding, ...); use exactly these
 ```
 
 ## Contribution workflow
@@ -55,7 +68,7 @@ GLOSSARY.md     domain terms (Characteristic, Verdict, Finding, ...); use exactl
 The repo owner can bypass these checks inside a PR (e.g. to merge without an approval), but
 cannot push to `main` directly; everyone else, Claude included, goes through them.
 
-Never commit secrets: `.env` is git-ignored, only `.env.example` (no real values) is tracked.
+Never commit secrets: `.env` files are git-ignored.
 
 ### Using Claude Code
 

@@ -9,11 +9,11 @@
 ## How tested
 
 <!-- Commands you ran and what you observed, e.g.
-(from backend/) `uv run pytest`, `uv run maintainability-lens smoke --target tests/fixtures/sample_project` -->
+(from backend/) `uv run pytest`, `uv run maintainability-lens measure --target tests/fixtures/sample_project` -->
 
 ## Merge danger
 
-<!-- Door: one-way (hard to undo: data, settings, public APIs such as the trace name) or
+<!-- Door: one-way (hard to undo: data, settings, public names such as the plugin or MCP tool names) or
 two-way (a revert undoes it). Blast radius: what could break, and for whom. -->
 
 ## Checklist

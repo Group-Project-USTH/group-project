@@ -78,6 +78,15 @@ def test_the_claude_code_skill_needs_its_options(tmp_path: Path, upstream: Upstr
         )
 
 
+def test_the_deepagents_agent_can_no_longer_run(tmp_path: Path, upstream: Upstream) -> None:
+    evaluation_set = make_evaluation_set(upstream)
+
+    with pytest.raises(ValueError, match="deepagents-agent"):
+        run_approach(
+            Approach.DEEPAGENTS_AGENT, evaluation_set, tmp_path / "checkouts", tmp_path / "out"
+        )
+
+
 def test_a_failed_file_is_reported_and_left_for_the_next_run(
     tmp_path: Path,
     upstream: Upstream,
