@@ -23,9 +23,9 @@
         "very_high": 560
       },
       "module_coupling": {
-        "low": 4541,
-        "moderate": 0,
-        "high": 0,
+        "low": 4270,
+        "moderate": 101,
+        "high": 170,
         "very_high": 0
       }
     },
@@ -48,26 +48,26 @@
       "unit_size": {
         "low": 2674,
         "moderate": 2129,
-        "high": 1641,
+        "high": 1660,
         "very_high": 295
       },
       "unit_complexity": {
-        "low": 5079,
+        "low": 5098,
         "moderate": 1255,
         "high": 405,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 5579,
+        "low": 5598,
         "moderate": 770,
         "high": 390,
         "very_high": 0
       },
       "module_coupling": {
-        "low": 8377,
-        "moderate": 1468,
-        "high": 0,
-        "very_high": 0
+        "low": 7626,
+        "moderate": 607,
+        "high": 144,
+        "very_high": 1468
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -142,8 +142,8 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 19873,
-        "moderate": 0,
+        "low": 19344,
+        "moderate": 529,
         "high": 0,
         "very_high": 0
       }
@@ -161,28 +161,28 @@
     "duplicated_lines": 589,
     "risk_profiles": {
       "unit_size": {
-        "low": 2523,
+        "low": 2518,
         "moderate": 1755,
-        "high": 1811,
+        "high": 1859,
         "very_high": 912
       },
       "unit_complexity": {
-        "low": 5345,
+        "low": 5388,
         "moderate": 1085,
         "high": 571,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 4185,
+        "low": 4228,
         "moderate": 1131,
         "high": 301,
         "very_high": 1384
       },
       "module_coupling": {
-        "low": 6799,
-        "moderate": 2015,
-        "high": 0,
-        "very_high": 0
+        "low": 4415,
+        "moderate": 496,
+        "high": 1888,
+        "very_high": 2015
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -224,9 +224,9 @@
         "very_high": 808
       },
       "module_coupling": {
-        "low": 5858,
-        "moderate": 0,
-        "high": 0,
+        "low": 2841,
+        "moderate": 279,
+        "high": 2738,
         "very_high": 0
       }
     },
@@ -248,27 +248,27 @@
     "risk_profiles": {
       "unit_size": {
         "low": 4072,
-        "moderate": 1639,
+        "moderate": 1650,
         "high": 1095,
         "very_high": 693
       },
       "unit_complexity": {
-        "low": 6588,
+        "low": 6599,
         "moderate": 729,
         "high": 182,
         "very_high": 0
       },
       "unit_interfacing": {
         "low": 5601,
-        "moderate": 1315,
+        "moderate": 1326,
         "high": 274,
         "very_high": 309
       },
       "module_coupling": {
-        "low": 12304,
-        "moderate": 358,
-        "high": 86,
-        "very_high": 0
+        "low": 10510,
+        "moderate": 875,
+        "high": 919,
+        "very_high": 444
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -295,27 +295,27 @@
     "risk_profiles": {
       "unit_size": {
         "low": 4270,
-        "moderate": 2225,
+        "moderate": 2207,
         "high": 1466,
-        "very_high": 842
+        "very_high": 1070
       },
       "unit_complexity": {
-        "low": 7118,
+        "low": 7328,
         "moderate": 998,
         "high": 687,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 6642,
+        "low": 6852,
         "moderate": 1564,
         "high": 368,
         "very_high": 229
       },
       "module_coupling": {
-        "low": 11309,
-        "moderate": 19,
-        "high": 8,
-        "very_high": 0
+        "low": 10804,
+        "moderate": 26,
+        "high": 479,
+        "very_high": 27
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -353,8 +353,8 @@
         "very_high": 15
       },
       "module_coupling": {
-        "low": 1950,
-        "moderate": 0,
+        "low": 1836,
+        "moderate": 114,
         "high": 0,
         "very_high": 0
       }
@@ -392,9 +392,9 @@
         "very_high": 177
       },
       "module_coupling": {
-        "low": 5051,
-        "moderate": 0,
-        "high": 0,
+        "low": 4888,
+        "moderate": 67,
+        "high": 96,
         "very_high": 0
       }
     },
@@ -432,10 +432,10 @@
         "very_high": 84
       },
       "module_coupling": {
-        "low": 2357,
-        "moderate": 3178,
-        "high": 0,
-        "very_high": 0
+        "low": 1677,
+        "moderate": 648,
+        "high": 32,
+        "very_high": 3178
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -453,28 +453,28 @@
     "duplicated_lines": 4769,
     "risk_profiles": {
       "unit_size": {
-        "low": 4596,
-        "moderate": 2413,
+        "low": 4601,
+        "moderate": 2422,
         "high": 2012,
         "very_high": 5469
       },
       "unit_complexity": {
-        "low": 11866,
+        "low": 11880,
         "moderate": 1389,
         "high": 791,
         "very_high": 444
       },
       "unit_interfacing": {
-        "low": 13432,
+        "low": 13446,
         "moderate": 845,
         "high": 110,
         "very_high": 103
       },
       "module_coupling": {
-        "low": 106704,
-        "moderate": 226,
-        "high": 334,
-        "very_high": 668
+        "low": 99355,
+        "moderate": 4021,
+        "high": 3328,
+        "very_high": 1228
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -520,8 +520,8 @@
         "very_high": 423
       },
       "module_coupling": {
-        "low": 5042,
-        "moderate": 0,
+        "low": 5006,
+        "moderate": 36,
         "high": 0,
         "very_high": 0
       }
@@ -540,28 +540,28 @@
     "duplicated_lines": 2405,
     "risk_profiles": {
       "unit_size": {
-        "low": 13833,
-        "moderate": 7581,
-        "high": 4961,
-        "very_high": 2963
+        "low": 13831,
+        "moderate": 7654,
+        "high": 4932,
+        "very_high": 3089
       },
       "unit_complexity": {
-        "low": 22556,
-        "moderate": 3879,
+        "low": 22697,
+        "moderate": 3906,
         "high": 1757,
         "very_high": 1146
       },
       "unit_interfacing": {
-        "low": 20659,
-        "moderate": 6098,
-        "high": 1649,
-        "very_high": 932
+        "low": 20740,
+        "moderate": 6158,
+        "high": 1665,
+        "very_high": 943
       },
       "module_coupling": {
-        "low": 36055,
-        "moderate": 2062,
-        "high": 296,
-        "very_high": 0
+        "low": 31992,
+        "moderate": 2129,
+        "high": 1934,
+        "very_high": 2358
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -592,28 +592,28 @@
     "duplicated_lines": 8974,
     "risk_profiles": {
       "unit_size": {
-        "low": 4822,
+        "low": 4824,
         "moderate": 4544,
-        "high": 2755,
+        "high": 2761,
         "very_high": 1785
       },
       "unit_complexity": {
-        "low": 10371,
+        "low": 10379,
         "moderate": 2198,
         "high": 1165,
         "very_high": 172
       },
       "unit_interfacing": {
-        "low": 8347,
+        "low": 8355,
         "moderate": 2405,
         "high": 980,
         "very_high": 2174
       },
       "module_coupling": {
-        "low": 23460,
-        "moderate": 5837,
-        "high": 269,
-        "very_high": 0
+        "low": 14269,
+        "moderate": 2788,
+        "high": 6403,
+        "very_high": 6106
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -662,10 +662,10 @@
         "very_high": 623
       },
       "module_coupling": {
-        "low": 7699,
-        "moderate": 121,
-        "high": 0,
-        "very_high": 0
+        "low": 4251,
+        "moderate": 482,
+        "high": 2966,
+        "very_high": 121
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -687,28 +687,28 @@
     "duplicated_lines": 4899,
     "risk_profiles": {
       "unit_size": {
-        "low": 13987,
-        "moderate": 8027,
-        "high": 6460,
-        "very_high": 7727
+        "low": 14015,
+        "moderate": 7992,
+        "high": 6595,
+        "very_high": 7741
       },
       "unit_complexity": {
-        "low": 22777,
-        "moderate": 6519,
+        "low": 22905,
+        "moderate": 6533,
         "high": 4446,
         "very_high": 2459
       },
       "unit_interfacing": {
-        "low": 20558,
-        "moderate": 8918,
+        "low": 20666,
+        "moderate": 8931,
         "high": 3544,
-        "very_high": 3181
+        "very_high": 3202
       },
       "module_coupling": {
-        "low": 59851,
-        "moderate": 424,
-        "high": 1085,
-        "very_high": 742
+        "low": 47398,
+        "moderate": 7592,
+        "high": 4861,
+        "very_high": 2251
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -759,10 +759,10 @@
         "very_high": 1331
       },
       "module_coupling": {
-        "low": 21429,
-        "moderate": 571,
-        "high": 3156,
-        "very_high": 0
+        "low": 17552,
+        "moderate": 2498,
+        "high": 1379,
+        "very_high": 3727
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -787,28 +787,28 @@
     "duplicated_lines": 1587,
     "risk_profiles": {
       "unit_size": {
-        "low": 5427,
+        "low": 5436,
         "moderate": 2127,
         "high": 1090,
         "very_high": 360
       },
       "unit_complexity": {
-        "low": 8038,
+        "low": 8047,
         "moderate": 746,
         "high": 220,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 6422,
+        "low": 6431,
         "moderate": 1804,
         "high": 480,
         "very_high": 298
       },
       "module_coupling": {
-        "low": 10354,
-        "moderate": 1408,
-        "high": 59,
-        "very_high": 148
+        "low": 9375,
+        "moderate": 648,
+        "high": 331,
+        "very_high": 1615
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -834,28 +834,28 @@
     "duplicated_lines": 3188,
     "risk_profiles": {
       "unit_size": {
-        "low": 12722,
-        "moderate": 11381,
-        "high": 7842,
-        "very_high": 2726
+        "low": 12698,
+        "moderate": 11606,
+        "high": 7858,
+        "very_high": 2794
       },
       "unit_complexity": {
-        "low": 30611,
-        "moderate": 3383,
+        "low": 30861,
+        "moderate": 3418,
         "high": 677,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 28568,
-        "moderate": 3905,
+        "low": 28780,
+        "moderate": 3978,
         "high": 1602,
         "very_high": 596
       },
       "module_coupling": {
-        "low": 30191,
-        "moderate": 4866,
-        "high": 4619,
-        "very_high": 0
+        "low": 23610,
+        "moderate": 3401,
+        "high": 3180,
+        "very_high": 9485
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -910,9 +910,9 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 1769,
-        "moderate": 0,
-        "high": 0,
+        "low": 1344,
+        "moderate": 169,
+        "high": 256,
         "very_high": 0
       }
     },
@@ -935,24 +935,24 @@
         "low": 990,
         "moderate": 456,
         "high": 530,
-        "very_high": 815
+        "very_high": 821
       },
       "unit_complexity": {
         "low": 1862,
         "moderate": 342,
-        "high": 587,
+        "high": 593,
         "very_high": 0
       },
       "unit_interfacing": {
         "low": 1235,
         "moderate": 486,
         "high": 471,
-        "very_high": 599
+        "very_high": 605
       },
       "module_coupling": {
-        "low": 4100,
-        "moderate": 0,
-        "high": 0,
+        "low": 1929,
+        "moderate": 38,
+        "high": 2133,
         "very_high": 0
       }
     },
@@ -990,10 +990,10 @@
         "very_high": 454
       },
       "module_coupling": {
-        "low": 4543,
-        "moderate": 646,
-        "high": 0,
-        "very_high": 0
+        "low": 2436,
+        "moderate": 1836,
+        "high": 271,
+        "very_high": 646
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1033,9 +1033,9 @@
         "very_high": 667
       },
       "module_coupling": {
-        "low": 5264,
-        "moderate": 0,
-        "high": 0,
+        "low": 4253,
+        "moderate": 491,
+        "high": 520,
         "very_high": 0
       }
     },
@@ -1072,9 +1072,9 @@
         "very_high": 213
       },
       "module_coupling": {
-        "low": 2263,
-        "moderate": 0,
-        "high": 0,
+        "low": 2053,
+        "moderate": 169,
+        "high": 41,
         "very_high": 0
       }
     },
@@ -1112,10 +1112,10 @@
         "very_high": 333
       },
       "module_coupling": {
-        "low": 6779,
-        "moderate": 2009,
-        "high": 0,
-        "very_high": 0
+        "low": 3697,
+        "moderate": 2465,
+        "high": 617,
+        "very_high": 2009
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1137,28 +1137,28 @@
     "duplicated_lines": 15494,
     "risk_profiles": {
       "unit_size": {
-        "low": 37641,
-        "moderate": 27347,
-        "high": 26862,
-        "very_high": 20629
+        "low": 37625,
+        "moderate": 27346,
+        "high": 26914,
+        "very_high": 20692
       },
       "unit_complexity": {
-        "low": 75466,
-        "moderate": 21643,
+        "low": 75549,
+        "moderate": 21658,
         "high": 13784,
         "very_high": 1586
       },
       "unit_interfacing": {
-        "low": 58537,
-        "moderate": 27019,
+        "low": 58601,
+        "moderate": 27034,
         "high": 13029,
-        "very_high": 13894
+        "very_high": 13913
       },
       "module_coupling": {
-        "low": 108184,
-        "moderate": 20507,
-        "high": 9606,
-        "very_high": 3564
+        "low": 62809,
+        "moderate": 17024,
+        "high": 28351,
+        "very_high": 33677
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1233,9 +1233,9 @@
         "very_high": 723
       },
       "module_coupling": {
-        "low": 8757,
-        "moderate": 0,
-        "high": 0,
+        "low": 6427,
+        "moderate": 2013,
+        "high": 317,
         "very_high": 0
       }
     },
@@ -1257,27 +1257,27 @@
     "risk_profiles": {
       "unit_size": {
         "low": 2640,
-        "moderate": 1500,
+        "moderate": 1511,
         "high": 851,
         "very_high": 165
       },
       "unit_complexity": {
-        "low": 4374,
+        "low": 4385,
         "moderate": 600,
         "high": 182,
         "very_high": 0
       },
       "unit_interfacing": {
         "low": 3115,
-        "moderate": 1456,
+        "moderate": 1467,
         "high": 273,
         "very_high": 312
       },
       "module_coupling": {
-        "low": 5156,
-        "moderate": 647,
-        "high": 799,
-        "very_high": 0
+        "low": 4339,
+        "moderate": 0,
+        "high": 817,
+        "very_high": 1446
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1303,28 +1303,28 @@
     "duplicated_lines": 7554,
     "risk_profiles": {
       "unit_size": {
-        "low": 10581,
+        "low": 10588,
         "moderate": 5539,
-        "high": 3378,
+        "high": 3385,
         "very_high": 1594
       },
       "unit_complexity": {
-        "low": 18502,
-        "moderate": 2257,
+        "low": 18509,
+        "moderate": 2264,
         "high": 333,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 14491,
+        "low": 14505,
         "moderate": 3611,
         "high": 1089,
         "very_high": 1901
       },
       "module_coupling": {
-        "low": 44544,
-        "moderate": 113,
-        "high": 0,
-        "very_high": 0
+        "low": 44430,
+        "moderate": 0,
+        "high": 114,
+        "very_high": 113
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1362,9 +1362,9 @@
         "very_high": 57
       },
       "module_coupling": {
-        "low": 2405,
-        "moderate": 0,
-        "high": 0,
+        "low": 1832,
+        "moderate": 136,
+        "high": 437,
         "very_high": 0
       }
     },
@@ -1382,28 +1382,28 @@
     "duplicated_lines": 719,
     "risk_profiles": {
       "unit_size": {
-        "low": 5911,
+        "low": 5899,
         "moderate": 3903,
         "high": 4366,
-        "very_high": 5491
+        "very_high": 5843
       },
       "unit_complexity": {
-        "low": 11367,
+        "low": 11707,
         "moderate": 4203,
         "high": 2718,
         "very_high": 1383
       },
       "unit_interfacing": {
-        "low": 12632,
+        "low": 12972,
         "moderate": 4539,
         "high": 1914,
         "very_high": 586
       },
       "module_coupling": {
-        "low": 22882,
-        "moderate": 310,
-        "high": 31,
-        "very_high": 3045
+        "low": 16478,
+        "moderate": 3680,
+        "high": 2724,
+        "very_high": 3386
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1449,10 +1449,10 @@
         "very_high": 551
       },
       "module_coupling": {
-        "low": 4955,
-        "moderate": 959,
-        "high": 0,
-        "very_high": 0
+        "low": 4748,
+        "moderate": 72,
+        "high": 135,
+        "very_high": 959
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1493,10 +1493,10 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 7359,
-        "moderate": 167,
-        "high": 42,
-        "very_high": 0
+        "low": 6220,
+        "moderate": 286,
+        "high": 853,
+        "very_high": 209
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1519,28 +1519,28 @@
     "duplicated_lines": 1354,
     "risk_profiles": {
       "unit_size": {
-        "low": 5218,
+        "low": 5234,
         "moderate": 3584,
         "high": 2903,
         "very_high": 1499
       },
       "unit_complexity": {
-        "low": 9179,
+        "low": 9195,
         "moderate": 2590,
         "high": 1435,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 6358,
+        "low": 6374,
         "moderate": 2958,
         "high": 2250,
         "very_high": 1638
       },
       "module_coupling": {
-        "low": 12610,
-        "moderate": 1424,
-        "high": 532,
-        "very_high": 0
+        "low": 9226,
+        "moderate": 1386,
+        "high": 1998,
+        "very_high": 1956
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1565,27 +1565,27 @@
     "duplicated_lines": 645,
     "risk_profiles": {
       "unit_size": {
-        "low": 1099,
-        "moderate": 567,
+        "low": 1095,
+        "moderate": 596,
         "high": 373,
         "very_high": 446
       },
       "unit_complexity": {
-        "low": 2045,
+        "low": 2070,
         "moderate": 272,
         "high": 168,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 1257,
+        "low": 1282,
         "moderate": 996,
         "high": 79,
         "very_high": 153
       },
       "module_coupling": {
-        "low": 3670,
-        "moderate": 0,
-        "high": 0,
+        "low": 2070,
+        "moderate": 1154,
+        "high": 446,
         "very_high": 0
       }
     },
@@ -1623,10 +1623,10 @@
         "very_high": 530
       },
       "module_coupling": {
-        "low": 8170,
-        "moderate": 1620,
-        "high": 0,
-        "very_high": 0
+        "low": 5066,
+        "moderate": 1641,
+        "high": 1463,
+        "very_high": 1620
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1667,8 +1667,8 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 1452,
-        "moderate": 0,
+        "low": 1346,
+        "moderate": 106,
         "high": 0,
         "very_high": 0
       }
@@ -1704,8 +1704,8 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 1241,
-        "moderate": 0,
+        "low": 1225,
+        "moderate": 16,
         "high": 0,
         "very_high": 0
       }
@@ -1742,8 +1742,8 @@
         "very_high": 69
       },
       "module_coupling": {
-        "low": 4327,
-        "moderate": 0,
+        "low": 3146,
+        "moderate": 1181,
         "high": 0,
         "very_high": 0
       }
@@ -1801,27 +1801,27 @@
     "risk_profiles": {
       "unit_size": {
         "low": 1033,
-        "moderate": 769,
-        "high": 1004,
+        "moderate": 752,
+        "high": 1041,
         "very_high": 1096
       },
       "unit_complexity": {
-        "low": 1923,
+        "low": 1943,
         "moderate": 790,
         "high": 763,
         "very_high": 426
       },
       "unit_interfacing": {
-        "low": 2283,
+        "low": 2303,
         "moderate": 1572,
         "high": 47,
         "very_high": 0
       },
       "module_coupling": {
-        "low": 4159,
-        "moderate": 574,
-        "high": 155,
-        "very_high": 0
+        "low": 3976,
+        "moderate": 0,
+        "high": 183,
+        "very_high": 729
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1863,10 +1863,10 @@
         "very_high": 1880
       },
       "module_coupling": {
-        "low": 17258,
-        "moderate": 2917,
-        "high": 1121,
-        "very_high": 0
+        "low": 8209,
+        "moderate": 5079,
+        "high": 3970,
+        "very_high": 4038
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -1898,17 +1898,17 @@
       "unit_size": {
         "low": 935,
         "moderate": 860,
-        "high": 823,
-        "very_high": 837
+        "high": 779,
+        "very_high": 905
       },
       "unit_complexity": {
-        "low": 1814,
+        "low": 1838,
         "moderate": 682,
         "high": 509,
         "very_high": 450
       },
       "unit_interfacing": {
-        "low": 2371,
+        "low": 2395,
         "moderate": 730,
         "high": 133,
         "very_high": 221
@@ -1933,28 +1933,28 @@
     "duplicated_lines": 19289,
     "risk_profiles": {
       "unit_size": {
-        "low": 22837,
-        "moderate": 15033,
-        "high": 12277,
-        "very_high": 7000
+        "low": 22828,
+        "moderate": 15055,
+        "high": 12315,
+        "very_high": 7013
       },
       "unit_complexity": {
-        "low": 44413,
-        "moderate": 8415,
+        "low": 44464,
+        "moderate": 8428,
         "high": 4319,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 38254,
+        "low": 38305,
         "moderate": 10272,
-        "high": 3420,
+        "high": 3433,
         "very_high": 5201
       },
       "module_coupling": {
-        "low": 97026,
-        "moderate": 8069,
-        "high": 3881,
-        "very_high": 2585
+        "low": 78635,
+        "moderate": 7240,
+        "high": 11151,
+        "very_high": 14535
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2014,10 +2014,10 @@
         "very_high": 1067
       },
       "module_coupling": {
-        "low": 11128,
-        "moderate": 1046,
-        "high": 1271,
-        "very_high": 0
+        "low": 8498,
+        "moderate": 1958,
+        "high": 672,
+        "very_high": 2317
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2048,11 +2048,11 @@
       "unit_size": {
         "low": 5119,
         "moderate": 2278,
-        "high": 2403,
-        "very_high": 13401
+        "high": 2345,
+        "very_high": 13520
       },
       "unit_complexity": {
-        "low": 20110,
+        "low": 20171,
         "moderate": 1186,
         "high": 1739,
         "very_high": 166
@@ -2060,14 +2060,14 @@
       "unit_interfacing": {
         "low": 7722,
         "moderate": 2673,
-        "high": 1118,
-        "very_high": 11688
+        "high": 1152,
+        "very_high": 11715
       },
       "module_coupling": {
-        "low": 22801,
-        "moderate": 6024,
-        "high": 54,
-        "very_high": 21
+        "low": 20734,
+        "moderate": 338,
+        "high": 1729,
+        "very_high": 6099
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2113,10 +2113,10 @@
         "very_high": 1048
       },
       "module_coupling": {
-        "low": 3666,
-        "moderate": 1221,
-        "high": 0,
-        "very_high": 0
+        "low": 2931,
+        "moderate": 0,
+        "high": 735,
+        "very_high": 1221
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2154,9 +2154,9 @@
         "very_high": 73
       },
       "module_coupling": {
-        "low": 3092,
+        "low": 2948,
         "moderate": 0,
-        "high": 0,
+        "high": 144,
         "very_high": 0
       }
     },
@@ -2193,9 +2193,9 @@
         "very_high": 93
       },
       "module_coupling": {
-        "low": 1595,
-        "moderate": 0,
-        "high": 0,
+        "low": 442,
+        "moderate": 8,
+        "high": 1145,
         "very_high": 0
       }
     },
@@ -2213,28 +2213,28 @@
     "duplicated_lines": 188,
     "risk_profiles": {
       "unit_size": {
-        "low": 3642,
+        "low": 3648,
         "moderate": 2132,
         "high": 1364,
         "very_high": 670
       },
       "unit_complexity": {
-        "low": 5719,
+        "low": 5725,
         "moderate": 1410,
         "high": 679,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 4994,
-        "moderate": 1968,
+        "low": 4995,
+        "moderate": 1973,
         "high": 512,
         "very_high": 334
       },
       "module_coupling": {
-        "low": 9787,
-        "moderate": 11,
-        "high": 0,
-        "very_high": 0
+        "low": 8231,
+        "moderate": 462,
+        "high": 1094,
+        "very_high": 11
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2271,9 +2271,9 @@
         "very_high": 96
       },
       "module_coupling": {
-        "low": 1511,
+        "low": 829,
         "moderate": 0,
-        "high": 0,
+        "high": 682,
         "very_high": 0
       }
     },
@@ -2328,28 +2328,28 @@
     "duplicated_lines": 17969,
     "risk_profiles": {
       "unit_size": {
-        "low": 44864,
-        "moderate": 22407,
-        "high": 17761,
-        "very_high": 19599
+        "low": 44901,
+        "moderate": 22398,
+        "high": 17833,
+        "very_high": 19752
       },
       "unit_complexity": {
-        "low": 79615,
-        "moderate": 13585,
-        "high": 10397,
-        "very_high": 1034
+        "low": 79712,
+        "moderate": 13602,
+        "high": 10534,
+        "very_high": 1036
       },
       "unit_interfacing": {
-        "low": 59296,
-        "moderate": 21942,
-        "high": 10184,
-        "very_high": 13209
+        "low": 59497,
+        "moderate": 21978,
+        "high": 10195,
+        "very_high": 13214
       },
       "module_coupling": {
-        "low": 76355,
-        "moderate": 20405,
-        "high": 36365,
-        "very_high": 8636
+        "low": 44351,
+        "moderate": 11204,
+        "high": 20800,
+        "very_high": 65406
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2409,28 +2409,28 @@
     "duplicated_lines": 1676,
     "risk_profiles": {
       "unit_size": {
-        "low": 4990,
-        "moderate": 3342,
-        "high": 2726,
-        "very_high": 2598
+        "low": 4997,
+        "moderate": 3300,
+        "high": 2786,
+        "very_high": 2667
       },
       "unit_complexity": {
-        "low": 9153,
+        "low": 9247,
         "moderate": 2228,
         "high": 1730,
         "very_high": 545
       },
       "unit_interfacing": {
-        "low": 9818,
-        "moderate": 1753,
+        "low": 9905,
+        "moderate": 1760,
         "high": 784,
         "very_high": 1301
       },
       "module_coupling": {
-        "low": 15143,
-        "moderate": 2184,
-        "high": 279,
-        "very_high": 0
+        "low": 11257,
+        "moderate": 2587,
+        "high": 1299,
+        "very_high": 2463
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2473,9 +2473,9 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 1904,
+        "low": 1710,
         "moderate": 0,
-        "high": 0,
+        "high": 194,
         "very_high": 0
       }
     },
@@ -2492,27 +2492,27 @@
     "duplicated_lines": 2536,
     "risk_profiles": {
       "unit_size": {
-        "low": 4351,
-        "moderate": 1999,
-        "high": 1874,
-        "very_high": 3529
+        "low": 4338,
+        "moderate": 1941,
+        "high": 2104,
+        "very_high": 3818
       },
       "unit_complexity": {
-        "low": 9176,
+        "low": 9624,
         "moderate": 1346,
         "high": 1035,
         "very_high": 196
       },
       "unit_interfacing": {
-        "low": 8044,
+        "low": 8492,
         "moderate": 2569,
         "high": 474,
         "very_high": 666
       },
       "module_coupling": {
-        "low": 23007,
-        "moderate": 0,
-        "high": 0,
+        "low": 18853,
+        "moderate": 263,
+        "high": 3891,
         "very_high": 368
       }
     },
@@ -2569,28 +2569,28 @@
     "duplicated_lines": 8853,
     "risk_profiles": {
       "unit_size": {
-        "low": 42001,
-        "moderate": 24206,
-        "high": 22153,
-        "very_high": 30480
+        "low": 41997,
+        "moderate": 24332,
+        "high": 22107,
+        "very_high": 30814
       },
       "unit_complexity": {
-        "low": 75323,
-        "moderate": 19355,
+        "low": 75641,
+        "moderate": 19447,
         "high": 20775,
         "very_high": 3387
       },
       "unit_interfacing": {
-        "low": 51594,
-        "moderate": 27908,
-        "high": 13495,
-        "very_high": 25843
+        "low": 51847,
+        "moderate": 28015,
+        "high": 13523,
+        "very_high": 25865
       },
       "module_coupling": {
-        "low": 134966,
-        "moderate": 5586,
-        "high": 2668,
-        "very_high": 1501
+        "low": 107621,
+        "moderate": 18975,
+        "high": 8370,
+        "very_high": 9755
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2650,10 +2650,10 @@
         "very_high": 29251
       },
       "module_coupling": {
-        "low": 162896,
-        "moderate": 3381,
-        "high": 546,
-        "very_high": 4308
+        "low": 133137,
+        "moderate": 16930,
+        "high": 12829,
+        "very_high": 8235
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2716,10 +2716,10 @@
         "very_high": 2222
       },
       "module_coupling": {
-        "low": 11438,
-        "moderate": 1691,
-        "high": 0,
-        "very_high": 0
+        "low": 6896,
+        "moderate": 3457,
+        "high": 1085,
+        "very_high": 1691
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2764,10 +2764,10 @@
         "very_high": 101
       },
       "module_coupling": {
-        "low": 9788,
-        "moderate": 423,
-        "high": 1432,
-        "very_high": 0
+        "low": 9105,
+        "moderate": 233,
+        "high": 450,
+        "very_high": 1855
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2803,8 +2803,8 @@
         "very_high": 284
       },
       "module_coupling": {
-        "low": 3854,
-        "moderate": 0,
+        "low": 3782,
+        "moderate": 72,
         "high": 0,
         "very_high": 0
       }
@@ -2823,28 +2823,28 @@
     "duplicated_lines": 223,
     "risk_profiles": {
       "unit_size": {
-        "low": 3804,
-        "moderate": 2174,
+        "low": 3790,
+        "moderate": 2217,
         "high": 1857,
         "very_high": 1402
       },
       "unit_complexity": {
-        "low": 6727,
+        "low": 6756,
         "moderate": 1577,
         "high": 933,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 7242,
+        "low": 7271,
         "moderate": 1557,
         "high": 198,
         "very_high": 240
       },
       "module_coupling": {
-        "low": 10854,
-        "moderate": 495,
-        "high": 307,
-        "very_high": 0
+        "low": 8530,
+        "moderate": 711,
+        "high": 1613,
+        "very_high": 802
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2891,9 +2891,9 @@
         "very_high": 52
       },
       "module_coupling": {
-        "low": 1043,
+        "low": 1039,
         "moderate": 0,
-        "high": 0,
+        "high": 4,
         "very_high": 0
       }
     },
@@ -2964,10 +2964,10 @@
         "very_high": 3334
       },
       "module_coupling": {
-        "low": 12435,
-        "moderate": 1048,
-        "high": 0,
-        "very_high": 29
+        "low": 8948,
+        "moderate": 1406,
+        "high": 2081,
+        "very_high": 1077
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -2991,28 +2991,28 @@
     "duplicated_lines": 6446,
     "risk_profiles": {
       "unit_size": {
-        "low": 10150,
-        "moderate": 5414,
-        "high": 4014,
+        "low": 10138,
+        "moderate": 5391,
+        "high": 4128,
         "very_high": 1803
       },
       "unit_complexity": {
-        "low": 17123,
-        "moderate": 3295,
+        "low": 17198,
+        "moderate": 3299,
         "high": 963,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 14505,
+        "low": 14584,
         "moderate": 4151,
         "high": 1288,
         "very_high": 1437
       },
       "module_coupling": {
-        "low": 32431,
-        "moderate": 2730,
-        "high": 509,
-        "very_high": 771
+        "low": 25105,
+        "moderate": 3505,
+        "high": 3821,
+        "very_high": 4010
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3054,28 +3054,28 @@
     "duplicated_lines": 7170,
     "risk_profiles": {
       "unit_size": {
-        "low": 9269,
-        "moderate": 9581,
-        "high": 8731,
+        "low": 9264,
+        "moderate": 9613,
+        "high": 8781,
         "very_high": 8360
       },
       "unit_complexity": {
-        "low": 23791,
-        "moderate": 6754,
+        "low": 23843,
+        "moderate": 6779,
         "high": 4827,
         "very_high": 569
       },
       "unit_interfacing": {
-        "low": 15078,
-        "moderate": 7286,
+        "low": 15147,
+        "moderate": 7294,
         "high": 4199,
         "very_high": 9378
       },
       "module_coupling": {
-        "low": 36867,
-        "moderate": 465,
-        "high": 10380,
-        "very_high": 586
+        "low": 30754,
+        "moderate": 1232,
+        "high": 4881,
+        "very_high": 11431
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3126,10 +3126,10 @@
         "very_high": 3057
       },
       "module_coupling": {
-        "low": 15872,
-        "moderate": 3690,
-        "high": 1545,
-        "very_high": 1451
+        "low": 11519,
+        "moderate": 1681,
+        "high": 2672,
+        "very_high": 6686
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3217,10 +3217,10 @@
         "very_high": 37
       },
       "module_coupling": {
-        "low": 3953,
-        "moderate": 342,
-        "high": 0,
-        "very_high": 0
+        "low": 3437,
+        "moderate": 119,
+        "high": 397,
+        "very_high": 342
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3258,10 +3258,10 @@
         "very_high": 221
       },
       "module_coupling": {
-        "low": 4375,
-        "moderate": 44,
-        "high": 465,
-        "very_high": 0
+        "low": 3136,
+        "moderate": 213,
+        "high": 1026,
+        "very_high": 509
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3303,10 +3303,10 @@
         "very_high": 879
       },
       "module_coupling": {
-        "low": 12907,
-        "moderate": 2359,
-        "high": 754,
-        "very_high": 0
+        "low": 7826,
+        "moderate": 3155,
+        "high": 1926,
+        "very_high": 3113
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3371,28 +3371,28 @@
     "duplicated_lines": 297,
     "risk_profiles": {
       "unit_size": {
-        "low": 3274,
-        "moderate": 1356,
+        "low": 3285,
+        "moderate": 1333,
         "high": 718,
-        "very_high": 125
+        "very_high": 256
       },
       "unit_complexity": {
-        "low": 5063,
-        "moderate": 410,
+        "low": 5074,
+        "moderate": 518,
         "high": 0,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 4087,
+        "low": 4206,
         "moderate": 984,
         "high": 134,
         "very_high": 268
       },
       "module_coupling": {
-        "low": 7226,
-        "moderate": 555,
-        "high": 0,
-        "very_high": 0
+        "low": 5969,
+        "moderate": 582,
+        "high": 675,
+        "very_high": 555
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3435,9 +3435,9 @@
         "very_high": 16
       },
       "module_coupling": {
-        "low": 1299,
+        "low": 1248,
         "moderate": 0,
-        "high": 0,
+        "high": 51,
         "very_high": 0
       }
     },
@@ -3456,27 +3456,27 @@
     "risk_profiles": {
       "unit_size": {
         "low": 10356,
-        "moderate": 10246,
+        "moderate": 10268,
         "high": 10263,
         "very_high": 7170
       },
       "unit_complexity": {
-        "low": 21402,
+        "low": 21424,
         "moderate": 9586,
         "high": 5719,
         "very_high": 1328
       },
       "unit_interfacing": {
-        "low": 16860,
+        "low": 16882,
         "moderate": 10741,
         "high": 6249,
         "very_high": 4185
       },
       "module_coupling": {
-        "low": 44882,
-        "moderate": 271,
-        "high": 0,
-        "very_high": 41
+        "low": 42057,
+        "moderate": 2495,
+        "high": 330,
+        "very_high": 312
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3517,10 +3517,10 @@
         "very_high": 5209
       },
       "module_coupling": {
-        "low": 48389,
-        "moderate": 9713,
-        "high": 735,
-        "very_high": 118
+        "low": 22381,
+        "moderate": 11944,
+        "high": 14064,
+        "very_high": 10566
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3553,28 +3553,28 @@
     "duplicated_lines": 9689,
     "risk_profiles": {
       "unit_size": {
-        "low": 25048,
+        "low": 25049,
         "moderate": 16646,
         "high": 18195,
         "very_high": 15165
       },
       "unit_complexity": {
-        "low": 49509,
+        "low": 49510,
         "moderate": 13857,
         "high": 8893,
         "very_high": 2795
       },
       "unit_interfacing": {
-        "low": 46217,
+        "low": 46218,
         "moderate": 18651,
         "high": 6824,
         "very_high": 3362
       },
       "module_coupling": {
-        "low": 94524,
-        "moderate": 9923,
-        "high": 4237,
-        "very_high": 159
+        "low": 66500,
+        "moderate": 18451,
+        "high": 9573,
+        "very_high": 14319
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3614,28 +3614,28 @@
     "duplicated_lines": 298,
     "risk_profiles": {
       "unit_size": {
-        "low": 2380,
-        "moderate": 1188,
-        "high": 801,
-        "very_high": 774
+        "low": 2361,
+        "moderate": 1232,
+        "high": 816,
+        "very_high": 884
       },
       "unit_complexity": {
-        "low": 4287,
+        "low": 4437,
         "moderate": 712,
         "high": 144,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 3317,
+        "low": 3467,
         "moderate": 1098,
         "high": 293,
         "very_high": 435
       },
       "module_coupling": {
-        "low": 5757,
-        "moderate": 304,
-        "high": 0,
-        "very_high": 0
+        "low": 5063,
+        "moderate": 0,
+        "high": 694,
+        "very_high": 304
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3654,28 +3654,28 @@
     "duplicated_lines": 1846,
     "risk_profiles": {
       "unit_size": {
-        "low": 5385,
-        "moderate": 3603,
-        "high": 3856,
-        "very_high": 2155
+        "low": 5382,
+        "moderate": 3565,
+        "high": 4053,
+        "very_high": 2300
       },
       "unit_complexity": {
-        "low": 11618,
-        "moderate": 2678,
+        "low": 11906,
+        "moderate": 2691,
         "high": 496,
         "very_high": 207
       },
       "unit_interfacing": {
-        "low": 7303,
-        "moderate": 3682,
+        "low": 7537,
+        "moderate": 3736,
         "high": 2115,
-        "very_high": 1899
+        "very_high": 1912
       },
       "module_coupling": {
-        "low": 15058,
-        "moderate": 2651,
-        "high": 455,
-        "very_high": 0
+        "low": 10088,
+        "moderate": 898,
+        "high": 4072,
+        "very_high": 3106
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3720,9 +3720,9 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 1770,
+        "low": 1588,
         "moderate": 0,
-        "high": 0,
+        "high": 182,
         "very_high": 0
       }
     },
@@ -3740,28 +3740,28 @@
     "duplicated_lines": 3012,
     "risk_profiles": {
       "unit_size": {
-        "low": 10388,
-        "moderate": 4725,
-        "high": 2862,
+        "low": 10378,
+        "moderate": 4699,
+        "high": 2947,
         "very_high": 2638
       },
       "unit_complexity": {
-        "low": 18661,
+        "low": 18710,
         "moderate": 1031,
         "high": 921,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 15496,
+        "low": 15545,
         "moderate": 2189,
         "high": 1088,
         "very_high": 1840
       },
       "module_coupling": {
-        "low": 22537,
-        "moderate": 2792,
-        "high": 4115,
-        "very_high": 125
+        "low": 16564,
+        "moderate": 3538,
+        "high": 2435,
+        "very_high": 7032
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3804,28 +3804,28 @@
     "duplicated_lines": 17985,
     "risk_profiles": {
       "unit_size": {
-        "low": 19785,
-        "moderate": 19966,
-        "high": 22398,
+        "low": 19781,
+        "moderate": 19983,
+        "high": 22437,
         "very_high": 22735
       },
       "unit_complexity": {
-        "low": 59464,
+        "low": 59516,
         "moderate": 15074,
         "high": 8038,
         "very_high": 2308
       },
       "unit_interfacing": {
-        "low": 32198,
-        "moderate": 21471,
+        "low": 32242,
+        "moderate": 21479,
         "high": 10533,
         "very_high": 20682
       },
       "module_coupling": {
-        "low": 115896,
-        "moderate": 4152,
-        "high": 2633,
-        "very_high": 4468
+        "low": 99653,
+        "moderate": 4546,
+        "high": 11697,
+        "very_high": 11253
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -3916,28 +3916,28 @@
     "duplicated_lines": 7197,
     "risk_profiles": {
       "unit_size": {
-        "low": 33808,
-        "moderate": 23010,
-        "high": 20886,
-        "very_high": 22031
+        "low": 33804,
+        "moderate": 23031,
+        "high": 20899,
+        "very_high": 22053
       },
       "unit_complexity": {
-        "low": 61564,
+        "low": 61598,
         "moderate": 18175,
-        "high": 15222,
+        "high": 15240,
         "very_high": 4774
       },
       "unit_interfacing": {
-        "low": 59619,
-        "moderate": 21208,
+        "low": 59656,
+        "moderate": 21223,
         "high": 11218,
         "very_high": 7690
       },
       "module_coupling": {
-        "low": 88403,
-        "moderate": 15082,
-        "high": 7126,
-        "very_high": 9565
+        "low": 56349,
+        "moderate": 8984,
+        "high": 23070,
+        "very_high": 31773
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -4003,10 +4003,10 @@
         "very_high": 252
       },
       "module_coupling": {
-        "low": 4620,
-        "moderate": 58,
-        "high": 0,
-        "very_high": 0
+        "low": 2491,
+        "moderate": 1094,
+        "high": 1035,
+        "very_high": 58
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -4046,10 +4046,10 @@
         "very_high": 28264
       },
       "module_coupling": {
-        "low": 115632,
-        "moderate": 2435,
-        "high": 2937,
-        "very_high": 4282
+        "low": 104761,
+        "moderate": 7239,
+        "high": 3632,
+        "very_high": 9654
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -4185,8 +4185,8 @@
         "very_high": 82
       },
       "module_coupling": {
-        "low": 2735,
-        "moderate": 0,
+        "low": 2032,
+        "moderate": 703,
         "high": 0,
         "very_high": 0
       }
@@ -4207,26 +4207,26 @@
       "unit_size": {
         "low": 3216,
         "moderate": 1756,
-        "high": 2099,
+        "high": 2111,
         "very_high": 1104
       },
       "unit_complexity": {
-        "low": 6307,
+        "low": 6319,
         "moderate": 1270,
         "high": 598,
         "very_high": 0
       },
       "unit_interfacing": {
         "low": 5560,
-        "moderate": 1354,
+        "moderate": 1366,
         "high": 346,
         "very_high": 915
       },
       "module_coupling": {
-        "low": 10111,
-        "moderate": 42,
-        "high": 0,
-        "very_high": 0
+        "low": 7432,
+        "moderate": 2561,
+        "high": 118,
+        "very_high": 42
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -4246,28 +4246,28 @@
     "duplicated_lines": 2155,
     "risk_profiles": {
       "unit_size": {
-        "low": 7036,
-        "moderate": 3431,
-        "high": 1641,
+        "low": 7066,
+        "moderate": 3482,
+        "high": 1645,
         "very_high": 511
       },
       "unit_complexity": {
-        "low": 11533,
-        "moderate": 1023,
+        "low": 11614,
+        "moderate": 1027,
         "high": 63,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 9961,
+        "low": 10046,
         "moderate": 1934,
         "high": 278,
         "very_high": 446
       },
       "module_coupling": {
-        "low": 15354,
-        "moderate": 1604,
-        "high": 209,
-        "very_high": 1224
+        "low": 11455,
+        "moderate": 1365,
+        "high": 2534,
+        "very_high": 3037
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -4298,28 +4298,28 @@
     "duplicated_lines": 4906,
     "risk_profiles": {
       "unit_size": {
-        "low": 32200,
-        "moderate": 17297,
-        "high": 13263,
-        "very_high": 10118
+        "low": 32158,
+        "moderate": 17381,
+        "high": 13386,
+        "very_high": 10181
       },
       "unit_complexity": {
-        "low": 56520,
-        "moderate": 9481,
+        "low": 56735,
+        "moderate": 9494,
         "high": 6237,
         "very_high": 640
       },
       "unit_interfacing": {
-        "low": 45396,
-        "moderate": 11442,
-        "high": 5573,
-        "very_high": 10467
+        "low": 45480,
+        "moderate": 11501,
+        "high": 5601,
+        "very_high": 10524
       },
       "module_coupling": {
-        "low": 83866,
-        "moderate": 6577,
-        "high": 10375,
-        "very_high": 10747
+        "low": 66820,
+        "moderate": 8653,
+        "high": 8393,
+        "very_high": 27699
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -4421,9 +4421,9 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 2703,
-        "moderate": 0,
-        "high": 0,
+        "low": 1925,
+        "moderate": 21,
+        "high": 757,
         "very_high": 0
       }
     },
@@ -4461,10 +4461,10 @@
         "very_high": 17
       },
       "module_coupling": {
-        "low": 3058,
-        "moderate": 1385,
-        "high": 0,
-        "very_high": 0
+        "low": 2994,
+        "moderate": 0,
+        "high": 64,
+        "very_high": 1385
       }
     },
     "lines_of_code_per_file_fan_in": {
@@ -4503,8 +4503,8 @@
         "very_high": 0
       },
       "module_coupling": {
-        "low": 5086,
-        "moderate": 0,
+        "low": 5079,
+        "moderate": 7,
         "high": 0,
         "very_high": 0
       }
@@ -4540,9 +4540,9 @@
         "very_high": 215
       },
       "module_coupling": {
-        "low": 3316,
-        "moderate": 0,
-        "high": 0,
+        "low": 2978,
+        "moderate": 223,
+        "high": 115,
         "very_high": 0
       }
     },

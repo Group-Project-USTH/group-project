@@ -48,14 +48,14 @@ CALIBRATED_RATING_LIMITS: dict[SystemProperty, tuple[tuple[Rating, BandShares], 
         SystemProperty.UNIT_SIZE: (
             ("31.1", "9.3", "0.0"),
             ("54.8", "27.8", "9.3"),
-            ("66.4", "43.5", "21.4"),
+            ("66.4", "43.5", "21.3"),
             ("78.7", "63.2", "37.8"),
         ),
         SystemProperty.UNIT_INTERFACING: (
             ("16.4", "2.1", "0.0"),
-            ("32.0", "12.8", "6.4"),
+            ("32.1", "12.7", "6.4"),
             ("40.9", "22.7", "11.9"),
-            ("62.1", "38.4", "30.7"),
+            ("62.1", "38.5", "30.7"),
         ),
         SystemProperty.MODULE_COUPLING: (
             ("0.0", "0.0", "0.0"),
