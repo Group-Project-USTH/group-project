@@ -20,9 +20,10 @@ claude plugin install maintainability-lens@maintainability-lens
 Then ask Claude about a Python project's maintainability, or run
 `/maintainability-lens:evaluate`. The plugin's MCP server computes the Measures and a Rating
 per Characteristic from fixed, cited thresholds; the skill reads the code and gives a Verdict
-per Characteristic with that Rating in hand. Only unit complexity and duplication have
-published Rating tables so far, so some Ratings are partial and modularity and reusability
-have none yet; see `docs/adr/0001-deliver-as-claude-code-plugin.md`, decision 8.
+per Characteristic with that Rating in hand. Unit complexity and duplication use published
+tables; unit size, unit interfacing and module coupling use tables calibrated on 100 Python
+projects. Modularity and testability are partial until components are measured; see
+`docs/adr/0001-deliver-as-claude-code-plugin.md`, decision 8.
 
 ## Layout
 
@@ -33,8 +34,9 @@ frontend/       the web chat UI (not started yet)
 .claude-plugin/ the Claude Code marketplace and plugin manifests; the repo root is the plugin
 plugin/         the plugin's skills
 docs/agents/    how the Claude Code skills use our issue tracker (GitHub Issues)
-docs/evaluation/ the protocol Raters follow for the phase 4 Evaluation set
-scripts/        apply_branch_protection.sh (run manually by a repo admin), select_evaluation_set.py
+docs/evaluation/ the protocol Raters follow for the phase 4 Evaluation set, and the Rating calibration
+scripts/        apply_branch_protection.sh (run manually by a repo admin), select_evaluation_set.py,
+                select_calibration_set.py, calibrate_rating_thresholds.py
 .github/        CI, Dependabot, PR template, CODEOWNERS, main-branch ruleset
 .claude/        shared Claude Code settings, rules and third-party skills (see CLAUDE.md)
 GLOSSARY.md     domain terms (Characteristic, Verdict, Finding, ...); use exactly these

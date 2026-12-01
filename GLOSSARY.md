@@ -41,8 +41,8 @@ _Avoid_: distribution, histogram
 `++`, `+`, `o`, `-` or `--` for one System property or Characteristic, computed by our code
 from Risk profiles and fixed thresholds, never by the LLM. A Verdict is decided with the
 Rating in hand, not replaced by it. A System property without a published five-level table
-gets no Rating, only a check against its source's 4-star limit. A Characteristic's Rating is
-the average of its rated System properties, and is partial when some of them are not rated.
+is rated with limits calibrated on the Calibration set. A Characteristic's Rating is the
+average of its rated System properties, and is partial when some of them are not measured.
 _Avoid_: score, grade, stars, rank
 
 **Finding**:
@@ -54,6 +54,12 @@ _Avoid_: result, assessment, issue, report
 The Python files, each at a pinned commit, on which Raters and the tool both give Verdicts so
 that the two can be compared.
 _Avoid_: dataset, benchmark, rated set
+
+**Calibration set**:
+The Python projects, each at a pinned commit, whose Risk profiles set the Rating thresholds of
+the System properties that have no published five-level table. No project is in both the
+Calibration set and the Evaluation set.
+_Avoid_: benchmark, corpus, training set
 
 **Rater**:
 A team member who gives Verdicts on the Evaluation set by hand, blind to the tool's output and
