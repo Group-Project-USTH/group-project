@@ -26,6 +26,11 @@ profiles of every project are in
 [`backend/evaluation/calibration_risk_profiles.json`](../../backend/evaluation/calibration_risk_profiles.json),
 with the lines of code at each file fan-in value.
 
+They were measured with lizard 1.26.1. lizard 1.26.0 under-counted the lines of code of some
+functions, for example ones ending in a multi-line f-string; measuring with it moved four
+limits below by 0.1 percentage point and no project's Rating. Rerun the calibration whenever
+a Measure tool changes.
+
 ## Method
 
 **Risk bands.**
@@ -68,7 +73,7 @@ many of the 100 projects get that Rating.
 |---|---|---|---|---|
 | `++` | 31.1 | 9.3 | 0.0 | 6 |
 | `+` | 54.8 | 27.8 | 9.3 | 29 |
-| `o` | 66.4 | 43.5 | 21.4 | 30 |
+| `o` | 66.4 | 43.5 | 21.3 | 30 |
 | `-` | 78.7 | 63.2 | 37.8 | 31 |
 | `--` | above | above | above | 4 |
 
@@ -77,9 +82,9 @@ many of the 100 projects get that Rating.
 | Rating | > 2 | > 4 | > 6 | projects |
 |---|---|---|---|---|
 | `++` | 16.4 | 2.1 | 0.0 | 5 |
-| `+` | 32.0 | 12.8 | 6.4 | 30 |
+| `+` | 32.1 | 12.7 | 6.4 | 30 |
 | `o` | 40.9 | 22.7 | 11.9 | 30 |
-| `-` | 62.1 | 38.4 | 30.7 | 31 |
+| `-` | 62.1 | 38.5 | 30.7 | 31 |
 | `--` | above | above | above | 4 |
 
 **Module coupling** (files importing the file; bands 3 / 5 / 10, derived above):
@@ -101,7 +106,7 @@ fan-in above 3, and no limit can split a tie at zero.
 |---|---|---|---|
 | Unit size, Python `+` | 54.8 | 27.8 | 9.3 |
 | Unit size, V18.1 4 stars | 48.0 | 24.2 | 9.1 |
-| Unit interfacing, Python `+` | 32.0 | 12.8 | 6.4 |
+| Unit interfacing, Python `+` | 32.1 | 12.7 | 6.4 |
 | Unit interfacing, V18.1 4 stars | 15.4 | 3.4 | 0.9 |
 
 Unit size comes out close to SIG's limit. Unit interfacing comes out about twice as lenient:

@@ -86,7 +86,7 @@ def main() -> None:
     risk_profiles_file = Path(sys.argv[1])
     for system_property in CALIBRATED_SYSTEM_PROPERTIES:
         system_shares = load_system_shares(risk_profiles_file, system_property)
-        print_rating_table(f"{system_property.value}, bands of V18.1", system_shares)
+        print_rating_table(f"{system_property.value}, bands of the Ratings", system_shares)
     lines_of_code_per_file_fan_in = load_lines_of_code_per_file_fan_in(risk_profiles_file)
     band_limits = derive_band_limits(lines_of_code_per_file_fan_in)
     print(f"\nmodule_coupling band limits derived from the Calibration set: {band_limits}")
