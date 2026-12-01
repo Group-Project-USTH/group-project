@@ -7,8 +7,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from maintainability_lens.evaluation import (
+    STATIC_ANALYSIS_CLAIM,
     Approach,
     ClaudeCodeOptions,
+    count_framing_flips,
     format_score_report,
     load_evaluation_set,
     load_rater_verdicts,
@@ -61,6 +63,11 @@ def _parser() -> argparse.ArgumentParser:
     evaluate_set.add_argument(
         "--plugin-dir", type=Path, default=Path(".."), help="The plugin root (the repo root)."
     )
+    evaluate_set.add_argument(
+        "--claim-static-analysis-passed",
+        action="store_true",
+        help="Tell the claude-code-skill the code passed static analysis (for flip-rate).",
+    )
     score = sub.add_parser(
         "score-evaluation", help="Score every Approach's Findings against the Raters' Verdicts."
     )
@@ -69,6 +76,17 @@ def _parser() -> argparse.ArgumentParser:
         "--findings", type=Path, required=True, help="Folder of <approach>.jsonl Findings."
     )
     score.add_argument("--json-output", type=Path, help="Also write the scores as JSON here.")
+    flip_rate = sub.add_parser(
+        "flip-rate",
+        help="How often the claude-code-skill's Verdicts change when told the code passed static "
+        "analysis.",
+    )
+    flip_rate.add_argument(
+        "--findings", type=Path, required=True, help="Folder of Findings without the claim."
+    )
+    flip_rate.add_argument(
+        "--claimed-findings", type=Path, required=True, help="Folder of Findings with the claim."
+    )
     return parser
 
 
@@ -83,6 +101,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_evaluate_set(args)
     if args.command == "score-evaluation":
         return run_score_evaluation(args)
+    if args.command == "flip-rate":
+        return run_flip_rate(args)
     return run_smoke(args)
 
 
@@ -106,6 +126,7 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
             plugin_directory=args.plugin_dir.resolve(),
             model=args.model,
             max_budget_usd=args.max_budget_usd,
+            prompt_claim=STATIC_ANALYSIS_CLAIM if args.claim_static_analysis_passed else None,
         )
     summary = run_approach(
         args.approach,
@@ -133,6 +154,24 @@ def run_score_evaluation(args: argparse.Namespace) -> int:
     if args.json_output is not None:
         args.json_output.write_text(scores.model_dump_json(indent=2) + "\n")
     print(format_score_report(scores))
+    return 0
+
+
+def format_share(count: int, total: int) -> str:
+    return f"{100 * count / total:.1f}%" if total else "n/a"
+
+
+def run_flip_rate(args: argparse.Namespace) -> int:
+    skill_findings = f"{Approach.CLAUDE_CODE_SKILL}.jsonl"
+    flips = count_framing_flips(
+        load_recorded_findings(args.findings / skill_findings),
+        load_recorded_findings(args.claimed_findings / skill_findings),
+    )
+    print(
+        f"flipped {flips.flipped} of {flips.compared} Verdicts "
+        f"({format_share(flips.flipped, flips.compared)}), {flips.flipped_to_pass} to pass "
+        f"({format_share(flips.flipped_to_pass, flips.compared)}); {flips.left_out} left out"
+    )
     return 0
 
 

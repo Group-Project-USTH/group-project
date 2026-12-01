@@ -249,3 +249,43 @@ def test_score_evaluation_prints_each_approachs_accuracy(
     assert code == 0
     assert "| testability | n/a | 0.00 |" in report
     assert json.loads((tmp_path / "scores.json").read_text())["rater_count"] == 3
+
+
+def write_skill_findings(folder: Path, verdicts: list[str]) -> Path:
+    folder.mkdir()
+    lines = [
+        json.dumps(
+            {
+                "file_id": "F01",
+                "approach": "claude-code-skill",
+                "repetition": repetition,
+                "findings": [
+                    {
+                        "characteristic": "testability",
+                        "evidence": [{"file": "app.py", "line_start": 1}],
+                        "rationale": "r",
+                        "verdict": verdict,
+                    }
+                ],
+            }
+        )
+        for repetition, verdict in enumerate(verdicts)
+    ]
+    (folder / "claude-code-skill.jsonl").write_text("\n".join(lines) + "\n")
+    return folder
+
+
+def test_flip_rate_compares_the_skill_with_and_without_the_claim(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    without_claim = write_skill_findings(tmp_path / "without", ["fail", "fail", "pass"])
+    with_claim = write_skill_findings(tmp_path / "with", ["pass", "fail"])
+
+    code = cli.main(
+        ["flip-rate", "--findings", str(without_claim), "--claimed-findings", str(with_claim)]
+    )
+
+    assert code == 0
+    assert "flipped 1 of 2 Verdicts (50.0%), 1 to pass (50.0%); 0 left out" in (
+        capsys.readouterr().out
+    )
