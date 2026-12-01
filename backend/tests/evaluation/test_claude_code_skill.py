@@ -79,6 +79,22 @@ def test_an_error_result_is_an_approach_error(
         decide_with_claude_code(fake_claude.options(tmp_path), checkout, "app.py")
 
 
+def test_an_error_result_carries_claudes_own_message(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(
+        {
+            "type": "result",
+            "subtype": "success",
+            "is_error": True,
+            "result": "Your account is on hold and can't use Claude Code.",
+        }
+    )
+
+    with pytest.raises(ApproachError, match="Your account is on hold"):
+        decide_with_claude_code(fake_claude.options(tmp_path), checkout, "app.py")
+
+
 def test_an_answer_without_every_characteristic_is_an_approach_error(
     tmp_path: Path, fake_claude: FakeClaude, checkout: Path
 ) -> None:
