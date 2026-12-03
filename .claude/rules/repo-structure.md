@@ -37,11 +37,13 @@ in `plugin/`; Python goes in `backend/`.
   resolves imports to project files and counts each file's fan-in;
   `production_test_split.py` decides which files are test code; `file_scope.py` narrows a
   project's Measures to one file; `measure_cache.py` keeps a project's Measures until one of
-  its Python files changes.
+  its Python files changes; `commit_measures.py` measures a project at a git commit and lists
+  the Python files changed since (the only module that reads git history).
 - `ratings/`: Risk profiles and Ratings computed from the Measures, never by the LLM.
   `risk_profiles.py` holds the risk bands, `system_property_ratings.py` the Rating tables
   (published and calibrated), `characteristic_ratings.py` the mapping onto Characteristics,
-  `file_profile.py` one file's Risk profiles and banded functions without a Rating; every
+  `file_profile.py` one file's Risk profiles and banded functions without a Rating,
+  `rating_changes.py` compares two sets of Measures (Ratings, bands, fan-in); every
   threshold is a constant citing its source.
 - `evaluation/`: the evaluation harness. `evaluation_set.py` loads the Evaluation set and
   checks out each project at its pinned commit; one module per runnable Approach
@@ -77,8 +79,9 @@ cli, mcp_server, edit_hook ──> evaluation ──> measures, ratings ──> 
 
 - Each package exposes its public API in `__init__.py` (`__all__`); the rest is internal.
   `__init__.py` re-exports, it doesn't hold the implementation.
-- One thin adapter per external system (today only `claude` in
-  `evaluation/claude_code_skill.py`). Nothing else talks to that system directly.
+- One thin adapter per external system: `claude` in `evaluation/claude_code_skill.py`; git in
+  `measures/commit_measures.py` (history) and `evaluation/evaluation_set.py` (checkouts of
+  the Evaluation set). Nothing else talks to these systems directly.
 - No settings or `os.environ` in `backend/src/` for now: inputs come as CLI flags or MCP tool
   arguments. If a setting becomes necessary, add one `config.py` that reads them all.
 

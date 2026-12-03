@@ -1,4 +1,5 @@
 import asyncio
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -174,3 +175,51 @@ def test_tools_see_a_file_edited_between_two_calls(tmp_path: Path) -> None:
         if measure["name"] == "parameter_count"
     ]
     assert parameter_count["value"] == 2
+
+
+def commit_project(project: Path, files: dict[str, str]) -> None:
+    git = ["git", "-C", str(project), "-c", "user.name=test", "-c", "user.email=test@example.com"]
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    for file, source in files.items():
+        (project / file).write_text(source)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
+
+
+def test_rate_changes_lists_what_uncommitted_work_made_worse(tmp_path: Path) -> None:
+    commit_project(tmp_path, {"app.py": "def grow(x):\n    return x\n"})
+    body = "".join(f"    x = x + {step}\n" for step in range(40))
+    (tmp_path / "app.py").write_text(f"def grow(x):\n{body}    return x\n")
+    (tmp_path / "new.py").write_text("def wide(a, b, c, d, e, f, g):\n    return a\n")
+
+    result = call_tool({"target": str(tmp_path)}, tool="rate_changes")
+
+    assert not result.is_error
+    changes = result.structured_content
+    assert changes["base"] == "HEAD"
+    assert changes["changed_files"] == ["app.py", "new.py"]
+    assert [
+        (unit["function"], unit["system_property"], unit["base_band"], unit["band"])
+        for unit in changes["worsened_units"]
+    ] == [
+        ("wide", "unit_interfacing", None, "very_high"),
+        ("grow", "unit_size", "low", "high"),
+    ]
+
+
+def test_rate_changes_reports_an_unknown_base_as_an_error(tmp_path: Path) -> None:
+    commit_project(tmp_path, {"app.py": "def f(x):\n    return x\n"})
+
+    result = call_tool({"target": str(tmp_path), "base": "no-such-branch"}, tool="rate_changes")
+
+    assert result.is_error
+    assert "no-such-branch" in result.content[0].text
+
+
+def test_rate_changes_reports_a_folder_outside_git_as_an_error(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("def f(x):\n    return x\n")
+
+    result = call_tool({"target": str(tmp_path)}, tool="rate_changes")
+
+    assert result.is_error
+    assert "git" in result.content[0].text

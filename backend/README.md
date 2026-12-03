@@ -65,7 +65,7 @@ uv run pytest                  # unit tests + coverage
 uv run maintainability-lens mcp
 ```
 
-Starts an MCP server over stdio with three tools. Claude Code starts it through the plugin.
+Starts an MCP server over stdio with four tools. Claude Code starts it through the plugin.
 
 - `rate_project(target)`: a Rating (`++` to `--`) per Characteristic, averaged from its
   System properties, with `is_partial` and `missing` naming those not measured (component
@@ -80,6 +80,16 @@ Starts an MCP server over stdio with three tools. Claude Code starts it through 
   tables"), so this returns its Risk profiles, each function outside the low risk band with
   its Measure and band, its lines of code, duplicated lines, and fan-in with its band, plus the
   whole project's Ratings as context.
+- `rate_changes(target, base="HEAD")`: what the work since `base` changed, for a `target`
+  inside a git repository. `base` is any git revision; changes count from where the current
+  `HEAD` left it (`git merge-base`), so `HEAD` gives the uncommitted work and `origin/main`
+  the whole branch. The current side includes uncommitted and untracked files. Returns each
+  Characteristic's and System property's Rating before and after, the duplicated percentage
+  before and after, the changed Python files, every production function whose risk band for
+  unit size, unit complexity or unit interfacing got worse (`worsened_units`, new functions
+  with no base) or better (`improved_units`), with both values and bands, and the files whose
+  fan-in moved to a worse band. The base is measured from `git archive` in a temporary
+  folder; the server keeps the Measures of the last 4 base commits.
 - `measure_project(target, function_limit=20, file=None)`: every Measure of the
   `function_limit` functions with the highest cyclomatic complexity, the number of functions
   measured, and `unparsed_files`.
@@ -187,7 +197,8 @@ The command prints the share of Verdicts that flipped, and the share that flippe
 src/maintainability_lens/
   schemas.py            Characteristic, Verdict, Evidence, Finding, Measure, Rating
   cli.py                `maintainability-lens` entry point
-  mcp_server.py         MCP server over stdio: `rate_project`, `profile_file`, `measure_project`
+  mcp_server.py         MCP server over stdio: `rate_project`, `profile_file`, `rate_changes`,
+                        `measure_project`
   edit_hook.py          Claude Code PostToolUse hook: functions an edit moved into a high band
   measures/             per-function and per-file Measures, no LLM
   ratings/              Risk profiles and Ratings from the Measures, no LLM

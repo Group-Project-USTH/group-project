@@ -24,8 +24,9 @@ Then ask Claude about a Python project's maintainability, or run
   Rating (`++` to `--`) per Characteristic and per System property of a project, with the
   Risk profiles and the files with the most duplicated lines and the highest fan-in;
   `profile_file` returns one file's Risk profiles and its riskiest functions, since a single
-  file is too small to rate; `measure_project` returns the Measures of the most complex
-  functions.
+  file is too small to rate; `rate_changes` compares the project now with a git base such as
+  `origin/main` and lists the functions and files that got worse or better;
+  `measure_project` returns the Measures of the most complex functions.
 - **Edit check** (`plugin/hooks/hooks.json`): after Claude edits or writes a Python file, a
   hook measures that file and tells Claude about any function the edit moved into a high or
   very high risk band for unit size, unit complexity or unit interfacing. It runs no LLM,

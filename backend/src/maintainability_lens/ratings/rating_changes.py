@@ -1,0 +1,161 @@
+from collections import Counter
+from collections.abc import Iterator
+
+from maintainability_lens.ratings.file_profile import BAND_SEVERITY, UNIT_RISK_PROFILE_RULES
+from maintainability_lens.ratings.project_ratings import rate_project
+from maintainability_lens.ratings.risk_profiles import MODULE_COUPLING_BAND_LIMITS, band_of
+from maintainability_lens.schemas import (
+    ChangeScope,
+    CharacteristicRatingChange,
+    FanInChange,
+    Measure,
+    MeasureName,
+    ProjectMeasures,
+    ProjectRatings,
+    RatingChanges,
+    RiskBand,
+    SystemProperty,
+    SystemPropertyRatingChange,
+    UnitBandChange,
+)
+
+UnitKey = tuple[str, str, SystemProperty, int]
+BandedMeasure = tuple[Measure, RiskBand]
+
+
+def production_measures(project_measures: ProjectMeasures, name: MeasureName) -> list[Measure]:
+    return sorted(
+        (
+            measure
+            for measure in project_measures.measures
+            if measure.name is name and not measure.is_test_code
+        ),
+        key=lambda measure: (measure.file, measure.line_start),
+    )
+
+
+def band_production_units(project_measures: ProjectMeasures) -> dict[UnitKey, BandedMeasure]:
+    banded_units: dict[UnitKey, BandedMeasure] = {}
+    for rule in UNIT_RISK_PROFILE_RULES:
+        occurrences: Counter[tuple[str, str]] = Counter()
+        for measure in production_measures(project_measures, rule.banded_by):
+            if measure.function is None:
+                continue
+            name = (measure.file, measure.function)
+            key = (measure.file, measure.function, rule.system_property, occurrences[name])
+            occurrences[name] += 1
+            banded_units[key] = (measure, band_of(measure.value, rule.band_limits))
+    return banded_units
+
+
+def severity_of(band: RiskBand | None) -> int:
+    return BAND_SEVERITY[band or RiskBand.LOW]
+
+
+def compare_units(
+    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+) -> Iterator[UnitBandChange]:
+    base_units = band_production_units(base_measures)
+    for key, (measure, band) in band_production_units(current_measures).items():
+        base_measure, base_band = base_units.get(key, (None, None))
+        if severity_of(base_band) == BAND_SEVERITY[band]:
+            continue
+        yield UnitBandChange(
+            file=measure.file,
+            function=key[1],
+            line_start=measure.line_start,
+            line_end=measure.line_end,
+            system_property=key[2],
+            base_value=None if base_measure is None else base_measure.value,
+            base_band=base_band,
+            value=measure.value,
+            band=band,
+        )
+
+
+def find_worsened_fan_in_files(
+    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+) -> list[FanInChange]:
+    base_fan_ins = {
+        measure.file: measure.value
+        for measure in production_measures(base_measures, MeasureName.FILE_FAN_IN)
+    }
+    changes = []
+    for measure in production_measures(current_measures, MeasureName.FILE_FAN_IN):
+        base_fan_in = base_fan_ins.get(measure.file)
+        base_band = (
+            None if base_fan_in is None else band_of(base_fan_in, MODULE_COUPLING_BAND_LIMITS)
+        )
+        band = band_of(measure.value, MODULE_COUPLING_BAND_LIMITS)
+        if BAND_SEVERITY[band] > severity_of(base_band):
+            changes.append(
+                FanInChange(
+                    file=measure.file,
+                    base_fan_in=base_fan_in,
+                    base_band=base_band,
+                    fan_in=measure.value,
+                    band=band,
+                )
+            )
+    return sorted(changes, key=lambda change: (-BAND_SEVERITY[change.band], -change.fan_in))
+
+
+def compare_characteristic_ratings(
+    base_ratings: ProjectRatings, ratings: ProjectRatings
+) -> list[CharacteristicRatingChange]:
+    base_by_characteristic = {
+        entry.characteristic: entry.rating for entry in base_ratings.characteristic_ratings
+    }
+    return [
+        CharacteristicRatingChange(
+            characteristic=entry.characteristic,
+            base_rating=base_by_characteristic.get(entry.characteristic),
+            rating=entry.rating,
+            is_partial=entry.is_partial,
+        )
+        for entry in ratings.characteristic_ratings
+    ]
+
+
+def compare_system_property_ratings(
+    base_ratings: ProjectRatings, ratings: ProjectRatings
+) -> list[SystemPropertyRatingChange]:
+    base_by_system_property = {
+        entry.system_property: entry.rating for entry in base_ratings.system_property_ratings
+    }
+    return [
+        SystemPropertyRatingChange(
+            system_property=entry.system_property,
+            base_rating=base_by_system_property.get(entry.system_property),
+            rating=entry.rating,
+        )
+        for entry in ratings.system_property_ratings
+    ]
+
+
+def is_worse(change: UnitBandChange) -> bool:
+    return BAND_SEVERITY[change.band] > severity_of(change.base_band)
+
+
+def compare_ratings(
+    base_measures: ProjectMeasures, current_measures: ProjectMeasures, change_scope: ChangeScope
+) -> RatingChanges:
+    base_ratings, ratings = rate_project(base_measures), rate_project(current_measures)
+    unit_changes = list(compare_units(base_measures, current_measures))
+    return RatingChanges(
+        **change_scope.model_dump(),
+        characteristic_changes=compare_characteristic_ratings(base_ratings, ratings),
+        system_property_changes=compare_system_property_ratings(base_ratings, ratings),
+        base_duplicated_percentage=base_ratings.duplicated_percentage,
+        duplicated_percentage=ratings.duplicated_percentage,
+        worsened_units=sorted(
+            filter(is_worse, unit_changes),
+            key=lambda change: (-BAND_SEVERITY[change.band], -change.value),
+        ),
+        improved_units=sorted(
+            (change for change in unit_changes if not is_worse(change)),
+            key=lambda change: (-severity_of(change.base_band), change.value),
+        ),
+        worsened_fan_in_files=find_worsened_fan_in_files(base_measures, current_measures),
+        unparsed_files=ratings.unparsed_files,
+    )
