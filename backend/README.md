@@ -91,10 +91,6 @@ The server keeps the Measures of the 4 projects it measured last, and measures a
 again only when one of its Python files is added, removed or changed (by modification time
 and size). On youtube-dl, the first call takes about 14 s and later ones about 0.15 s.
 
-The server keeps the Measures of the 4 projects it measured last, and measures a project
-again only when one of its Python files is added, removed or changed (by modification time
-and size). On youtube-dl, the first call takes about 14 s and later ones about 0.15 s.
-
 ## Record Findings on the Evaluation set
 
 ```bash
