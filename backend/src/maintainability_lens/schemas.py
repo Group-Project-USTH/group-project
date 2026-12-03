@@ -135,6 +135,29 @@ class ProjectRatings(BaseModel):
     unparsed_files: list[str]
 
 
+class BandedUnit(BaseModel):
+    system_property: SystemProperty
+    function: str
+    line_start: int = Field(ge=1)
+    line_end: int = Field(ge=1)
+    value: int
+    band: RiskBand
+
+
+class FileProfile(BaseModel):
+    file: str
+    is_test_code: bool
+    lines_of_code: int = Field(ge=0)
+    unit_count: int = Field(ge=0)
+    duplicated_lines: int = Field(ge=0)
+    fan_in: int = Field(ge=0)
+    fan_in_band: RiskBand
+    risk_profiles: list[RiskProfile]
+    units_above_low_risk: list[BandedUnit]
+    project_characteristic_ratings: list[CharacteristicRating]
+    project_system_property_ratings: list[SystemPropertyRating]
+
+
 class Finding(BaseModel):
     """One verdict for one characteristic."""
 

@@ -65,6 +65,11 @@ def test_claude_sees_only_the_plugin_server_and_read_only_tools(
         "Skill",
         "ToolSearch",
     }
+    assert {
+        "mcp__maintainability-lens__rate_project",
+        "mcp__maintainability-lens__profile_file",
+        "mcp__maintainability-lens__measure_project",
+    } <= set(fake_claude.option("--allowedTools").split(","))
     servers = json.loads(fake_claude.mcp_file.read_text())["mcpServers"]
     assert list(servers) == ["maintainability-lens"]
     assert str(tmp_path / "backend") in servers["maintainability-lens"]["args"]

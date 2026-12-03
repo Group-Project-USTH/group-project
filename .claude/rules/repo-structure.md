@@ -40,7 +40,8 @@ in `plugin/`; Python goes in `backend/`.
   its Python files changes.
 - `ratings/`: Risk profiles and Ratings computed from the Measures, never by the LLM.
   `risk_profiles.py` holds the risk bands, `system_property_ratings.py` the Rating tables
-  (published and calibrated), `characteristic_ratings.py` the mapping onto Characteristics; every
+  (published and calibrated), `characteristic_ratings.py` the mapping onto Characteristics,
+  `file_profile.py` one file's Risk profiles and banded functions without a Rating; every
   threshold is a constant citing its source.
 - `evaluation/`: the evaluation harness. `evaluation_set.py` loads the Evaluation set and
   checks out each project at its pinned commit; one module per runnable Approach

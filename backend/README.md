@@ -65,9 +65,9 @@ uv run pytest                  # unit tests + coverage
 uv run maintainability-lens mcp
 ```
 
-Starts an MCP server over stdio with two tools. Claude Code starts it through the plugin.
+Starts an MCP server over stdio with three tools. Claude Code starts it through the plugin.
 
-- `rate_project(target, file=None)`: a Rating (`++` to `--`) per Characteristic, averaged from its
+- `rate_project(target)`: a Rating (`++` to `--`) per Characteristic, averaged from its
   System properties, with `is_partial` and `missing` naming those not measured (component
   independence and entanglement). Also each System property's Rating with its threshold
   source, the Risk profiles, production and test lines of code, the duplicated percentage,
@@ -75,13 +75,17 @@ Starts an MCP server over stdio with two tools. Claude Code starts it through th
   left out of every Rating. Unit complexity and duplication use the Heitlager et al. 2007
   tables; unit size, unit interfacing and module coupling use limits calibrated on 100 Python
   projects (`docs/evaluation/rating-calibration.md`; ADR 0001, decision 8).
+- `profile_file(target, file)`: one file, relative to `target`. A single file has too few
+  functions for a Rating of its own (`docs/evaluation/rating-calibration.md`, "Limits of these
+  tables"), so this returns its Risk profiles, each function outside the low risk band with
+  its Measure and band, its lines of code, duplicated lines, and fan-in with its band, plus the
+  whole project's Ratings as context.
 - `measure_project(target, function_limit=20, file=None)`: every Measure of the
   `function_limit` functions with the highest cyclomatic complexity, the number of functions
   measured, and `unparsed_files`.
 
-With `file` (relative to `target`), both tools cover that one file: its Ratings come from its
-own Measures, but its duplication and fan-in are still counted against the whole project.
-Phase 4 uses this to rate each file of the Evaluation set.
+With `file`, `measure_project` covers that one file. For both `file` tools, duplication and
+fan-in are still counted against the whole project.
 
 The server keeps the Measures of the 4 projects it measured last, and measures a project
 again only when one of its Python files is added, removed or changed (by modification time
