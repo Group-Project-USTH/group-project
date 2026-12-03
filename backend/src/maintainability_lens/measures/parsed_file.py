@@ -37,8 +37,15 @@ def parse_file(path: Path, relative_file: str) -> ParsedFile | None:
     try:
         with tokenize.open(path) as source_file:
             source = source_file.read()
-        tree = ast.parse(source)
     except (SyntaxError, UnicodeDecodeError, ValueError):
+        return None
+    return parse_source(source, relative_file)
+
+
+def parse_source(source: str, relative_file: str) -> ParsedFile | None:
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
         return None
     lines = source.splitlines()
     return ParsedFile(

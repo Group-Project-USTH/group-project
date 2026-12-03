@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from maintainability_lens.measures import measure_project
+from maintainability_lens.measures import measure_project, measure_source
 from maintainability_lens.schemas import Measure, MeasureName
 
 
@@ -528,3 +528,16 @@ def test_units_in_a_file_with_a_non_utf8_coding_line_are_measured(tmp_path: Path
     }
     assert (MeasureName.CYCLOMATIC_COMPLEXITY, 2) in measured
     assert (MeasureName.COGNITIVE_COMPLEXITY, 1) in measured
+
+
+def test_measure_source_gives_the_measures_measure_project_gives_for_that_file(
+    tmp_path: Path,
+) -> None:
+    source = "def f(x, y):\n    if x:\n        return y\n    return x\n"
+    (tmp_path / "app.py").write_text(source)
+
+    assert measure_source(source, "app.py") == measure_project(tmp_path).measures[:5]
+
+
+def test_measure_source_gives_nothing_for_code_that_does_not_parse() -> None:
+    assert measure_source("def f(:\n", "app.py") is None

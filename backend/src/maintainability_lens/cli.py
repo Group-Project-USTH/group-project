@@ -1,6 +1,7 @@
 """Command-line entry point: `maintainability-lens <command>`, see `--help`."""
 
 import argparse
+import json
 import logging
 import sys
 from collections.abc import Sequence
@@ -28,6 +29,14 @@ def _parser() -> argparse.ArgumentParser:
     measure = sub.add_parser("measure", help="Print the project's Measures as JSON.")
     measure.add_argument("--target", type=Path, required=True, help="Project directory to measure.")
     sub.add_parser("mcp", help="Serve the Measures as an MCP server over stdio.")
+    edit_hook = sub.add_parser(
+        "edit-hook",
+        help="Read a Claude Code PostToolUse hook input on stdin and tell Claude about functions "
+        "the edit moved into a high or very high risk band.",
+    )
+    edit_hook.add_argument(
+        "--enabled", default="true", help="`false` turns the check off; anything else keeps it on."
+    )
     evaluate_set = sub.add_parser(
         "evaluate-set", help="Record one Approach's Findings on every file of the Evaluation set."
     )
@@ -85,6 +94,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_measure(args.target)
     if args.command == "mcp":
         return run_mcp_server()
+    if args.command == "edit-hook":
+        return run_edit_hook(args.enabled)
     if args.command == "evaluate-set":
         return run_evaluate_set(args)
     if args.command == "score-evaluation":
@@ -158,6 +169,24 @@ def run_flip_rate(args: argparse.Namespace) -> int:
         f"({format_share(flips.flipped, flips.compared)}), {flips.flipped_to_pass} to pass "
         f"({format_share(flips.flipped_to_pass, flips.compared)}); {flips.left_out} left out"
     )
+    return 0
+
+
+def run_edit_hook(enabled: str) -> int:
+    if enabled.strip().lower() == "false":
+        return 0
+    from maintainability_lens.edit_hook import check_edit
+
+    try:
+        context = check_edit(sys.stdin.read())
+    except ValueError as error:
+        print(f"maintainability-lens edit-hook: {error}", file=sys.stderr)
+        return 1
+    if context is not None:
+        hook_output = {
+            "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": context}
+        }
+        print(json.dumps(hook_output))
     return 0
 
 

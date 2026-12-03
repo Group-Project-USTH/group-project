@@ -6,7 +6,7 @@ from maintainability_lens.measures.duplication import measure_duplication
 from maintainability_lens.measures.file_volume import measure_file_volume
 from maintainability_lens.measures.function_measures import measure_functions
 from maintainability_lens.measures.module_coupling import measure_module_coupling
-from maintainability_lens.measures.parsed_file import ParsedFile, parse_file
+from maintainability_lens.measures.parsed_file import ParsedFile, parse_file, parse_source
 from maintainability_lens.measures.production_test_split import is_test_file
 from maintainability_lens.measures.python_units import find_units
 from maintainability_lens.measures.unit_interfacing import measure_unit_interfacing
@@ -35,6 +35,11 @@ def measure_file(parsed_file: ParsedFile) -> list[Measure]:
         *measure_unit_interfacing(relative_file, units),
         measure_file_volume(parsed_file),
     ]
+
+
+def measure_source(source: str, relative_file: str) -> list[Measure] | None:
+    parsed_file = parse_source(source, relative_file)
+    return None if parsed_file is None else measure_file(parsed_file)
 
 
 def measure_project(target: Path) -> ProjectMeasures:

@@ -1,3 +1,4 @@
+import io
 import json
 import subprocess
 from pathlib import Path
@@ -208,3 +209,54 @@ def test_flip_rate_compares_the_skill_with_and_without_the_claim(
     assert "flipped 1 of 2 Verdicts (50.0%), 1 to pass (50.0%); 0 left out" in (
         capsys.readouterr().out
     )
+
+
+def long_function_edit(project: Path) -> str:
+    body = "".join(f"    x = x + {step}\n" for step in range(35))
+    (project / "app.py").write_text(f"def grow(x):\n{body}    return x\n")
+    return json.dumps(
+        {
+            "cwd": str(project),
+            "tool_name": "Edit",
+            "tool_input": {
+                "file_path": str(project / "app.py"),
+                "old_string": "    return x\n",
+                "new_string": f"{body}    return x\n",
+            },
+        }
+    )
+
+
+def test_edit_hook_tells_claude_about_a_function_that_became_high_risk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(long_function_edit(tmp_path)))
+
+    assert cli.main(["edit-hook"]) == 0
+
+    output = json.loads(capsys.readouterr().out)
+    assert output["hookSpecificOutput"]["hookEventName"] == "PostToolUse"
+    assert (
+        "grow (lines 1-37): 37 lines of code, high risk for unit size"
+        in (output["hookSpecificOutput"]["additionalContext"])
+    )
+
+
+def test_edit_hook_is_silent_when_switched_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(long_function_edit(tmp_path)))
+
+    assert cli.main(["edit-hook", "--enabled", "false"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_edit_hook_reports_unreadable_input_on_stderr(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("not json"))
+
+    assert cli.main(["edit-hook"]) == 1
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert "maintainability-lens edit-hook:" in output.err

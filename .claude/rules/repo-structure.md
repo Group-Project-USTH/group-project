@@ -11,7 +11,7 @@ Goal: a layout that is easy to navigate, scale and maintain.
 | `backend/tests/` | mirrors `backend/src/maintainability_lens/` |
 | `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, later Raters' and the tool's Verdicts |
 | `.claude-plugin/` | `marketplace.json` and `plugin.json`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
-| `plugin/` | the plugin's own skills (later agents and hooks); `.claude/skills/` stays for third-party skills |
+| `plugin/` | the plugin's own skills and hooks (later agents); `.claude/skills/` stays for third-party skills |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
 | `docs/` | skill config in `docs/agents/`; later `architecture.md`, ADRs in `docs/adr/`, research notes in `docs/research/`, the Raters' protocol and the Rating calibration in `docs/evaluation/` |
 | `.github/` | CI, Dependabot, PR template, rulesets |
@@ -58,13 +58,16 @@ in `plugin/`; Python goes in `backend/`.
 - `mcp_server.py`: the MCP server (`maintainability-lens mcp`, stdio) that serves the
   Measures and Ratings to Claude Code. MCP only: the work happens in `measures/` and
   `ratings/`.
+- `edit_hook.py`: the Claude Code `PostToolUse` hook (`maintainability-lens edit-hook`) that
+  tells Claude about functions an edit moved into a high or very high risk band. Hook input
+  and output only: the work happens in `measures/` and `ratings/`.
 - `schemas.py`: the shared core types.
 - A new capability gets its own package or module; never grow a catch-all.
 
 ## Dependency direction
 
 ```
-cli, mcp_server ──> evaluation ──> measures, ratings ──> schemas
+cli, mcp_server, edit_hook ──> evaluation ──> measures, ratings ──> schemas
 ```
 
 - Imports only point down; no cycles. If two packages need the same code, move it down
