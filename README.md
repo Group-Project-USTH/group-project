@@ -16,7 +16,9 @@ claude plugin install maintainability-lens@maintainability-lens
 ```
 
 Then ask Claude about a Python project's maintainability, or run
-`/maintainability-lens:evaluate`, optionally naming one file or Characteristic.
+`/maintainability-lens:evaluate`, optionally naming one file or Characteristic. Before
+merging a branch, run `/maintainability-lens:review`, optionally naming a git base (default
+`origin/main`).
 
 ## How it works
 
@@ -32,8 +34,10 @@ Then ask Claude about a Python project's maintainability, or run
   very high risk band for unit size, unit complexity or unit interfacing. It runs no LLM,
   stays silent otherwise, and never blocks the edit. Turn it off with the plugin's "Check each
   Python edit" option in `/config`.
-- **Skill** (`plugin/skills/evaluate/`): tells Claude to measure, read the code the Measures
-  point at, gather Evidence, then give one Finding per Characteristic.
+- **Skills** (`plugin/skills/`): `evaluate` tells Claude to measure, read the code the
+  Measures point at, gather Evidence, then give one Finding per Characteristic; `review`
+  tells Claude to call `rate_changes`, read each function the change moved to a worse risk
+  band, and say whether to fix it before merging.
 - **Thresholds:** unit complexity and duplication use the published tables of Heitlager,
   Kuipers and Visser (2007); unit size, unit interfacing and module coupling use limits
   calibrated on 100 Python projects (`docs/evaluation/rating-calibration.md`). Modularity and
