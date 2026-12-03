@@ -83,6 +83,10 @@ With `file` (relative to `target`), both tools cover that one file: its Ratings 
 own Measures, but its duplication and fan-in are still counted against the whole project.
 Phase 4 uses this to rate each file of the Evaluation set.
 
+The server keeps the Measures of the 4 projects it measured last, and measures a project
+again only when one of its Python files is added, removed or changed (by modification time
+and size). On youtube-dl, the first call takes about 14 s and later ones about 0.15 s.
+
 ## Record Findings on the Evaluation set
 
 ```bash

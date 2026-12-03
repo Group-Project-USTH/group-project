@@ -5,13 +5,18 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
-from maintainability_lens.measures import measure_project, scope_to_file, summarise_worst_functions
+from maintainability_lens.measures import (
+    ProjectMeasureCache,
+    scope_to_file,
+    summarise_worst_functions,
+)
 from maintainability_lens.ratings import rate_project
 from maintainability_lens.schemas import ProjectMeasures, ProjectMeasureSummary, ProjectRatings
 
 DEFAULT_FUNCTION_LIMIT = 20
 
 server = MCPServer("maintainability-lens")
+project_measure_cache = ProjectMeasureCache()
 
 FileArgument = Annotated[
     str | None,
@@ -26,7 +31,7 @@ FileArgument = Annotated[
 
 def measure_scope(target: str, file: str | None) -> ProjectMeasures:
     try:
-        project_measures = measure_project(Path(target))
+        project_measures = project_measure_cache.measure(Path(target))
         return project_measures if file is None else scope_to_file(project_measures, file)
     except (NotADirectoryError, ValueError) as error:
         raise ToolError(str(error)) from error
