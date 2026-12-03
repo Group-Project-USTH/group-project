@@ -137,3 +137,19 @@ def test_measure_tool_with_a_file_returns_only_that_files_functions(tmp_path: Pa
 
     assert {measure["function"] for measure in result.structured_content["measures"]} == {"g", "h"}
     assert result.structured_content["function_count"] == 2
+
+
+def test_tools_see_a_file_edited_between_two_calls(tmp_path: Path) -> None:
+    app = tmp_path / "app.py"
+    app.write_text("def f(x):\n    return x\n")
+    call_tool({"target": str(tmp_path)})
+
+    app.write_text("def f(x, y):\n    return x + y\n")
+    result = call_tool({"target": str(tmp_path)})
+
+    [parameter_count] = [
+        measure
+        for measure in result.structured_content["measures"]
+        if measure["name"] == "parameter_count"
+    ]
+    assert parameter_count["value"] == 2

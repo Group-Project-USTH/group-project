@@ -36,7 +36,8 @@ in `plugin/`; Python goes in `backend/`.
   them; `duplication.py` finds 6-line blocks repeated across files; `module_coupling.py`
   resolves imports to project files and counts each file's fan-in;
   `production_test_split.py` decides which files are test code; `file_scope.py` narrows a
-  project's Measures to one file.
+  project's Measures to one file; `measure_cache.py` keeps a project's Measures until one of
+  its Python files changes.
 - `ratings/`: Risk profiles and Ratings computed from the Measures, never by the LLM.
   `risk_profiles.py` holds the risk bands, `system_property_ratings.py` the Rating tables
   (published and calibrated), `characteristic_ratings.py` the mapping onto Characteristics; every
