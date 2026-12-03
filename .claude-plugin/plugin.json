@@ -13,5 +13,14 @@
       "command": "uvx",
       "args": ["--from", "${CLAUDE_PLUGIN_ROOT}/backend", "maintainability-lens", "mcp"]
     }
+  },
+  "hooks": "./plugin/hooks/hooks.json",
+  "userConfig": {
+    "check_edits": {
+      "type": "boolean",
+      "title": "Check each Python edit",
+      "description": "After Claude edits a Python file, tell it about functions the edit moved into a high or very high risk band for unit size, unit complexity or unit interfacing.",
+      "default": true
+    }
   }
 }

@@ -26,6 +26,11 @@ Then ask Claude about a Python project's maintainability, or run
   `profile_file` returns one file's Risk profiles and its riskiest functions, since a single
   file is too small to rate; `measure_project` returns the Measures of the most complex
   functions.
+- **Edit check** (`plugin/hooks/hooks.json`): after Claude edits or writes a Python file, a
+  hook measures that file and tells Claude about any function the edit moved into a high or
+  very high risk band for unit size, unit complexity or unit interfacing. It runs no LLM,
+  stays silent otherwise, and never blocks the edit. Turn it off with the plugin's "Check each
+  Python edit" option in `/config`.
 - **Skill** (`plugin/skills/evaluate/`): tells Claude to measure, read the code the Measures
   point at, gather Evidence, then give one Finding per Characteristic.
 - **Thresholds:** unit complexity and duplication use the published tables of Heitlager,
@@ -46,7 +51,7 @@ The protocol is fixed in `docs/evaluation/rating-protocol.md`; the commands are 
 
 ```
 .claude-plugin/  the marketplace and plugin manifests; the repo root is the plugin
-plugin/          the plugin's skills
+plugin/          the plugin's skills and hooks
 backend/         Python 3.12 (uv): Measures, Ratings, the MCP server, the `maintainability-lens`
                  CLI and the evaluation harness. Setup and commands: backend/README.md
 docs/            ADRs, the Raters' protocol and the Rating calibration, research notes

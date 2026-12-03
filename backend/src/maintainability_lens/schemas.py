@@ -142,6 +142,7 @@ class BandedUnit(BaseModel):
     line_end: int = Field(ge=1)
     value: int
     band: RiskBand
+    band_starts_above: int
 
 
 class FileProfile(BaseModel):

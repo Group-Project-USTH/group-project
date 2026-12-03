@@ -20,6 +20,7 @@ uv run mypy                                        # type-check (strict, src/)
 uv run pytest                                      # unit tests + coverage
 uv run maintainability-lens measure --target tests/fixtures/sample_project # Measures as JSON, no LLM
 uv run maintainability-lens mcp                    # Measures and Ratings as an MCP server (stdio)
+uv run maintainability-lens edit-hook < input.json # the plugin's PostToolUse hook on one edit
 uv run maintainability-lens evaluate-set --approach size-only --checkouts DIR --output DIR  # phase 4 Findings
 uv run maintainability-lens score-evaluation --rater-verdicts FILE --findings DIR   # phase 4 scores
 uv run maintainability-lens flip-rate --findings DIR --claimed-findings DIR     # framing flip rate
@@ -33,11 +34,12 @@ costs money.
 - `backend/`: the Python project (own `pyproject.toml`, `uv.lock`)
   - `src/maintainability_lens/`: the package (Measures in `measures/`, Risk profiles and
     Ratings in `ratings/`, the evaluation harness in `evaluation/`, shared `schemas.py`,
-    `cli.py`, MCP server `mcp_server.py`)
+    `cli.py`, MCP server `mcp_server.py`, edit hook `edit_hook.py`)
   - `evaluation/`: the Evaluation set, the Calibration set and its Risk profiles
   - `tests/`: unit tests; `tests/fixtures/sample_project/` is a small sample target
 - `.claude-plugin/`: marketplace and plugin manifests (the repo root is the Claude Code plugin);
-  `plugin/skills/`: the plugin's skills. Check with `claude plugin validate .`
+  `plugin/skills/` and `plugin/hooks/`: the plugin's skills and hooks. Check with
+  `claude plugin validate .`
 - `scripts/`: ops scripts run by hand (e.g. branch protection, admins only)
 - `.github/`: CI workflow, Dependabot, PR template, CODEOWNERS, `main` ruleset
 - `.claude/`: shared Claude Code settings, rules and skills

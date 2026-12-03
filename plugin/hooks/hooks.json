@@ -1,0 +1,26 @@
+{
+  "description": "After Claude edits a Python file, tell it about functions the edit moved into a high or very high risk band.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uvx",
+            "args": [
+              "--from",
+              "${CLAUDE_PLUGIN_ROOT}/backend",
+              "maintainability-lens",
+              "edit-hook",
+              "--enabled",
+              "${user_config.check_edits}"
+            ],
+            "timeout": 30,
+            "statusMessage": "Measuring the edited Python file"
+          }
+        ]
+      }
+    ]
+  }
+}

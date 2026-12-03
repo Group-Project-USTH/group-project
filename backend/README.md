@@ -91,6 +91,31 @@ The server keeps the Measures of the 4 projects it measured last, and measures a
 again only when one of its Python files is added, removed or changed (by modification time
 and size). On youtube-dl, the first call takes about 14 s and later ones about 0.15 s.
 
+## Check each edit (Claude Code hook)
+
+```bash
+uv run maintainability-lens edit-hook [--enabled true|false] < hook_input.json
+```
+
+The plugin runs this as a `PostToolUse` hook on `Edit` and `Write` (`plugin/hooks/hooks.json`).
+It reads the hook input on stdin and measures only the edited file, so it takes about 0.5 s.
+It ignores files that are not Python production code and edits it cannot parse. For an
+`Edit`, it rebuilds the file as it was by putting `old_string` back, and reports only
+functions the edit moved into a worse band that is high or very high: for unit size, unit
+complexity or unit interfacing, with the band limits of `ratings/risk_profiles.py`. A
+problem the function already had is not repeated. For a `Write`, every function in a high or
+very high band is reported. The report goes to Claude as `additionalContext` next to the
+tool result, for example:
+
+```text
+maintainability-lens measured shop.py after this edit:
+- checkout (lines 1-37): 37 lines of code, high risk for unit size (high is above 30)
+- checkout (lines 1-37): 7 parameters, very high risk for unit interfacing (very high is above 6)
+```
+
+`--enabled` takes the plugin's `check_edits` option; only `false` turns the check off. Input
+it cannot read exits with 1 and a message on stderr.
+
 ## Record Findings on the Evaluation set
 
 ```bash
@@ -162,7 +187,8 @@ The command prints the share of Verdicts that flipped, and the share that flippe
 src/maintainability_lens/
   schemas.py            Characteristic, Verdict, Evidence, Finding, Measure, Rating
   cli.py                `maintainability-lens` entry point
-  mcp_server.py         MCP server over stdio: the `rate_project` and `measure_project` tools
+  mcp_server.py         MCP server over stdio: `rate_project`, `profile_file`, `measure_project`
+  edit_hook.py          Claude Code PostToolUse hook: functions an edit moved into a high band
   measures/             per-function and per-file Measures, no LLM
   ratings/              Risk profiles and Ratings from the Measures, no LLM
   evaluation/           harness: Evaluation set checkouts, Approaches, recorded Findings, scores,

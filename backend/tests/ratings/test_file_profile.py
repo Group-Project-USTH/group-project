@@ -39,6 +39,7 @@ def test_lists_each_unit_outside_the_low_band_with_its_value_and_band(tmp_path: 
         (SystemProperty.UNIT_INTERFACING, "short_function", 5, RiskBand.HIGH),
     ]
     assert file_profile.unit_count == 2
+    assert [unit.band_starts_above for unit in file_profile.units_above_low_risk] == [30, 4]
 
 
 def test_gives_the_files_own_risk_profiles_and_fan_in_band(tmp_path: Path) -> None:
