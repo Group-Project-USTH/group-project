@@ -12,7 +12,10 @@ from maintainability_lens.schemas import Characteristic, Finding
 
 MCP_SERVER_NAME = "maintainability-lens"
 READ_ONLY_TOOLS = ["Read", "Grep", "Glob", "Skill", "ToolSearch"]
-MCP_TOOLS = [f"mcp__{MCP_SERVER_NAME}__rate_project", f"mcp__{MCP_SERVER_NAME}__measure_project"]
+MCP_TOOLS = [
+    f"mcp__{MCP_SERVER_NAME}__{tool}"
+    for tool in ("rate_project", "profile_file", "measure_project")
+]
 # Why: user settings carry the person's own plugins, hooks and claude.ai connectors, which
 # would make Runs differ between machines.
 SETTING_SOURCES = "project,local"

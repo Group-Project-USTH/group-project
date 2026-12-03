@@ -97,30 +97,51 @@ def test_rate_tool_reports_a_missing_target_as_an_error(tmp_path: Path) -> None:
     assert call_tool({"target": str(tmp_path / "nope")}, tool="rate_project").is_error
 
 
-def test_rate_tool_with_a_file_rates_that_file_against_its_whole_project(tmp_path: Path) -> None:
+def test_profile_tool_counts_a_files_duplication_and_fan_in_against_its_whole_project(
+    tmp_path: Path,
+) -> None:
     block = "".join(f"value_{index} = {index}\n" for index in range(6))
     (tmp_path / "copy_a.py").write_text(block)
     (tmp_path / "copy_b.py").write_text(block + "import copy_a\n")
     (tmp_path / "unique.py").write_text("import copy_a\n")
 
-    ratings = call_tool(
-        {"target": str(tmp_path), "file": "copy_a.py"}, tool="rate_project"
+    file_profile = call_tool(
+        {"target": str(tmp_path), "file": "copy_a.py"}, tool="profile_file"
     ).structured_content
 
-    assert ratings["production_lines_of_code"] == 6
-    assert ratings["duplicated_percentage"] == 100.0
-    assert [(measure["file"], measure["value"]) for measure in ratings["highest_fan_in_files"]] == [
-        ("copy_a.py", 2)
-    ]
+    assert file_profile["lines_of_code"] == 6
+    assert file_profile["duplicated_lines"] == 6
+    assert (file_profile["fan_in"], file_profile["fan_in_band"]) == (2, "low")
+    assert "rating" not in file_profile
 
 
-def test_rate_tool_reports_a_file_outside_the_project_as_an_error(tmp_path: Path) -> None:
+def test_profile_tool_reports_a_file_outside_the_project_as_an_error(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text("def f(x):\n    return x\n")
 
-    result = call_tool({"target": str(tmp_path), "file": "missing.py"}, tool="rate_project")
+    result = call_tool({"target": str(tmp_path), "file": "missing.py"}, tool="profile_file")
 
     assert result.is_error
     assert "missing.py" in result.content[0].text
+
+
+def test_profile_tool_reports_an_unparsed_file_as_an_error(tmp_path: Path) -> None:
+    (tmp_path / "broken.py").write_text("def broken(:\n")
+
+    result = call_tool({"target": str(tmp_path), "file": "broken.py"}, tool="profile_file")
+
+    assert result.is_error
+    assert "could not be parsed" in result.content[0].text
+
+
+def test_rate_tool_rates_whole_projects_only() -> None:
+    async def list_tools() -> Any:
+        async with Client(server) as client:
+            return await client.list_tools()
+
+    tools = {tool.name: tool for tool in asyncio.run(list_tools()).tools}
+
+    assert "file" not in tools["rate_project"].input_schema["properties"]
+    assert tools["profile_file"].input_schema["required"] == ["target", "file"]
 
 
 def test_rate_tool_tells_the_model_why_a_target_is_rejected(tmp_path: Path) -> None:

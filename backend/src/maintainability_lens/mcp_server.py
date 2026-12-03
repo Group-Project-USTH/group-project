@@ -10,23 +10,25 @@ from maintainability_lens.measures import (
     scope_to_file,
     summarise_worst_functions,
 )
-from maintainability_lens.ratings import rate_project
-from maintainability_lens.schemas import ProjectMeasures, ProjectMeasureSummary, ProjectRatings
+from maintainability_lens.ratings import profile_file, rate_project
+from maintainability_lens.schemas import (
+    FileProfile,
+    ProjectMeasures,
+    ProjectMeasureSummary,
+    ProjectRatings,
+)
 
 DEFAULT_FUNCTION_LIMIT = 20
 
 server = MCPServer("maintainability-lens")
 project_measure_cache = ProjectMeasureCache()
 
-FileArgument = Annotated[
-    str | None,
-    Field(
-        description=(
-            "One Python file to scope to, relative to `target` with forward slashes. "
-            "Duplication and fan-in are still counted against the whole project."
-        )
-    ),
-]
+FILE_DESCRIPTION = (
+    "One Python file, relative to `target` with forward slashes. Duplication and fan-in are "
+    "still counted against the whole project."
+)
+FileArgument = Annotated[str | None, Field(description=FILE_DESCRIPTION)]
+RequiredFileArgument = Annotated[str, Field(description=FILE_DESCRIPTION)]
 
 
 def measure_scope(target: str, file: str | None) -> ProjectMeasures:
@@ -66,11 +68,31 @@ def measure_target(
         "its threshold source, the Risk profiles, production and test lines "
         "of code, the duplicated percentage, the production files with the most duplicated "
         "lines and the highest fan-in, and files that could not be parsed. Test code is left "
-        "out of every Rating. With `file`, everything is computed for that one file."
+        "out of every Rating. For one file, use `profile_file`."
     ),
 )
-def rate_target(target: str, file: FileArgument = None) -> ProjectRatings:
-    return rate_project(measure_scope(target, file))
+def rate_target(target: str) -> ProjectRatings:
+    return rate_project(measure_scope(target, None))
+
+
+@server.tool(
+    name="profile_file",
+    description=(
+        "Profile one Python file of the project under `target`, an absolute directory path. "
+        "A file has too few units for a Rating of its own, so this returns its Risk profiles, "
+        "each function outside the low risk band with its Measure and band (unit size, unit "
+        "complexity, unit interfacing), its lines of code, duplicated lines, and fan-in with "
+        "its band, plus the Ratings of the whole project as context."
+    ),
+)
+def profile_target(target: str, file: RequiredFileArgument) -> FileProfile:
+    project_measures = measure_scope(target, None)
+    try:
+        return profile_file(
+            file, scope_to_file(project_measures, file), rate_project(project_measures)
+        )
+    except ValueError as error:
+        raise ToolError(str(error)) from error
 
 
 def serve() -> None:

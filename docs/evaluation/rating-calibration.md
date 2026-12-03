@@ -116,8 +116,23 @@ popular Python libraries take more parameters per unit than SIG's benchmark.
 
 - **Libraries, not applications.** Top PyPI packages are mostly libraries and developer tools;
   SIG's benchmark is mostly industrial systems.
-- **Calibrated on projects, applied to files too.** The Evaluation set is rated one file at a
-  time, and a single file's Risk profile is more extreme than a project's.
+- **Projects only, not single files.** Rated one at a time with these limits, the 9,162
+  production files with at least one function in the Calibration set mostly land at the ends:
+
+  | System property | `++` | `+` | `o` | `-` | `--` |
+  |---|---|---|---|---|---|
+  | unit complexity | 78% | 2% | 3% | 3% | 14% |
+  | unit size | 44% | 11% | 9% | 11% | 26% |
+  | unit interfacing | 51% | 9% | 6% | 11% | 24% |
+  | duplication | 58% | 4% | 8% | 8% | 22% |
+  | module coupling | 82% | | | | 18% |
+
+  Limits calibrated on files would not fix this. A file has one fan-in, so its module
+  coupling profile is 100% in one band. And 30% of files have one or two functions, so their
+  profiles tie at a few values that no limit can split. The MCP server therefore gives a
+  single file no Rating: `profile_file` returns its Risk profiles and its functions outside
+  the low band, with the project's Ratings as context. Only the Ratings-only Approach still
+  rates single files, so that it stays the Approach that was recorded.
 - **A snapshot.** SIG recalibrates yearly. Rerunning the selection later picks newer commits;
   the pinned set reproduces these numbers.
 - **Not SIG's numbers.** These are our own limits on our own Measures. They are not SIG or

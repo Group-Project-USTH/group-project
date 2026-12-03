@@ -21,9 +21,11 @@ Then ask Claude about a Python project's maintainability, or run
 ## How it works
 
 - **MCP server** (`maintainability-lens mcp`, started by the plugin): `rate_project` returns a
-  Rating (`++` to `--`) per Characteristic and per System property, with the Risk profiles
-  and the files with the most duplicated lines and the highest fan-in; `measure_project`
-  returns the Measures of the most complex functions. Both can be scoped to one file.
+  Rating (`++` to `--`) per Characteristic and per System property of a project, with the
+  Risk profiles and the files with the most duplicated lines and the highest fan-in;
+  `profile_file` returns one file's Risk profiles and its riskiest functions, since a single
+  file is too small to rate; `measure_project` returns the Measures of the most complex
+  functions.
 - **Skill** (`plugin/skills/evaluate/`): tells Claude to measure, read the code the Measures
   point at, gather Evidence, then give one Finding per Characteristic.
 - **Thresholds:** unit complexity and duplication use the published tables of Heitlager,
