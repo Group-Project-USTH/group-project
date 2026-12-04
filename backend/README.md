@@ -83,13 +83,17 @@ Starts an MCP server over stdio with four tools. Claude Code starts it through t
 - `rate_changes(target, base="HEAD")`: what the work since `base` changed, for a `target`
   inside a git repository. `base` is any git revision; changes count from where the current
   `HEAD` left it (`git merge-base`), so `HEAD` gives the uncommitted work and `origin/main`
-  the whole branch. The current side includes uncommitted and untracked files. Returns each
-  Characteristic's and System property's Rating before and after, the duplicated percentage
-  before and after, the changed Python files, every production function whose risk band for
-  unit size, unit complexity or unit interfacing got worse (`worsened_units`, new functions
-  with no base) or better (`improved_units`), with both values and bands, and the files whose
-  fan-in moved to a worse band. The base is measured from `git archive` in a temporary
-  folder; the server keeps the Measures of the last 4 base commits.
+  the whole branch. Both sides hold the Python files git sees: the current side includes
+  uncommitted and untracked files but not files git ignores. Returns each Characteristic's
+  and System property's Rating before and after, the duplicated percentage before and after,
+  the changed Python files, every production function whose risk band for unit size, unit
+  complexity or unit interfacing got worse (`worsened_units`, new functions with no base) or
+  better (`improved_units`), with both values and bands, the functions outside the low band
+  at the base that are gone (`removed_units`: removed, renamed or moved, with their lines at
+  the base), and the files whose fan-in moved to a worse band. The base is read with
+  `git ls-tree` and `git cat-file` into a temporary folder, so `export-ignore` and
+  `export-subst` attributes don't change it; the server keeps the Measures of the last 4
+  base commits, and of the current side until one of its Python files changes.
 - `measure_project(target, function_limit=20, file=None)`: every Measure of the
   `function_limit` functions with the highest cyclomatic complexity, the number of functions
   measured, and `unparsed_files`.

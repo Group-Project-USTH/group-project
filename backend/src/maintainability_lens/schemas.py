@@ -184,6 +184,16 @@ class UnitBandChange(BaseModel):
     band: RiskBand
 
 
+class RemovedUnit(BaseModel):
+    file: str
+    function: str
+    line_start: int = Field(ge=1)
+    line_end: int = Field(ge=1)
+    system_property: SystemProperty
+    base_value: int
+    base_band: RiskBand
+
+
 class FanInChange(BaseModel):
     file: str
     base_fan_in: int | None
@@ -205,6 +215,7 @@ class RatingChanges(ChangeScope):
     duplicated_percentage: float | None
     worsened_units: list[UnitBandChange]
     improved_units: list[UnitBandChange]
+    removed_units: list[RemovedUnit]
     worsened_fan_in_files: list[FanInChange]
     unparsed_files: list[str]
 

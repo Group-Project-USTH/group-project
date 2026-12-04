@@ -13,6 +13,7 @@ from maintainability_lens.schemas import (
     ProjectMeasures,
     ProjectRatings,
     RatingChanges,
+    RemovedUnit,
     RiskBand,
     SystemProperty,
     SystemPropertyRatingChange,
@@ -71,6 +72,28 @@ def compare_units(
             value=measure.value,
             band=band,
         )
+
+
+def find_removed_units(
+    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+) -> list[RemovedUnit]:
+    current_units = band_production_units(current_measures)
+    removed_units = [
+        RemovedUnit(
+            file=base_measure.file,
+            function=key[1],
+            line_start=base_measure.line_start,
+            line_end=base_measure.line_end,
+            system_property=key[2],
+            base_value=base_measure.value,
+            base_band=base_band,
+        )
+        for key, (base_measure, base_band) in band_production_units(base_measures).items()
+        if key not in current_units and base_band is not RiskBand.LOW
+    ]
+    return sorted(
+        removed_units, key=lambda unit: (-BAND_SEVERITY[unit.base_band], -unit.base_value)
+    )
 
 
 def find_worsened_fan_in_files(
@@ -156,6 +179,7 @@ def compare_ratings(
             (change for change in unit_changes if not is_worse(change)),
             key=lambda change: (-severity_of(change.base_band), change.value),
         ),
+        removed_units=find_removed_units(base_measures, current_measures),
         worsened_fan_in_files=find_worsened_fan_in_files(base_measures, current_measures),
         unparsed_files=ratings.unparsed_files,
     )

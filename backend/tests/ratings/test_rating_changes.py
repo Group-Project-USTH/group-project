@@ -143,3 +143,44 @@ def test_gives_each_rating_before_and_after(tmp_path: Path) -> None:
         "abc123",
         ["app.py"],
     )
+
+
+def test_a_removed_function_outside_the_low_band_is_listed_as_removed(tmp_path: Path) -> None:
+    changes = compare(
+        tmp_path,
+        {"app.py": function_of("short", 2) + "\n\n" + function_of("long", 40)},
+        {"app.py": function_of("short", 2)},
+    )
+
+    [unit] = changes.removed_units
+    assert (unit.file, unit.function, unit.system_property, unit.base_value, unit.base_band) == (
+        "app.py",
+        "long",
+        SystemProperty.UNIT_SIZE,
+        42,
+        RiskBand.HIGH,
+    )
+    assert changes.worsened_units == []
+    assert changes.improved_units == []
+
+
+def test_a_renamed_function_is_listed_as_removed_and_as_new_with_the_same_value(
+    tmp_path: Path,
+) -> None:
+    changes = compare(
+        tmp_path, {"app.py": function_of("before", 40)}, {"app.py": function_of("after", 40)}
+    )
+
+    [removed] = changes.removed_units
+    [new] = changes.worsened_units
+    assert (removed.function, removed.base_value, removed.base_band) == (
+        "before",
+        42,
+        RiskBand.HIGH,
+    )
+    assert (new.function, new.base_band, new.value, new.band) == (
+        "after",
+        None,
+        42,
+        RiskBand.HIGH,
+    )
