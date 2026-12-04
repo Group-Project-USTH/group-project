@@ -43,7 +43,7 @@
   {
     "project": "packaging",
     "production_lines_of_code": 9845,
-    "duplicated_lines": 667,
+    "duplicated_lines": 642,
     "risk_profiles": {
       "unit_size": {
         "low": 2674,
@@ -158,7 +158,7 @@
   {
     "project": "urllib3",
     "production_lines_of_code": 8814,
-    "duplicated_lines": 589,
+    "duplicated_lines": 567,
     "risk_profiles": {
       "unit_size": {
         "low": 2518,
@@ -244,7 +244,7 @@
   {
     "project": "cryptography",
     "production_lines_of_code": 12748,
-    "duplicated_lines": 1853,
+    "duplicated_lines": 1794,
     "risk_profiles": {
       "unit_size": {
         "low": 4072,
@@ -291,7 +291,7 @@
   {
     "project": "cffi",
     "production_lines_of_code": 11336,
-    "duplicated_lines": 1871,
+    "duplicated_lines": 907,
     "risk_profiles": {
       "unit_size": {
         "low": 4270,
@@ -371,7 +371,7 @@
   {
     "project": "pyyaml",
     "production_lines_of_code": 5051,
-    "duplicated_lines": 395,
+    "duplicated_lines": 387,
     "risk_profiles": {
       "unit_size": {
         "low": 1954,
@@ -411,7 +411,7 @@
   {
     "project": "pycparser",
     "production_lines_of_code": 5535,
-    "duplicated_lines": 652,
+    "duplicated_lines": 617,
     "risk_profiles": {
       "unit_size": {
         "low": 2277,
@@ -537,7 +537,7 @@
   {
     "project": "setuptools",
     "production_lines_of_code": 38413,
-    "duplicated_lines": 2405,
+    "duplicated_lines": 2395,
     "risk_profiles": {
       "unit_size": {
         "low": 13831,
@@ -589,7 +589,7 @@
   {
     "project": "pydantic",
     "production_lines_of_code": 29566,
-    "duplicated_lines": 8974,
+    "duplicated_lines": 8944,
     "risk_profiles": {
       "unit_size": {
         "low": 4824,
@@ -684,7 +684,7 @@
   {
     "project": "numpy",
     "production_lines_of_code": 62102,
-    "duplicated_lines": 4899,
+    "duplicated_lines": 4821,
     "risk_profiles": {
       "unit_size": {
         "low": 14015,
@@ -738,7 +738,7 @@
   {
     "project": "botocore",
     "production_lines_of_code": 25156,
-    "duplicated_lines": 1331,
+    "duplicated_lines": 1309,
     "risk_profiles": {
       "unit_size": {
         "low": 11220,
@@ -831,7 +831,7 @@
   {
     "project": "pytest",
     "production_lines_of_code": 39676,
-    "duplicated_lines": 3188,
+    "duplicated_lines": 3082,
     "risk_profiles": {
       "unit_size": {
         "low": 12698,
@@ -889,7 +889,7 @@
   {
     "project": "h11",
     "production_lines_of_code": 1769,
-    "duplicated_lines": 56,
+    "duplicated_lines": 48,
     "risk_profiles": {
       "unit_size": {
         "low": 530,
@@ -969,7 +969,7 @@
   {
     "project": "httpcore",
     "production_lines_of_code": 5189,
-    "duplicated_lines": 2875,
+    "duplicated_lines": 2871,
     "risk_profiles": {
       "unit_size": {
         "low": 1834,
@@ -1051,7 +1051,7 @@
   {
     "project": "pyjwt",
     "production_lines_of_code": 2263,
-    "duplicated_lines": 159,
+    "duplicated_lines": 129,
     "risk_profiles": {
       "unit_size": {
         "low": 559,
@@ -1134,7 +1134,7 @@
   {
     "project": "pandas",
     "production_lines_of_code": 141861,
-    "duplicated_lines": 15494,
+    "duplicated_lines": 15129,
     "risk_profiles": {
       "unit_size": {
         "low": 37625,
@@ -1212,7 +1212,7 @@
   {
     "project": "aiobotocore",
     "production_lines_of_code": 8757,
-    "duplicated_lines": 644,
+    "duplicated_lines": 629,
     "risk_profiles": {
       "unit_size": {
         "low": 1970,
@@ -1300,7 +1300,7 @@
   {
     "project": "opentelemetry-api",
     "production_lines_of_code": 44657,
-    "duplicated_lines": 7554,
+    "duplicated_lines": 7256,
     "risk_profiles": {
       "unit_size": {
         "low": 10588,
@@ -1341,7 +1341,7 @@
   {
     "project": "platformdirs",
     "production_lines_of_code": 2405,
-    "duplicated_lines": 478,
+    "duplicated_lines": 450,
     "risk_profiles": {
       "unit_size": {
         "low": 1179,
@@ -1379,7 +1379,7 @@
   {
     "project": "pillow",
     "production_lines_of_code": 26268,
-    "duplicated_lines": 719,
+    "duplicated_lines": 700,
     "risk_profiles": {
       "unit_size": {
         "low": 5899,
@@ -1428,7 +1428,7 @@
   {
     "project": "uvicorn",
     "production_lines_of_code": 5914,
-    "duplicated_lines": 1473,
+    "duplicated_lines": 1467,
     "risk_profiles": {
       "unit_size": {
         "low": 1645,
@@ -1516,7 +1516,7 @@
   {
     "project": "fsspec",
     "production_lines_of_code": 14566,
-    "duplicated_lines": 1354,
+    "duplicated_lines": 1346,
     "risk_profiles": {
       "unit_size": {
         "low": 5234,
@@ -1562,7 +1562,7 @@
   {
     "project": "jsonschema",
     "production_lines_of_code": 3670,
-    "duplicated_lines": 645,
+    "duplicated_lines": 638,
     "risk_profiles": {
       "unit_size": {
         "low": 1095,
@@ -1602,7 +1602,7 @@
   {
     "project": "filelock",
     "production_lines_of_code": 9790,
-    "duplicated_lines": 778,
+    "duplicated_lines": 758,
     "risk_profiles": {
       "unit_size": {
         "low": 3557,
@@ -1721,7 +1721,7 @@
   {
     "project": "tomlkit",
     "production_lines_of_code": 4327,
-    "duplicated_lines": 290,
+    "duplicated_lines": 277,
     "risk_profiles": {
       "unit_size": {
         "low": 1799,
@@ -1842,7 +1842,7 @@
   {
     "project": "aiohttp",
     "production_lines_of_code": 21296,
-    "duplicated_lines": 1748,
+    "duplicated_lines": 1685,
     "risk_profiles": {
       "unit_size": {
         "low": 6529,
@@ -1930,7 +1930,7 @@
   {
     "project": "pip",
     "production_lines_of_code": 111561,
-    "duplicated_lines": 19289,
+    "duplicated_lines": 19244,
     "risk_profiles": {
       "unit_size": {
         "low": 22828,
@@ -1993,7 +1993,7 @@
   {
     "project": "websockets",
     "production_lines_of_code": 13445,
-    "duplicated_lines": 4548,
+    "duplicated_lines": 4518,
     "risk_profiles": {
       "unit_size": {
         "low": 3340,
@@ -2043,7 +2043,7 @@
   {
     "project": "fastapi",
     "production_lines_of_code": 28900,
-    "duplicated_lines": 15118,
+    "duplicated_lines": 15011,
     "risk_profiles": {
       "unit_size": {
         "low": 5119,
@@ -2092,7 +2092,7 @@
   {
     "project": "pydantic-settings",
     "production_lines_of_code": 4887,
-    "duplicated_lines": 336,
+    "duplicated_lines": 320,
     "risk_profiles": {
       "unit_size": {
         "low": 1106,
@@ -2133,7 +2133,7 @@
   {
     "project": "wrapt",
     "production_lines_of_code": 3092,
-    "duplicated_lines": 177,
+    "duplicated_lines": 152,
     "risk_profiles": {
       "unit_size": {
         "low": 1516,
@@ -2325,7 +2325,7 @@
   {
     "project": "sqlalchemy",
     "production_lines_of_code": 141761,
-    "duplicated_lines": 17969,
+    "duplicated_lines": 17825,
     "risk_profiles": {
       "unit_size": {
         "low": 44901,
@@ -2406,7 +2406,7 @@
   {
     "project": "hatchling",
     "production_lines_of_code": 17606,
-    "duplicated_lines": 1676,
+    "duplicated_lines": 1553,
     "risk_profiles": {
       "unit_size": {
         "low": 4997,
@@ -2489,7 +2489,7 @@
   {
     "project": "pyparsing",
     "production_lines_of_code": 23375,
-    "duplicated_lines": 2536,
+    "duplicated_lines": 2385,
     "risk_profiles": {
       "unit_size": {
         "low": 4338,
@@ -2566,7 +2566,7 @@
   {
     "project": "scipy",
     "production_lines_of_code": 144721,
-    "duplicated_lines": 8853,
+    "duplicated_lines": 8689,
     "risk_profiles": {
       "unit_size": {
         "low": 41997,
@@ -2629,7 +2629,7 @@
   {
     "project": "openai",
     "production_lines_of_code": 171131,
-    "duplicated_lines": 98597,
+    "duplicated_lines": 98583,
     "risk_profiles": {
       "unit_size": {
         "low": 17902,
@@ -2695,7 +2695,7 @@
   {
     "project": "httpx2",
     "production_lines_of_code": 13129,
-    "duplicated_lines": 4711,
+    "duplicated_lines": 4703,
     "risk_profiles": {
       "unit_size": {
         "low": 4414,
@@ -2943,7 +2943,7 @@
   {
     "project": "typer",
     "production_lines_of_code": 13512,
-    "duplicated_lines": 3810,
+    "duplicated_lines": 3792,
     "risk_profiles": {
       "unit_size": {
         "low": 4113,
@@ -2988,7 +2988,7 @@
   {
     "project": "mcp",
     "production_lines_of_code": 36441,
-    "duplicated_lines": 6446,
+    "duplicated_lines": 6195,
     "risk_profiles": {
       "unit_size": {
         "low": 10138,
@@ -3051,7 +3051,7 @@
   {
     "project": "huggingface-hub",
     "production_lines_of_code": 48298,
-    "duplicated_lines": 7170,
+    "duplicated_lines": 7152,
     "risk_profiles": {
       "unit_size": {
         "low": 9264,
@@ -3105,7 +3105,7 @@
   {
     "project": "dnspython",
     "production_lines_of_code": 22558,
-    "duplicated_lines": 3214,
+    "duplicated_lines": 3195,
     "risk_profiles": {
       "unit_size": {
         "low": 8465,
@@ -3196,7 +3196,7 @@
   {
     "project": "docstring-parser",
     "production_lines_of_code": 4295,
-    "duplicated_lines": 289,
+    "duplicated_lines": 287,
     "risk_profiles": {
       "unit_size": {
         "low": 1117,
@@ -3368,7 +3368,7 @@
   {
     "project": "virtualenv",
     "production_lines_of_code": 7781,
-    "duplicated_lines": 297,
+    "duplicated_lines": 291,
     "risk_profiles": {
       "unit_size": {
         "low": 3285,
@@ -3452,7 +3452,7 @@
   {
     "project": "networkx",
     "production_lines_of_code": 45194,
-    "duplicated_lines": 4023,
+    "duplicated_lines": 3911,
     "risk_profiles": {
       "unit_size": {
         "low": 10356,
@@ -3496,7 +3496,7 @@
   {
     "project": "redis",
     "production_lines_of_code": 58955,
-    "duplicated_lines": 16045,
+    "duplicated_lines": 15993,
     "risk_profiles": {
       "unit_size": {
         "low": 17009,
@@ -3550,7 +3550,7 @@
   {
     "project": "fonttools",
     "production_lines_of_code": 108843,
-    "duplicated_lines": 9689,
+    "duplicated_lines": 9552,
     "risk_profiles": {
       "unit_size": {
         "low": 25049,
@@ -3651,7 +3651,7 @@
   {
     "project": "alembic",
     "production_lines_of_code": 18164,
-    "duplicated_lines": 1846,
+    "duplicated_lines": 1818,
     "risk_profiles": {
       "unit_size": {
         "low": 5382,
@@ -3737,7 +3737,7 @@
   {
     "project": "prompt-toolkit",
     "production_lines_of_code": 29569,
-    "duplicated_lines": 3012,
+    "duplicated_lines": 2995,
     "risk_profiles": {
       "unit_size": {
         "low": 10378,
@@ -3801,7 +3801,7 @@
   {
     "project": "scikit-learn",
     "production_lines_of_code": 127149,
-    "duplicated_lines": 17985,
+    "duplicated_lines": 17564,
     "risk_profiles": {
       "unit_size": {
         "low": 19781,
@@ -3913,7 +3913,7 @@
   {
     "project": "mypy",
     "production_lines_of_code": 120176,
-    "duplicated_lines": 7197,
+    "duplicated_lines": 7160,
     "risk_profiles": {
       "unit_size": {
         "low": 33804,
@@ -4025,7 +4025,7 @@
   {
     "project": "anthropic",
     "production_lines_of_code": 125286,
-    "duplicated_lines": 69160,
+    "duplicated_lines": 69106,
     "risk_profiles": {
       "unit_size": {
         "low": 13405,
@@ -4128,7 +4128,7 @@
   {
     "project": "pyopenssl",
     "production_lines_of_code": 3107,
-    "duplicated_lines": 248,
+    "duplicated_lines": 234,
     "risk_profiles": {
       "unit_size": {
         "low": 1445,
@@ -4202,7 +4202,7 @@
   {
     "project": "joblib",
     "production_lines_of_code": 10153,
-    "duplicated_lines": 574,
+    "duplicated_lines": 568,
     "risk_profiles": {
       "unit_size": {
         "low": 3216,
@@ -4243,7 +4243,7 @@
   {
     "project": "psycopg",
     "production_lines_of_code": 18391,
-    "duplicated_lines": 2155,
+    "duplicated_lines": 2116,
     "risk_profiles": {
       "unit_size": {
         "low": 7066,
@@ -4295,7 +4295,7 @@
   {
     "project": "matplotlib",
     "production_lines_of_code": 111565,
-    "duplicated_lines": 4906,
+    "duplicated_lines": 4581,
     "risk_profiles": {
       "unit_size": {
         "low": 32158,
@@ -4440,7 +4440,7 @@
   {
     "project": "h2",
     "production_lines_of_code": 4443,
-    "duplicated_lines": 273,
+    "duplicated_lines": 264,
     "risk_profiles": {
       "unit_size": {
         "low": 1710,
@@ -4519,7 +4519,7 @@
   {
     "project": "websocket-client",
     "production_lines_of_code": 3316,
-    "duplicated_lines": 535,
+    "duplicated_lines": 534,
     "risk_profiles": {
       "unit_size": {
         "low": 658,
