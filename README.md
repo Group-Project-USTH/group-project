@@ -89,3 +89,8 @@ Never commit secrets: `.env` files are git-ignored.
 once and accept the trust prompt, otherwise the shared `allow` rules are ignored (the `deny`
 rules always apply). Personal tweaks go in `.claude/settings.local.json` or `CLAUDE.local.md`,
 both git-ignored.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The third-party skills in `.claude/skills/` keep their own MIT
+license ([`.claude/skills/LICENSE`](.claude/skills/LICENSE)).
