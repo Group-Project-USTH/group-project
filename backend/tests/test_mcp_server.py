@@ -223,3 +223,17 @@ def test_rate_changes_reports_a_folder_outside_git_as_an_error(tmp_path: Path) -
 
     assert result.is_error
     assert "git" in result.content[0].text
+
+
+def test_rate_changes_leaves_out_files_git_ignores(tmp_path: Path) -> None:
+    commit_project(tmp_path, {"app.py": "def f(x):\n    return x\n", ".gitignore": "generated/\n"})
+    (tmp_path / "generated").mkdir()
+    (tmp_path / "generated" / "client.py").write_text(
+        "def generated(a, b, c, d, e, f, g):\n    return a\n"
+    )
+
+    result = call_tool({"target": str(tmp_path)}, tool="rate_changes")
+
+    assert not result.is_error
+    assert result.structured_content["changed_files"] == []
+    assert result.structured_content["worsened_units"] == []

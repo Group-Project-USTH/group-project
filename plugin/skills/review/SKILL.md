@@ -20,9 +20,13 @@ Base given by the user: "$base"
 3. If `changed_files` is empty, say that no Python file changed since `base_commit` and
    stop.
 4. Read the code of every function in `worsened_units`, at the file and lines given. For a
-   function that is new (`base_band` is null), the whole function is the change. Read the
-   files in `worsened_fan_in_files` far enough to know what they provide to their new
-   importers.
+   function that is new (`base_band` is null), the whole function is the change, unless
+   `removed_units` has a function with the same System property and a `base_value` equal to
+   its `value`: then it was most likely renamed or moved. Confirm by reading the removed one
+   with `git -C <target> show <base_commit>:./<file>` (its lines are those at
+   `base_commit`); if the code is the same, report it as renamed or moved, not as a new
+   problem. Read the files in `worsened_fan_in_files` far enough to know what they provide
+   to their new importers.
 5. For each worsened function, decide whether the change is worth fixing before merging:
    - Name the Measure, its value before and after, and the band it moved to (for example
      "parse_order: 18 to 42 lines, low to high risk for unit size").
@@ -36,7 +40,8 @@ Base given by the user: "$base"
    - Each Characteristic and System property whose Rating changed, as `before -> after`.
      Say "no Rating changed" when none did. A Rating of null means too little code to rate.
    - The worsened functions from step 5, worst band first.
-   - The functions in `improved_units`, one line each.
+   - The functions in `improved_units`, one line each, and the functions in `removed_units`
+     that were not renamed or moved, as problems the change removed.
    - The files in `worsened_fan_in_files`, with fan-in before and after, and whether that
      coupling looks intended.
    - `unparsed_files`, since they were not measured.

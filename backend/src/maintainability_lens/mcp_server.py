@@ -11,6 +11,7 @@ from maintainability_lens.measures import (
     find_changed_python_files,
     find_fork_commit,
     measure_commit,
+    measure_working_tree,
     scope_to_file,
     summarise_worst_functions,
 )
@@ -29,6 +30,7 @@ DEFAULT_COMMIT_LIMIT = 4
 
 server = MCPServer("maintainability-lens")
 project_measure_cache = ProjectMeasureCache()
+working_tree_cache = ProjectMeasureCache(measure=measure_working_tree)
 measure_commit_once = lru_cache(maxsize=DEFAULT_COMMIT_LIMIT)(measure_commit)
 
 FILE_DESCRIPTION = (
@@ -117,18 +119,19 @@ def profile_target(target: str, file: RequiredFileArgument) -> FileProfile:
     name="rate_changes",
     description=(
         "Compare the Python project under `target`, an absolute directory path in a git "
-        "repository, as it is now (uncommitted and untracked files included) with how it was "
-        "at `base`. Returns each Characteristic's and System property's Rating before and "
-        "after, the duplicated percentage before and after, the changed Python files, every "
-        "production function whose risk band for unit size, unit complexity or unit "
-        "interfacing got worse or better (with both values and bands), and the files whose "
-        "fan-in moved to a worse band. Test code is left out."
+        "repository, as it is now (uncommitted and untracked files included, files git "
+        "ignores left out) with how it was at `base`. Returns each Characteristic's and System "
+        "property's Rating before and after, the duplicated percentage before and after, the "
+        "changed Python files, every production function whose risk band for unit size, unit "
+        "complexity or unit interfacing got worse or better (with both values and bands), the "
+        "functions outside the low band at `base` that are gone (removed, renamed or moved), "
+        "and the files whose fan-in moved to a worse band. Test code is left out."
     ),
 )
 def rate_changes_target(target: str, base: BaseArgument = "HEAD") -> RatingChanges:
-    current_measures = measure_scope(target, None)
     project = Path(target)
     try:
+        current_measures = working_tree_cache.measure(project)
         base_commit = find_fork_commit(project, base)
         changed_files = find_changed_python_files(project, base_commit)
         base_measures = measure_commit_once(project.resolve(), base_commit)

@@ -8,6 +8,7 @@ from maintainability_lens.measures import (
     find_fork_commit,
     measure_commit,
     measure_project,
+    measure_working_tree,
 )
 
 
@@ -105,10 +106,54 @@ def test_a_commit_is_measured_within_a_target_inside_the_repository(repository: 
 
 
 def test_measuring_an_unknown_commit_is_a_clear_error(repository: Path) -> None:
-    with pytest.raises(ValueError, match="git archive failed"):
+    with pytest.raises(ValueError, match="git ls-tree failed"):
         measure_commit(repository, "0" * 40)
 
 
 def test_a_base_that_looks_like_an_option_is_refused(repository: Path) -> None:
     with pytest.raises(ValueError, match="not a git revision"):
         find_fork_commit(repository, "--output=/tmp/x")
+
+
+def test_a_commit_is_measured_with_the_files_its_gitattributes_keep_out_of_archives(
+    repository: Path,
+) -> None:
+    (repository / ".gitattributes").write_text("tests export-ignore\napp.py export-subst\n")
+    (repository / "app.py").write_text("def f(x):\n    return '$Format:%H$'\n")
+    (repository / "tests").mkdir()
+    (repository / "tests" / "test_app.py").write_text("def test_f():\n    assert True\n")
+    base = commit_all(repository, "attributes")
+
+    assert measure_commit(repository, base) == measure_project(repository)
+
+
+def test_the_working_tree_is_measured_without_the_files_git_ignores(repository: Path) -> None:
+    (repository / ".gitignore").write_text("generated/\n")
+    commit_all(repository, "ignore generated code")
+    (repository / "generated").mkdir()
+    (repository / "generated" / "client.py").write_text("def generated(a):\n    return a\n")
+    (repository / "new.py").write_text("def n(x):\n    return x\n")
+    (repository / "app.py").write_text("def f(x):\n    return x + 1\n")
+
+    measured_files = {measure.file for measure in measure_working_tree(repository).measures}
+
+    assert measured_files == {"app.py", "new.py"}
+
+
+def test_a_base_with_no_commit_in_common_is_a_clear_error(repository: Path) -> None:
+    git(repository, "switch", "-q", "--orphan", "unrelated")
+    (repository / "other.py").write_text("def o(x):\n    return x\n")
+    commit_all(repository, "unrelated history")
+    git(repository, "switch", "-q", "main")
+
+    with pytest.raises(ValueError, match="unrelated and HEAD have no commit in common"):
+        find_fork_commit(repository, "unrelated")
+
+
+def test_a_working_tree_file_that_cannot_be_read_is_left_out(repository: Path) -> None:
+    (repository / "secret.py").write_text("def hidden():\n    return 1\n")
+    (repository / "secret.py").chmod(0)
+
+    measured_files = {measure.file for measure in measure_working_tree(repository).measures}
+
+    assert measured_files == {"app.py"}

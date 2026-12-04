@@ -2,6 +2,7 @@ from maintainability_lens.measures.commit_measures import (
     find_changed_python_files,
     find_fork_commit,
     measure_commit,
+    measure_working_tree,
 )
 from maintainability_lens.measures.file_scope import scope_to_file
 from maintainability_lens.measures.measure_cache import ProjectMeasureCache
@@ -17,6 +18,7 @@ __all__ = [
     "measure_commit",
     "measure_project",
     "measure_source",
+    "measure_working_tree",
     "scope_to_file",
     "summarise_worst_functions",
 ]
