@@ -1,3 +1,4 @@
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
@@ -7,21 +8,28 @@ from pydantic import Field
 
 from maintainability_lens.measures import (
     ProjectMeasureCache,
+    find_changed_python_files,
+    find_fork_commit,
+    measure_commit,
     scope_to_file,
     summarise_worst_functions,
 )
-from maintainability_lens.ratings import profile_file, rate_project
+from maintainability_lens.ratings import compare_ratings, profile_file, rate_project
 from maintainability_lens.schemas import (
+    ChangeScope,
     FileProfile,
     ProjectMeasures,
     ProjectMeasureSummary,
     ProjectRatings,
+    RatingChanges,
 )
 
 DEFAULT_FUNCTION_LIMIT = 20
+DEFAULT_COMMIT_LIMIT = 4
 
 server = MCPServer("maintainability-lens")
 project_measure_cache = ProjectMeasureCache()
+measure_commit_once = lru_cache(maxsize=DEFAULT_COMMIT_LIMIT)(measure_commit)
 
 FILE_DESCRIPTION = (
     "One Python file, relative to `target` with forward slashes. Duplication and fan-in are "
@@ -29,6 +37,16 @@ FILE_DESCRIPTION = (
 )
 FileArgument = Annotated[str | None, Field(description=FILE_DESCRIPTION)]
 RequiredFileArgument = Annotated[str, Field(description=FILE_DESCRIPTION)]
+BaseArgument = Annotated[
+    str,
+    Field(
+        description=(
+            "A git revision such as `main`, `origin/main` or `HEAD~3`. Changes are counted "
+            "from where the current HEAD left it (`git merge-base`), so `HEAD` gives the "
+            "uncommitted work and `origin/main` gives the whole branch."
+        )
+    ),
+]
 
 
 def measure_scope(target: str, file: str | None) -> ProjectMeasures:
@@ -93,6 +111,31 @@ def profile_target(target: str, file: RequiredFileArgument) -> FileProfile:
         )
     except ValueError as error:
         raise ToolError(str(error)) from error
+
+
+@server.tool(
+    name="rate_changes",
+    description=(
+        "Compare the Python project under `target`, an absolute directory path in a git "
+        "repository, as it is now (uncommitted and untracked files included) with how it was "
+        "at `base`. Returns each Characteristic's and System property's Rating before and "
+        "after, the duplicated percentage before and after, the changed Python files, every "
+        "production function whose risk band for unit size, unit complexity or unit "
+        "interfacing got worse or better (with both values and bands), and the files whose "
+        "fan-in moved to a worse band. Test code is left out."
+    ),
+)
+def rate_changes_target(target: str, base: BaseArgument = "HEAD") -> RatingChanges:
+    current_measures = measure_scope(target, None)
+    project = Path(target)
+    try:
+        base_commit = find_fork_commit(project, base)
+        changed_files = find_changed_python_files(project, base_commit)
+        base_measures = measure_commit_once(project.resolve(), base_commit)
+    except ValueError as error:
+        raise ToolError(str(error)) from error
+    change_scope = ChangeScope(base=base, base_commit=base_commit, changed_files=changed_files)
+    return compare_ratings(base_measures, current_measures, change_scope)
 
 
 def serve() -> None:

@@ -1,0 +1,145 @@
+from pathlib import Path
+
+from maintainability_lens.measures import measure_project
+from maintainability_lens.ratings import compare_ratings, rate_project
+from maintainability_lens.schemas import (
+    ChangeScope,
+    Characteristic,
+    RatingChanges,
+    RiskBand,
+    SystemProperty,
+)
+
+
+def function_of(name: str, body_line_count: int, parameters: str = "x") -> str:
+    body = "".join(f"    x = x + {step}\n" for step in range(body_line_count))
+    return f"def {name}({parameters}):\n{body}    return x\n"
+
+
+def write_files(project: Path, files: dict[str, str]) -> Path:
+    project.mkdir(parents=True)
+    for file, source in files.items():
+        (project / file).parent.mkdir(parents=True, exist_ok=True)
+        (project / file).write_text(source)
+    return project
+
+
+def compare(tmp_path: Path, base_files: dict[str, str], files: dict[str, str]) -> RatingChanges:
+    base = measure_project(write_files(tmp_path / "base" / "project", base_files))
+    current = measure_project(write_files(tmp_path / "current" / "project", files))
+    change_scope = ChangeScope(base="main", base_commit="abc123", changed_files=["app.py"])
+    return compare_ratings(base, current, change_scope)
+
+
+def test_a_function_that_grew_into_a_worse_band_is_listed_with_both_values(
+    tmp_path: Path,
+) -> None:
+    changes = compare(
+        tmp_path, {"app.py": function_of("grow", 10)}, {"app.py": function_of("grow", 40)}
+    )
+
+    [unit] = changes.worsened_units
+    assert (unit.file, unit.function, unit.system_property) == (
+        "app.py",
+        "grow",
+        SystemProperty.UNIT_SIZE,
+    )
+    assert (unit.base_value, unit.base_band, unit.value, unit.band) == (
+        12,
+        RiskBand.LOW,
+        42,
+        RiskBand.HIGH,
+    )
+    assert changes.improved_units == []
+
+
+def test_a_new_function_outside_the_low_band_is_listed_without_a_base(tmp_path: Path) -> None:
+    changes = compare(
+        tmp_path,
+        {"app.py": function_of("old", 2)},
+        {"app.py": function_of("old", 2) + "\n\n" + function_of("new", 2, "a, b, c")},
+    )
+
+    [unit] = changes.worsened_units
+    assert (unit.function, unit.system_property, unit.base_band, unit.band) == (
+        "new",
+        SystemProperty.UNIT_INTERFACING,
+        None,
+        RiskBand.MODERATE,
+    )
+
+
+def test_a_function_that_shrank_into_a_better_band_is_listed_as_improved(
+    tmp_path: Path,
+) -> None:
+    changes = compare(
+        tmp_path, {"app.py": function_of("shrink", 70)}, {"app.py": function_of("shrink", 5)}
+    )
+
+    assert changes.worsened_units == []
+    [unit] = changes.improved_units
+    assert (unit.function, unit.base_band, unit.band) == (
+        "shrink",
+        RiskBand.VERY_HIGH,
+        RiskBand.LOW,
+    )
+
+
+def test_test_code_is_left_out(tmp_path: Path) -> None:
+    changes = compare(
+        tmp_path,
+        {"tests/test_app.py": function_of("test_grow", 2)},
+        {"tests/test_app.py": function_of("test_grow", 70)},
+    )
+
+    assert changes.worsened_units == []
+
+
+def test_a_file_whose_fan_in_moved_to_a_worse_band_is_listed(tmp_path: Path) -> None:
+    importers = {f"user_{index}.py": "import core\n" for index in range(4)}
+    changes = compare(
+        tmp_path,
+        {"core.py": "VALUE = 1\n", "user_0.py": "import core\n"},
+        {"core.py": "VALUE = 1\n", **importers},
+    )
+
+    [file] = changes.worsened_fan_in_files
+    assert (file.file, file.base_fan_in, file.base_band, file.fan_in, file.band) == (
+        "core.py",
+        1,
+        RiskBand.LOW,
+        4,
+        RiskBand.MODERATE,
+    )
+
+
+def test_gives_each_rating_before_and_after(tmp_path: Path) -> None:
+    base_files = {"app.py": function_of("grow", 10)}
+    files = {"app.py": function_of("grow", 70)}
+    changes = compare(tmp_path, base_files, files)
+
+    base_ratings = rate_project(measure_project(tmp_path / "base" / "project"))
+    ratings = rate_project(measure_project(tmp_path / "current" / "project"))
+    unit_size = next(
+        change
+        for change in changes.system_property_changes
+        if change.system_property is SystemProperty.UNIT_SIZE
+    )
+    base_unit_size, unit_size_now = (
+        next(
+            rating.rating
+            for rating in project_ratings.system_property_ratings
+            if rating.system_property is SystemProperty.UNIT_SIZE
+        )
+        for project_ratings in (base_ratings, ratings)
+    )
+    assert (unit_size.base_rating, unit_size.rating) == (base_unit_size, unit_size_now)
+    assert unit_size.base_rating != unit_size.rating
+    assert [change.characteristic for change in changes.characteristic_changes] == list(
+        Characteristic
+    )
+    assert (changes.base, changes.base_commit, changes.changed_files) == (
+        "main",
+        "abc123",
+        ["app.py"],
+    )

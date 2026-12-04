@@ -159,6 +159,56 @@ class FileProfile(BaseModel):
     project_system_property_ratings: list[SystemPropertyRating]
 
 
+class CharacteristicRatingChange(BaseModel):
+    characteristic: Characteristic
+    base_rating: Rating | None
+    rating: Rating | None
+    is_partial: bool
+
+
+class SystemPropertyRatingChange(BaseModel):
+    system_property: SystemProperty
+    base_rating: Rating | None
+    rating: Rating | None
+
+
+class UnitBandChange(BaseModel):
+    file: str
+    function: str
+    line_start: int = Field(ge=1)
+    line_end: int = Field(ge=1)
+    system_property: SystemProperty
+    base_value: int | None
+    base_band: RiskBand | None
+    value: int
+    band: RiskBand
+
+
+class FanInChange(BaseModel):
+    file: str
+    base_fan_in: int | None
+    base_band: RiskBand | None
+    fan_in: int = Field(ge=0)
+    band: RiskBand
+
+
+class ChangeScope(BaseModel):
+    base: str
+    base_commit: str
+    changed_files: list[str]
+
+
+class RatingChanges(ChangeScope):
+    characteristic_changes: list[CharacteristicRatingChange]
+    system_property_changes: list[SystemPropertyRatingChange]
+    base_duplicated_percentage: float | None
+    duplicated_percentage: float | None
+    worsened_units: list[UnitBandChange]
+    improved_units: list[UnitBandChange]
+    worsened_fan_in_files: list[FanInChange]
+    unparsed_files: list[str]
+
+
 class Finding(BaseModel):
     """One verdict for one characteristic."""
 

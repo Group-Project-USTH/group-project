@@ -1,3 +1,8 @@
+from maintainability_lens.measures.commit_measures import (
+    find_changed_python_files,
+    find_fork_commit,
+    measure_commit,
+)
 from maintainability_lens.measures.file_scope import scope_to_file
 from maintainability_lens.measures.measure_cache import ProjectMeasureCache
 from maintainability_lens.measures.production_test_split import is_test_file
@@ -6,7 +11,10 @@ from maintainability_lens.measures.worst_functions import summarise_worst_functi
 
 __all__ = [
     "ProjectMeasureCache",
+    "find_changed_python_files",
+    "find_fork_commit",
     "is_test_file",
+    "measure_commit",
     "measure_project",
     "measure_source",
     "scope_to_file",
