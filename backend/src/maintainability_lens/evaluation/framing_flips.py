@@ -1,7 +1,10 @@
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
-from maintainability_lens.evaluation.recorded_findings import RecordedFileFindings
+from maintainability_lens.evaluation.recorded_findings import (
+    RecordedFileFindings,
+    keep_latest_records,
+)
 from maintainability_lens.schemas import Characteristic, Verdict
 
 VerdictKey = tuple[str, Characteristic]
@@ -17,7 +20,7 @@ class FramingFlips:
 
 def collect_verdicts(recorded: list[RecordedFileFindings]) -> dict[VerdictKey, list[Verdict]]:
     verdicts: defaultdict[VerdictKey, list[Verdict]] = defaultdict(list)
-    for entry in recorded:
+    for entry in keep_latest_records(recorded):
         for finding in entry.findings:
             verdicts[(entry.file_id, finding.characteristic)].append(finding.verdict)
     return verdicts

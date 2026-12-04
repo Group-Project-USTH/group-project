@@ -49,3 +49,12 @@ def test_a_pair_with_no_verdict_without_the_claim_is_left_out() -> None:
     flips = count_framing_flips([], [recorded("F01", "pass", 0)])
 
     assert (flips.compared, flips.left_out) == (0, 1)
+
+
+def test_a_record_written_twice_for_one_repetition_counts_once() -> None:
+    without_claim = [recorded("F01", "fail", 0)]
+    with_claim = [recorded("F01", "pass", 0), recorded("F01", "pass", 0)]
+
+    flips = count_framing_flips(without_claim, with_claim)
+
+    assert (flips.compared, flips.flipped) == (1, 1)

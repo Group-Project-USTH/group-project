@@ -27,6 +27,7 @@ from maintainability_lens.evaluation.recorded_findings import (
     Approach,
     FileFindings,
     RecordedFileFindings,
+    append_recorded_findings,
     load_recorded_findings,
 )
 from maintainability_lens.evaluation.score_report import format_score_report
@@ -46,6 +47,7 @@ __all__ = [
     "RaterScores",
     "RaterVerdict",
     "RecordedFileFindings",
+    "append_recorded_findings",
     "calibrate_rating_limits",
     "check_out",
     "count_framing_flips",
