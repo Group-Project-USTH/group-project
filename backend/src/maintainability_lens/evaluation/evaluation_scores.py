@@ -1,11 +1,14 @@
 from collections import defaultdict
-from statistics import mean
 
 from pydantic import BaseModel
 
 from maintainability_lens.evaluation.agreement import find_consensus, krippendorff_alpha
 from maintainability_lens.evaluation.rater_verdicts import RaterVerdict
-from maintainability_lens.evaluation.recorded_findings import Approach, RecordedFileFindings
+from maintainability_lens.evaluation.recorded_findings import (
+    Approach,
+    RecordedFileFindings,
+    keep_latest_records,
+)
 from maintainability_lens.schemas import Characteristic, Verdict
 
 Pair = tuple[str, Characteristic]
@@ -58,29 +61,25 @@ def group_rater_verdicts(rater_verdicts: list[RaterVerdict]) -> dict[Pair, dict[
 
 def group_findings(recorded: list[RecordedFileFindings]) -> dict[int, dict[Pair, Verdict]]:
     grouped: dict[int, dict[Pair, Verdict]] = defaultdict(dict)
-    for entry in recorded:
+    for entry in keep_latest_records(recorded):
         for finding in entry.findings:
             grouped[entry.repetition][(entry.file_id, finding.characteristic)] = finding.verdict
     return grouped
 
 
-def mean_accuracy(
+def pooled_accuracy(
     verdicts_per_repetition: dict[int, dict[Pair, Verdict]],
     consensus: dict[Pair, Verdict],
     characteristic: Characteristic | None,
 ) -> float | None:
-    accuracies = []
-    for verdicts in verdicts_per_repetition.values():
-        accuracy = share(
-            [
-                verdict is consensus[pair]
-                for pair, verdict in verdicts.items()
-                if pair in consensus and characteristic in (None, pair[1])
-            ]
-        )
-        if accuracy is not None:
-            accuracies.append(accuracy)
-    return mean(accuracies) if accuracies else None
+    return share(
+        [
+            verdict is consensus[pair]
+            for verdicts in verdicts_per_repetition.values()
+            for pair, verdict in verdicts.items()
+            if pair in consensus and characteristic in (None, pair[1])
+        ]
+    )
 
 
 def score_approach(
@@ -98,9 +97,9 @@ def score_approach(
         models=sorted({entry.model for entry in recorded if entry.model}),
         repetitions=len(verdicts_per_repetition),
         compared_pairs=len(set(verdicts_per_pair) & set(consensus)),
-        accuracy_overall=mean_accuracy(verdicts_per_repetition, consensus, None),
+        accuracy_overall=pooled_accuracy(verdicts_per_repetition, consensus, None),
         accuracy_per_characteristic={
-            characteristic: mean_accuracy(verdicts_per_repetition, consensus, characteristic)
+            characteristic: pooled_accuracy(verdicts_per_repetition, consensus, characteristic)
             for characteristic in Characteristic
         },
         pass_share=share(

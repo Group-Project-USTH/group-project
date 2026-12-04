@@ -1,7 +1,7 @@
 from enum import StrEnum
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from maintainability_lens.schemas import Finding
 
@@ -27,17 +27,43 @@ class RecordedFileFindings(FileFindings):
     repetition: int = Field(ge=0)
 
 
+def is_record(line: str) -> bool:
+    try:
+        RecordedFileFindings.model_validate_json(line)
+    except ValidationError:
+        return False
+    return True
+
+
 def load_recorded_findings(findings_file: Path) -> list[RecordedFileFindings]:
     if not findings_file.exists():
         return []
-    return [
-        RecordedFileFindings.model_validate_json(line)
-        for line in findings_file.read_text().splitlines()
-        if line.strip()
-    ]
+    complete_lines, _, last_line = findings_file.read_text().rpartition("\n")
+    lines = complete_lines.splitlines()
+    if last_line.strip() and is_record(last_line):
+        lines.append(last_line)
+    return [RecordedFileFindings.model_validate_json(line) for line in lines if line.strip()]
+
+
+def end_with_a_complete_record(findings_file: Path) -> None:
+    text = findings_file.read_text()
+    complete_lines, newline, last_line = text.rpartition("\n")
+    if not last_line:
+        return
+    if is_record(last_line):
+        findings_file.write_text(text + "\n")
+    else:
+        findings_file.write_text(complete_lines + newline)
+
+
+def keep_latest_records(recorded: list[RecordedFileFindings]) -> list[RecordedFileFindings]:
+    latest = {(entry.file_id, entry.repetition): entry for entry in recorded}
+    return list(latest.values())
 
 
 def append_recorded_findings(findings_file: Path, recorded: RecordedFileFindings) -> None:
     findings_file.parent.mkdir(parents=True, exist_ok=True)
+    if findings_file.exists():
+        end_with_a_complete_record(findings_file)
     with findings_file.open("a") as output:
         output.write(recorded.model_dump_json() + "\n")

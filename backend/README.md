@@ -142,7 +142,9 @@ Checks out each file's project at its pinned commit (reused on later runs), appl
 Approach to every file of `evaluation/evaluation_set.json`, and appends one line per file to
 `<output>/<approach>.jsonl`: its Finding for each Characteristic, and the cost in USD when an
 LLM gave them. Files already recorded are skipped, so an
-interrupted run resumes. `--repetitions N` records each file N times, for stability.
+interrupted run resumes; a last line cut off by a crash is ignored and replaced on the next
+append. `--repetitions N` records each file N times, for stability. If one file and
+repetition is recorded twice, the later line counts.
 
 - `size-only`: `pass` on every Characteristic when the file has at most 275 lines of code
   (Borg, Ezzouhri and Tornhill, ICSME 2024), otherwise `fail`.
@@ -170,11 +172,13 @@ uv run maintainability-lens score-evaluation --rater-verdicts path/to/rater_verd
 ```
 
 `rater_verdicts.json` is a list of `{rater, file_id, characteristic, verdict}`, with Raters
-under pseudonyms. The command prints, as fixed in the rating protocol:
+under pseudonyms; a Rater giving one pair two Verdicts is an error. The command prints, as
+fixed in the rating protocol:
 
 - Krippendorff's alpha (nominal) among Raters, per Characteristic and overall.
 - Each Approach's accuracy against the Raters' strict-majority consensus (at least three
-  Raters), per Characteristic and overall, averaged over repetitions. `unknown` matches only an
+  Raters), per Characteristic and overall: the share of all its Verdicts on pairs with a
+  consensus, every repetition pooled, that match the consensus. `unknown` matches only an
   `unknown` consensus, so an Approach that abstains loses accuracy.
 - Each Rater's accuracy against the consensus of the others.
 - Leniency: the Raters' and each Approach's share of `pass`.

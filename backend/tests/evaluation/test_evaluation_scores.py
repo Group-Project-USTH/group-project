@@ -53,7 +53,7 @@ def test_accuracy_counts_only_pairs_with_a_consensus() -> None:
     assert (scores.consensus_pairs, scores.no_consensus_pairs) == (2, 1)
 
 
-def test_accuracy_is_averaged_over_repetitions() -> None:
+def test_accuracy_pools_the_findings_of_every_repetition() -> None:
     findings = [
         recorded("F01", "pass", 0),
         recorded("F02", "fail", 0),
@@ -65,6 +65,18 @@ def test_accuracy_is_averaged_over_repetitions() -> None:
 
     assert approach.accuracy_overall == 0.75
     assert approach.repetitions == 2
+
+
+def test_a_repetition_with_fewer_findings_weighs_only_its_findings() -> None:
+    findings = [
+        recorded("F01", "pass", 0),
+        recorded("F02", "pass", 0),
+        recorded("F01", "pass", 1),
+    ]
+
+    approach = score_evaluation(RATERS, {Approach.SIZE_ONLY: findings}).approaches[0]
+
+    assert approach.accuracy_overall == pytest.approx(2 / 3)
 
 
 def test_stability_is_the_share_of_pairs_with_one_verdict_in_every_repetition() -> None:
