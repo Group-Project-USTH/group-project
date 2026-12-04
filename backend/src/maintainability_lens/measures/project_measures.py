@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -13,17 +14,33 @@ from maintainability_lens.measures.unit_interfacing import measure_unit_interfac
 from maintainability_lens.schemas import Measure, ProjectMeasures
 
 NOT_PROJECT_FOLDERS = frozenset({"venv", "__pycache__", "node_modules", "site-packages"})
+VIRTUAL_ENVIRONMENT_MARKER = "pyvenv.cfg"
+# Why: `setup.py build` and older pip installs copy the package into build/ at the top.
+TOP_LEVEL_BUILD_FOLDER = "build"
 
 
-def is_project_folder(folder: str) -> bool:
-    return not folder.startswith(".") and folder not in NOT_PROJECT_FOLDERS
+def is_project_folder(folder: Path, target: Path) -> bool:
+    return (
+        not folder.name.startswith(".")
+        and folder.name not in NOT_PROJECT_FOLDERS
+        and not (folder.name == TOP_LEVEL_BUILD_FOLDER and folder.parent == target)
+        and not (folder / VIRTUAL_ENVIRONMENT_MARKER).is_file()
+    )
 
 
 def find_project_modules(target: Path) -> Iterator[Path]:
-    for path in sorted(target.rglob("*.py")):
-        folders = path.relative_to(target).parts[:-1]
-        if all(is_project_folder(folder) for folder in folders):
-            yield path
+    modules: list[Path] = []
+    for folder_name, subfolder_names, file_names in os.walk(target):
+        folder = Path(folder_name)
+        subfolder_names[:] = [
+            name for name in subfolder_names if is_project_folder(folder / name, target)
+        ]
+        modules.extend(
+            folder / name
+            for name in file_names
+            if name.endswith(".py") and (folder / name).is_file()
+        )
+    yield from sorted(modules)
 
 
 def measure_file(parsed_file: ParsedFile) -> list[Measure]:
@@ -56,7 +73,16 @@ def measure_project(target: Path) -> ProjectMeasures:
             parsed_files.append(parsed_file)
     measures = [
         *(measure for parsed_file in parsed_files for measure in measure_file(parsed_file)),
-        *measure_duplication(parsed_files),
+        *measure_duplication(
+            [
+                parsed_file
+                for parsed_file in parsed_files
+                if not is_test_file(parsed_file.relative_file)
+            ]
+        ),
+        *measure_duplication(
+            [parsed_file for parsed_file in parsed_files if is_test_file(parsed_file.relative_file)]
+        ),
         *measure_module_coupling(parsed_files, target.resolve().name),
     ]
     return ProjectMeasures(

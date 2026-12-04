@@ -130,6 +130,45 @@ def test_tooling_and_hidden_folders_are_not_measured(tmp_path: Path, folder: str
     assert {measure.file for measure in measure_project(tmp_path).measures} == {"app.py"}
 
 
+def test_a_virtual_environment_under_any_name_is_not_measured(tmp_path: Path) -> None:
+    write_module(tmp_path, "app.py", "def mine():\n    return 1\n")
+    write_module(tmp_path, "env/pyvenv.cfg", "home = /usr/bin\n")
+    write_module(tmp_path, "env/lib/vendored.py", "def theirs():\n    return 1\n")
+
+    assert {measure.file for measure in measure_project(tmp_path).measures} == {"app.py"}
+
+
+def test_the_build_output_at_the_top_is_not_measured_but_a_package_named_build_is(
+    tmp_path: Path,
+) -> None:
+    write_module(tmp_path, "build/lib/shop/core.py", "def copied():\n    return 1\n")
+    write_module(tmp_path, "src/build/core.py", "def mine():\n    return 1\n")
+
+    assert {measure.file for measure in measure_project(tmp_path).measures} == {"src/build/core.py"}
+
+
+def test_a_broken_link_and_a_folder_named_like_a_module_are_skipped(tmp_path: Path) -> None:
+    write_module(tmp_path, "app.py", "def mine():\n    return 1\n")
+    (tmp_path / "gone.py").symlink_to(tmp_path / "missing.py")
+    (tmp_path / "migrations.py").mkdir()
+
+    project_measures = measure_project(tmp_path)
+
+    assert {measure.file for measure in project_measures.measures} == {"app.py"}
+    assert project_measures.unparsed_files == []
+
+
+def test_a_file_that_cannot_be_read_is_reported_as_unparsed(tmp_path: Path) -> None:
+    write_module(tmp_path, "app.py", "def mine():\n    return 1\n")
+    write_module(tmp_path, "secret.py", "def hidden():\n    return 1\n")
+    (tmp_path / "secret.py").chmod(0)
+
+    project_measures = measure_project(tmp_path)
+
+    assert project_measures.unparsed_files == ["secret.py"]
+    assert {measure.file for measure in project_measures.measures} == {"app.py"}
+
+
 def test_unparsable_file_is_listed_and_the_rest_is_still_measured(tmp_path: Path) -> None:
     write_module(tmp_path, "good.py", "def fine():\n    return 1\n")
     write_module(tmp_path, "broken.py", "def broken(:\n    return 1\n")
@@ -301,6 +340,7 @@ def measure_values_by_file(root: Path, name: MeasureName) -> dict[str, int]:
         pytest.param("testing_tools.py", False, id="test-is-only-a-prefix-of-a-word"),
         pytest.param("latest.py", False, id="test-is-only-a-suffix-of-a-word"),
         pytest.param("contest/app.py", False, id="folder-name-only-ends-in-test"),
+        pytest.param("jinja2/tests.py", False, id="a-module-named-tests-like-jinja2s"),
     ],
 )
 def test_measures_of_test_files_are_tagged_as_test_code(
@@ -345,6 +385,20 @@ def test_a_six_line_block_copied_across_files_is_duplicated_in_both(tmp_path: Pa
         "orders.py": 6,
         "cart.py": 6,
         "unique.py": 0,
+    }
+
+
+def test_a_block_copied_only_into_a_test_file_is_not_duplicated_production_code(
+    tmp_path: Path,
+) -> None:
+    write_module(tmp_path, "orders.py", TOTAL_AS_FUNCTION)
+    write_module(tmp_path, "tests/test_orders.py", TOTAL_AS_FUNCTION)
+    write_module(tmp_path, "tests/test_cart.py", TOTAL_AS_FUNCTION)
+
+    assert measure_values_by_file(tmp_path, MeasureName.DUPLICATED_LINES) == {
+        "orders.py": 0,
+        "tests/test_orders.py": 7,
+        "tests/test_cart.py": 7,
     }
 
 

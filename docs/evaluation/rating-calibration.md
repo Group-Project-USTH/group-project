@@ -132,7 +132,9 @@ popular Python libraries take more parameters per unit than SIG's benchmark.
   profiles tie at a few values that no limit can split. The MCP server therefore gives a
   single file no Rating: `profile_file` returns its Risk profiles and its functions outside
   the low band, with the project's Ratings as context. Only the Ratings-only Approach still
-  rates single files, so that it stays the Approach that was recorded.
+  rates single files, so that it stays the Approach that was recorded. These shares predate
+  2026-12, when duplication stopped counting blocks repeated only in test code (the stored
+  `duplicated_lines` of 56 projects fell, cffi's most, from 1,871 to 907 lines).
 - **A snapshot.** SIG recalibrates yearly. Rerunning the selection later picks newer commits;
   the pinned set reproduces these numbers.
 - **Not SIG's numbers.** These are our own limits on our own Measures. They are not SIG or
