@@ -334,13 +334,13 @@ def measure_values_by_file(root: Path, name: MeasureName) -> dict[str, int]:
         pytest.param("test_app.py", True, id="test-prefix"),
         pytest.param("app_test.py", True, id="test-suffix"),
         pytest.param("conftest.py", True, id="pytest-conftest"),
-        pytest.param("shop/tests.py", True, id="django-tests-module"),
         pytest.param("tests/helpers.py", True, id="inside-tests-folder"),
         pytest.param("shop/test/factories.py", True, id="inside-nested-test-folder"),
         pytest.param("app.py", False, id="production"),
         pytest.param("testing_tools.py", False, id="test-is-only-a-prefix-of-a-word"),
         pytest.param("latest.py", False, id="test-is-only-a-suffix-of-a-word"),
         pytest.param("contest/app.py", False, id="folder-name-only-ends-in-test"),
+        pytest.param("jinja2/tests.py", False, id="a-module-named-tests-like-jinja2s"),
     ],
 )
 def test_measures_of_test_files_are_tagged_as_test_code(
