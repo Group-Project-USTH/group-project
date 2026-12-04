@@ -5,6 +5,7 @@
   "author": {
     "name": "Group-Project-USTH"
   },
+  "license": "MIT",
   "repository": "https://github.com/Group-Project-USTH/group-project",
   "keywords": ["maintainability", "iso-25010", "python", "measures"],
   "skills": ["./plugin/skills/"],
