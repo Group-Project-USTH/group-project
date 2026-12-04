@@ -59,8 +59,8 @@ CALIBRATED_RATING_LIMITS: dict[SystemProperty, tuple[tuple[Rating, BandShares], 
         ),
         SystemProperty.MODULE_COUPLING: (
             ("0.0", "0.0", "0.0"),
-            ("23.7", "16.4", "2.8"),
-            ("39.0", "29.9", "15.0"),
+            ("23.7", "16.5", "3.5"),
+            ("39.0", "30.3", "15.0"),
             ("62.1", "52.1", "29.7"),
         ),
     }.items()
