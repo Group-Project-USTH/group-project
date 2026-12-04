@@ -109,13 +109,15 @@ uv run maintainability-lens edit-hook [--enabled true|false] < hook_input.json
 
 The plugin runs this as a `PostToolUse` hook on `Edit` and `Write` (`plugin/hooks/hooks.json`).
 It reads the hook input on stdin and measures only the edited file, so it takes about 0.5 s.
-It ignores files that are not Python production code and edits it cannot parse. For an
-`Edit`, it rebuilds the file as it was by putting `old_string` back, and reports only
-functions the edit moved into a worse band that is high or very high: for unit size, unit
-complexity or unit interfacing, with the band limits of `ratings/risk_profiles.py`. A
-problem the function already had is not repeated. For a `Write`, every function in a high or
-very high band is reported. The report goes to Claude as `additionalContext` next to the
-tool result, for example:
+It ignores files that are not Python production code, and edits it cannot parse before or
+after. It compares the file with the file as it was before the edit, which Claude Code sends
+as `tool_response.originalFile`, and reports only functions the edit moved into a worse band
+that is high or very high: for unit size, unit complexity or unit interfacing, with the band
+limits of `ratings/risk_profiles.py`. A problem a function already had is not repeated, and
+functions that share a name keep their own bands. A file the `Write` created has nothing
+before it, so all its functions in those bands are reported. Without `originalFile`, an
+`Edit` is undone by putting `old_string` back, and a `Write` is skipped. The report goes to
+Claude as `additionalContext` next to the tool result, for example:
 
 ```text
 maintainability-lens measured shop.py after this edit:
