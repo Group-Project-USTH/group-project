@@ -31,6 +31,12 @@ functions, for example ones ending in a multi-line f-string; measuring with it m
 limits below by 0.1 percentage point and no project's Rating. Rerun the calibration whenever
 a Measure tool changes.
 
+File fan-in follows imports through folders without `__init__.py` (namespace packages) since
+2026-12. That raised the fan-in of 11 projects, most of all opentelemetry-api, whose files
+had almost all counted fan-in 0. It moved three module coupling limits (`+` high or worse
+16.4 to 16.5, very high 2.8 to 3.5; `o` high or worse 29.9 to 30.3) and left the bands
+3 / 5 / 10 as they were. The per-file shares under "Limits of these tables" predate it.
+
 ## Method
 
 **Risk bands.**
@@ -92,8 +98,8 @@ many of the 100 projects get that Rating.
 | Rating | > 3 | > 5 | > 10 | projects |
 |---|---|---|---|---|
 | `++` | 0.0 | 0.0 | 0.0 | 12 |
-| `+` | 23.7 | 16.4 | 2.8 | 23 |
-| `o` | 39.0 | 29.9 | 15.0 | 30 |
+| `+` | 23.7 | 16.5 | 3.5 | 23 |
+| `o` | 39.0 | 30.3 | 15.0 | 30 |
 | `-` | 62.1 | 52.1 | 29.7 | 31 |
 | `--` | above | above | above | 4 |
 

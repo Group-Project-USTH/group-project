@@ -7,6 +7,7 @@ from maintainability_lens.measures.production_test_split import is_test_file
 from maintainability_lens.schemas import Measure, MeasureName
 
 ModuleName = tuple[str, ...]
+SOURCE_FOLDER = "src"
 
 
 class ProjectModules:
@@ -17,9 +18,11 @@ class ProjectModules:
             for relative_file in relative_files
             if PurePosixPath(relative_file).name == "__init__.py"
         }
+        self.is_target_a_package = PurePosixPath(".") in self.package_folders
         self.files_by_name: dict[ModuleName, list[str]] = defaultdict(list)
         for relative_file in relative_files:
-            self.files_by_name[self.import_name_of(relative_file)].append(relative_file)
+            for import_name in self.import_names_of(relative_file):
+                self.files_by_name[import_name].append(relative_file)
 
     def package_chain_of(self, folder: PurePosixPath) -> ModuleName:
         chain: list[str] = []
@@ -34,6 +37,17 @@ class ProjectModules:
         path = PurePosixPath(relative_file)
         package_chain = self.package_chain_of(path.parent)
         return package_chain if path.stem == "__init__" else (*package_chain, path.stem)
+
+    def import_names_of(self, relative_file: str) -> set[ModuleName]:
+        path = PurePosixPath(relative_file)
+        folders = path.parent.parts
+        module = () if path.stem == "__init__" else (path.stem,)
+        root_depths = [] if self.is_target_a_package else [0]
+        root_depths += [
+            depth + 1 for depth, folder in enumerate(folders) if folder == SOURCE_FOLDER
+        ]
+        names = {(*folders[depth:], *module) for depth in root_depths}
+        return {self.import_name_of(relative_file), *names} - {()}
 
     def package_of(self, relative_file: str) -> ModuleName:
         import_name = self.import_name_of(relative_file)

@@ -419,6 +419,43 @@ def test_fan_in_resolves_src_layout_and_script_style_imports(tmp_path: Path) -> 
     }
 
 
+def test_fan_in_follows_imports_through_folders_without_an_init_file(tmp_path: Path) -> None:
+    assert fan_in_of(
+        tmp_path,
+        {
+            "lib/tools.py": "def helper(x):\n    return x\n",
+            "app/one.py": "from lib.tools import helper\n",
+            "app/two.py": "import lib.tools\n",
+            "app/three.py": "from lib import tools\n",
+            "src/shop/pricing.py": "def price():\n    return 1\n",
+            "src/shop/orders.py": "from shop.pricing import price\n",
+        },
+    ) == {
+        "lib/tools.py": 3,
+        "app/one.py": 0,
+        "app/two.py": 0,
+        "app/three.py": 0,
+        "src/shop/pricing.py": 1,
+        "src/shop/orders.py": 0,
+    }
+
+
+def test_fan_in_of_a_package_target_ignores_a_standard_library_import_named_like_its_module(
+    tmp_path: Path,
+) -> None:
+    assert (
+        fan_in_of(
+            tmp_path,
+            {
+                "__init__.py": "",
+                "json.py": "def dumps():\n    return ''\n",
+                "tools/report.py": "import json\n",
+            },
+        )["json.py"]
+        == 0
+    )
+
+
 def test_fan_in_counts_each_production_importer_once(tmp_path: Path) -> None:
     assert (
         fan_in_of(
