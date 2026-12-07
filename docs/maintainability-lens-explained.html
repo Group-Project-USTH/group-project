@@ -697,6 +697,7 @@ def process_order(order):
     <tr><td><code>size-only</code></td><td><code>pass</code> on everything if the file has ≤ 275 lines of code, else <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>A dumb baseline that is surprisingly strong: it matched expert consensus 91 % of the time in that study.</td></tr>
     <tr><td><code>ratings-only</code></td><td><code>pass</code> if the Characteristic Rating is <code>+</code> or <code>++</code>, <code>fail</code> below, <code>unknown</code> without a Rating</td><td>Shows what the numbers alone achieve, without Claude.</td></tr>
     <tr><td><code>claude-code-skill</code></td><td>Runs <code>claude -p</code> headless in the checkout with only this plugin, read-only tools and structured output. Costs money (capped per file).</td><td>The product itself.</td></tr>
+    <tr><td><code>claude-code-without-plugin</code></td><td>The same headless Run, same model, tools and output, but without the plugin or any MCP server; the question is in the prompt instead of the skill</td><td>Claude on its own: what the plugin must beat. The criteria are fixed in <code>docs/evaluation/success-criteria.md</code>.</td></tr>
     <tr><td><code>deepagents-agent</code></td><td>The original LLM-only agent; removed in phase 6, its recorded Findings are still scored</td><td>Shows what pure LLM judgement got.</td></tr>
   </table>
 

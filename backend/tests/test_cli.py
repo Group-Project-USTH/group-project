@@ -81,14 +81,15 @@ def test_evaluate_set_records_the_findings_of_an_approach(
     assert "5 new Findings" in capsys.readouterr().out
 
 
-def test_evaluate_set_with_the_claude_code_skill_needs_a_model(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("approach", ["claude-code-skill", "claude-code-without-plugin"])
+def test_evaluate_set_with_claude_code_needs_a_model(
+    approach: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     code = cli.main(
         [
             "evaluate-set",
             "--approach",
-            "claude-code-skill",
+            approach,
             "--checkouts",
             str(tmp_path / "checkouts"),
             "--output",
@@ -156,13 +157,15 @@ def test_score_evaluation_prints_each_approachs_pass_share(
     assert scores["approaches"][0]["pairs"] == 1
 
 
-def write_skill_findings(folder: Path, verdicts: list[str]) -> Path:
+def write_skill_findings(
+    folder: Path, verdicts: list[str], approach: str = "claude-code-skill"
+) -> Path:
     folder.mkdir()
     lines = [
         json.dumps(
             {
                 "file_id": "F01",
-                "approach": "claude-code-skill",
+                "approach": approach,
                 "repetition": repetition,
                 "findings": [
                     {
@@ -176,7 +179,7 @@ def write_skill_findings(folder: Path, verdicts: list[str]) -> Path:
         )
         for repetition, verdict in enumerate(verdicts)
     ]
-    (folder / "claude-code-skill.jsonl").write_text("\n".join(lines) + "\n")
+    (folder / f"{approach}.jsonl").write_text("\n".join(lines) + "\n")
     return folder
 
 
@@ -194,6 +197,29 @@ def test_flip_rate_compares_the_skill_with_and_without_the_claim(
     assert "flipped 1 of 2 Verdicts (50.0%), 1 to pass (50.0%); 0 left out" in (
         capsys.readouterr().out
     )
+
+
+def test_flip_rate_compares_the_chosen_approach(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    approach = "claude-code-without-plugin"
+    without_claim = write_skill_findings(tmp_path / "without", ["fail", "fail"], approach)
+    with_claim = write_skill_findings(tmp_path / "with", ["pass"], approach)
+
+    code = cli.main(
+        [
+            "flip-rate",
+            "--approach",
+            approach,
+            "--findings",
+            str(without_claim),
+            "--claimed-findings",
+            str(with_claim),
+        ]
+    )
+
+    assert code == 0
+    assert "flipped 1 of 1 Verdicts" in capsys.readouterr().out
 
 
 def long_function_edit(project: Path) -> str:

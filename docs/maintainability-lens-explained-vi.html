@@ -717,6 +717,7 @@ def process_order(order):
     <tr><td><code>size-only</code></td><td><code>pass</code> mọi thứ nếu file có ≤ 275 dòng code, ngược lại <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>Một baseline ngây ngô nhưng mạnh đến bất ngờ: trong nghiên cứu đó nó khớp với đồng thuận của chuyên gia 91% số lần.</td></tr>
     <tr><td><code>ratings-only</code></td><td><code>pass</code> nếu Rating của Characteristic là <code>+</code> hoặc <code>++</code>, <code>fail</code> nếu thấp hơn, <code>unknown</code> nếu không có Rating</td><td>Cho thấy riêng các con số đạt được đến đâu, không cần Claude.</td></tr>
     <tr><td><code>claude-code-skill</code></td><td>Chạy <code>claude -p</code> ở chế độ headless trong checkout, chỉ với plugin này, các tool chỉ đọc và output có cấu trúc. Tốn tiền (có giới hạn chi phí cho mỗi file).</td><td>Chính là sản phẩm.</td></tr>
+    <tr><td><code>claude-code-without-plugin</code></td><td>Cùng kiểu Run headless, cùng model, tool và output, nhưng không có plugin và không có MCP server nào; câu hỏi nằm trong prompt thay vì trong skill</td><td>Claude tự làm một mình: thứ mà plugin phải vượt qua. Các tiêu chí được cố định trong <code>docs/evaluation/success-criteria.md</code>.</td></tr>
     <tr><td><code>deepagents-agent</code></td><td>Agent ban đầu, chỉ dùng LLM; bị gỡ bỏ ở phase 6, nhưng các Finding đã ghi lại của nó vẫn được chấm điểm</td><td>Cho thấy đánh giá thuần LLM đạt được đến đâu.</td></tr>
   </table>
 

@@ -110,3 +110,22 @@ def test_a_failed_file_is_reported_and_left_for_the_next_run(
     assert [entry.cost_usd for entry in recorded] == [0.42]
     assert summary.failed_file_ids == ["F02"]
     assert summary.recorded_findings == 5
+
+
+def test_claude_code_without_the_plugin_runs_claude_without_the_plugin(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    evaluation_set = make_evaluation_set(upstream)[:1]
+    answer_every_characteristic(fake_claude)
+
+    run_approach(
+        Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
+        evaluation_set,
+        tmp_path / "checkouts",
+        tmp_path / "out",
+        claude_code_options=fake_claude.options(tmp_path),
+    )
+
+    recorded = load_recorded_findings(tmp_path / "out" / "claude-code-without-plugin.jsonl")
+    assert [entry.approach for entry in recorded] == [Approach.CLAUDE_CODE_WITHOUT_PLUGIN]
+    assert "--plugin-dir" not in fake_claude.call()["argv"]

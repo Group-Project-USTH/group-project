@@ -13,7 +13,7 @@ Goal: a layout that is easy to navigate, scale and maintain.
 | `.claude-plugin/` | `marketplace.json`, `plugin.json` and `icon.png`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
 | `plugin/` | the plugin's own skills and hooks (later agents); `.claude/skills/` stays for third-party skills |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
-| `docs/` | the newcomer's guide (`maintainability-lens-explained.html`, Vietnamese `-vi.html`); skill config in `docs/agents/`; later `architecture.md`, ADRs in `docs/adr/`, research notes in `docs/research/`, the Evaluation set and the Rating calibration in `docs/evaluation/` |
+| `docs/` | the newcomer's guide (`maintainability-lens-explained.html`, Vietnamese `-vi.html`); skill config in `docs/agents/`; later `architecture.md`, ADRs in `docs/adr/`, research notes in `docs/research/`, the Evaluation set, the success criteria and the Rating calibration in `docs/evaluation/` |
 | `.github/` | CI, Dependabot, PR template, rulesets |
 
 Domain terms live in `GLOSSARY.md` at the root. Create a doc file or folder only when it
@@ -47,7 +47,8 @@ in `plugin/`; Python goes in `backend/`.
   threshold is a constant citing its source.
 - `evaluation/`: the evaluation harness. `evaluation_set.py` loads the Evaluation set and
   checks out each project at its pinned commit; one module per runnable Approach
-  (`size_only.py`, `ratings_only.py`, `claude_code_skill.py`) turns a file into Findings;
+  (`size_only.py`, `ratings_only.py`, `claude_code_skill.py`, which also runs Claude Code
+  without the plugin) turns a file into Findings;
   `recorded_findings.py` appends them to JSONL and loads them back, including the removed
   DeepAgents agent's;
   `approach_runs.py` runs an Approach over the set and skips what is already recorded;

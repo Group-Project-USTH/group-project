@@ -7,7 +7,8 @@ and how we work: [root README](../README.md).
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/) ≥ 0.12 (it installs Python 3.12 for you)
-- For the `claude-code-skill` Approach only: Claude Code (`claude` on your `PATH`), logged in
+- For the `claude-code-skill` and `claude-code-without-plugin` Approaches only: Claude Code
+  (`claude` on your `PATH`), logged in
 
 ## Setup
 
@@ -155,6 +156,9 @@ repetition is recorded twice, the later line counts.
   connectors, read-only tools only, structured output through `--json-schema`. Needs
   `--model`; `--max-budget-usd` (default 2) caps each file, `--plugin-dir` (default `..`)
   points at the repo root. Each line records the model and `total_cost_usd`.
+- `claude-code-without-plugin`: the same Run without the plugin and without any MCP server.
+  Claude gets the same question in its prompt instead of through the skill, so the plugin is
+  the only difference (`docs/evaluation/success-criteria.md`). Needs `--model`.
 - `deepagents-agent`: the DeepAgents agent this project started as. It was removed in phase 6
   of ADR 0001 after its Findings were recorded; those Findings are still scored, but the
   Approach can no longer run.
@@ -179,7 +183,8 @@ For each Approach whose `<approach>.jsonl` is in the folder, the command prints:
 
 ADR 0001 asks how often the Claude Code skill changes its Verdict when the prompt claims the
 code passed static analysis. Record the skill again with the claim, into a separate folder,
-then compare:
+then compare (`--approach claude-code-without-plugin` does the same for Claude without the
+plugin):
 
 ```bash
 uv run maintainability-lens evaluate-set --approach claude-code-skill --model MODEL --claim-static-analysis-passed --checkouts DIR --output path/to/claimed-findings

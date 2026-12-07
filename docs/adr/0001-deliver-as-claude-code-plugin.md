@@ -1,7 +1,8 @@
 # 1. Deliver the evaluator as a Claude Code plugin
 
 - **Status:** accepted; decision 7 and the Rater-based success criteria dropped 2026-12-07
-  (there are no Raters)
+  (there are no Raters), replaced by
+  [docs/evaluation/success-criteria.md](../evaluation/success-criteria.md)
 - **Date:** 2026-11-16
 - **Evidence:** [docs/research/claude-code-maintainability-tool-pivot.md](../research/claude-code-maintainability-tool-pivot.md)
 

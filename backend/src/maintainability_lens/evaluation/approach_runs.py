@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
 
@@ -22,7 +22,12 @@ from maintainability_lens.evaluation.size_only import decide_by_size
 
 Decider = Callable[[Path, str], FileFindings]
 
-RUNNABLE_APPROACHES = (Approach.SIZE_ONLY, Approach.RATINGS_ONLY, Approach.CLAUDE_CODE_SKILL)
+RUNNABLE_APPROACHES = (
+    Approach.SIZE_ONLY,
+    Approach.RATINGS_ONLY,
+    Approach.CLAUDE_CODE_SKILL,
+    Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +47,8 @@ def build_decider(approach: Approach, claude_code_options: ClaudeCodeOptions | N
         raise ValueError(f"{approach} was removed; its recorded Findings can still be scored")
     if claude_code_options is None:
         raise ValueError(f"{approach} needs ClaudeCodeOptions")
+    if approach is Approach.CLAUDE_CODE_WITHOUT_PLUGIN:
+        claude_code_options = replace(claude_code_options, plugin_directory=None)
     return partial(decide_with_claude_code, claude_code_options)
 
 
