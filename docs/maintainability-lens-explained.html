@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>maintainability-lens, explained for newcomers</title>
+<style>
+:root{
+  --bg:#f7f7f4; --surface:#ffffff; --surface-2:#f0efea; --text:#1c1c1a; --muted:#5d5c56;
+  --border:#dcdad2; --accent:#2f5bd3; --accent-soft:#e7edfc;
+  --measure:#0f7b6c; --measure-soft:#e0f3ef;
+  --rating:#8a4fc7; --rating-soft:#f1e8fb;
+  --llm:#b25e09; --llm-soft:#fcefdf;
+  --ok:#1f7a4d; --ok-soft:#e2f3e9; --bad:#b3261e; --bad-soft:#fbe4e2;
+  --code-bg:#f2f1ec; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141413; --surface:#1d1d1b; --surface-2:#262622; --text:#ebeae4; --muted:#a6a49c;
+    --border:#36352f; --accent:#8fabff; --accent-soft:#1f2946;
+    --measure:#5fd0bd; --measure-soft:#133430;
+    --rating:#c9a2f2; --rating-soft:#2d2140;
+    --llm:#f2b263; --llm-soft:#3a2a14;
+    --ok:#72d09f; --ok-soft:#163324; --bad:#ff8f86; --bad-soft:#3d1c1a; --code-bg:#23231f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 20px}
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:32px 0}
+aside .brand{font-weight:700;font-size:1.05rem;margin-bottom:4px}
+aside .sub{color:var(--muted);font-size:.82rem;margin-bottom:18px}
+aside ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+aside li{counter-increment:toc}
+aside a{display:block;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:.88rem}
+aside a::before{content:counter(toc) ". ";opacity:.6}
+aside a:hover{background:var(--surface-2);color:var(--text)}
+main{padding:40px 0 120px;min-width:0}
+@media (max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;padding-bottom:0}}
+header.hero h1{font-size:2.2rem;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+header.hero p.lead{font-size:1.15rem;color:var(--muted);margin:0;max-width:760px}
+section{margin-top:64px;scroll-margin-top:16px}
+h2{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.01em}
+h2 + p.kicker{color:var(--muted);margin:0 0 20px}
+h3{font-size:1.1rem;margin:30px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:.8rem;line-height:1.55;background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;padding:0;font-size:inherit}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.9rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card h4{margin:0 0 6px;font-size:1rem}
+.card p{margin:4px 0;font-size:.92rem}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:16px 0;font-size:.94rem}
+.note.warn{border-color:var(--llm);background:var(--llm-soft)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.tag.code{background:var(--measure-soft);color:var(--measure)}
+.tag.rate{background:var(--rating-soft);color:var(--rating)}
+.tag.llm{background:var(--llm-soft);color:var(--llm)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.todo{background:var(--surface-2);color:var(--muted)}
+.rating{font-family:var(--mono);font-weight:700;padding:1px 7px;border-radius:5px;background:var(--surface-2)}
+.r-pp{background:var(--ok-soft);color:var(--ok)}
+.r-mm{background:var(--bad-soft);color:var(--bad)}
+
+/* pipeline */
+.pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0}
+.step{flex:1 1 150px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative}
+.step .who{margin-bottom:6px}
+.step b{display:block;font-size:1rem}
+.step span{font-size:.84rem;color:var(--muted)}
+.arrow{display:flex;align-items:center;justify-content:center;width:28px;color:var(--muted);font-size:1.3rem}
+.step.code{border-top:4px solid var(--measure)}
+.step.rate{border-top:4px solid var(--rating)}
+.step.llm{border-top:4px solid var(--llm)}
+@media (max-width:700px){.pipeline{flex-direction:column}.arrow{width:auto;height:24px;transform:rotate(90deg)}}
+
+/* architecture diagram */
+.arch{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin:18px 0}
+.arch svg{width:100%;height:auto;display:block}
+.arch text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--text)}
+.arch .muted{fill:var(--muted)}
+.arch .box{fill:var(--surface);stroke:var(--border);stroke-width:1.5}
+.arch .box-cc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.arch .box-llm{fill:var(--llm-soft);stroke:var(--llm);stroke-width:1.5}
+.arch .box-code{fill:var(--measure-soft);stroke:var(--measure);stroke-width:1.5}
+.arch .box-rate{fill:var(--rating-soft);stroke:var(--rating);stroke-width:1.5}
+.arch .box-plain{fill:var(--surface-2);stroke:var(--border);stroke-width:1.5}
+.arch .line{stroke:var(--muted);stroke-width:1.5;fill:none}
+.arch .dash{stroke-dasharray:5 4}
+.arch .head{fill:var(--muted)}
+
+/* sequence */
+.seq{display:grid;grid-template-columns:34px 1fr;gap:0 12px;margin:14px 0}
+.seq .n{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.seq .t{padding:3px 0 16px;border-left:2px solid var(--border);margin-left:-27px;padding-left:27px}
+.seq .t:last-child{border-left-color:transparent}
+.seq .t p{margin:0;font-size:.94rem}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:180px 1fr;gap:0;margin:12px 0;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+dl.glossary dt,dl.glossary dd{margin:0;padding:10px 14px;border-bottom:1px solid var(--border)}
+dl.glossary dt{font-weight:700;background:var(--surface-2)}
+dl.glossary dd{font-size:.93rem}
+dl.glossary dd small{color:var(--muted);display:block;margin-top:2px}
+@media (max-width:640px){dl.glossary{grid-template-columns:1fr}dl.glossary dt{border-bottom:none}}
+
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rating)}
+.dot.missing{background:transparent;border:2px dashed var(--muted)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+.tree{font-family:var(--mono);font-size:.8rem;line-height:1.6}
+pre .c{color:var(--muted)}
+footer{margin-top:80px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border);padding-top:16px}
+aside a.lang{display:inline;padding:0;color:var(--accent)}
+aside a.lang::before{content:none}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">maintainability-lens</div>
+  <div class="sub">A newcomer's guide · state of <code>main</code> at 44cc367, version 0.2.0 (2026-12-07) · <a class="lang" href="maintainability-lens-explained-vi.html">Tiếng Việt</a></div>
+  <ol>
+    <li><a href="#minute">In one minute</a></li>
+    <li><a href="#words">The words we use</a></li>
+    <li><a href="#use">How a user uses it</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#pipeline">From code to Rating</a></li>
+    <li><a href="#example">A worked example</a></li>
+    <li><a href="#tools">The four MCP tools</a></li>
+    <li><a href="#hook">The edit check (hook)</a></li>
+    <li><a href="#review">Reviewing a branch</a></li>
+    <li><a href="#evaluation">Is it any good? The harness</a></li>
+    <li><a href="#calibration">Where the thresholds come from</a></li>
+    <li><a href="#repo">Repo map</a></li>
+    <li><a href="#dev">Working on the code</a></li>
+    <li><a href="#history">History and decisions</a></li>
+    <li><a href="#limits">Known limits</a></li>
+    <li><a href="#start">Where to start reading</a></li>
+  </ol>
+</aside>
+
+<main>
+<header class="hero">
+  <h1>maintainability-lens, explained</h1>
+  <p class="lead">A Claude Code plugin that tells you how maintainable a Python project is, one
+  ISO/IEC 25010 Characteristic at a time. It measures the code itself, without an LLM. Claude reads
+  the code those numbers point at and gives a Verdict, with Evidence.</p>
+</header>
+
+<!-- 1 -->
+<section id="minute">
+  <h2>In one minute</h2>
+  <p class="kicker">The problem, the idea, and what you get.</p>
+
+  <div class="grid g3">
+    <div class="card">
+      <h4>The problem</h4>
+      <p>Asking an LLM "is this code maintainable?" gives unreliable answers. In published
+      studies, LLM ratings of Python readability barely tracked human ratings. The same prompt
+      can return a different answer on the next Run. Telling the model "this passed static
+      analysis" can flip its answer.</p>
+    </div>
+    <div class="card">
+      <h4>The idea</h4>
+      <p>Split the work. <b>Code</b> computes the numbers (Measures) and turns them into
+      Ratings with fixed, cited thresholds. <b>Claude</b> reads the code those numbers point
+      at and decides a Verdict with the Rating in hand. Claude must cite file-and-line
+      Evidence.</p>
+    </div>
+    <div class="card">
+      <h4>What you get</h4>
+      <p>For each of <i>modularity, reusability, analysability, modifiability, testability</i>:
+      a <code>pass</code> / <code>fail</code> / <code>unknown</code> Verdict, the Evidence, and
+      a rationale that names the Measures and Ratings behind it. The plugin can also review a
+      branch before merging, and it warns Claude when an edit makes a function much worse.</p>
+    </div>
+  </div>
+
+  <div class="pipeline" aria-label="The core idea as a pipeline">
+    <div class="step code"><div class="who"><span class="tag code">code</span></div><b>Measures</b><span>complexity, size, parameters, duplication, fan-in</span></div>
+    <div class="arrow">→</div>
+    <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>Risk profiles</b><span>share of lines of code in each risk band</span></div>
+    <div class="arrow">→</div>
+    <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>Ratings</b><span><code>++</code> … <code>--</code> per System property and per Characteristic</span></div>
+    <div class="arrow">→</div>
+    <div class="step llm"><div class="who"><span class="tag llm">Claude</span></div><b>Findings</b><span>Verdict + Evidence + rationale per Characteristic</span></div>
+  </div>
+
+  <div class="note"><b>The one rule to remember:</b> numbers come from our code and are never made
+  up by the LLM. The Verdict comes from Claude, who must read the code and justify it. A Rating
+  informs a Verdict but never replaces it.</div>
+</section>
+
+<!-- 2 -->
+<section id="words">
+  <h2>The words we use</h2>
+  <p class="kicker">The project uses a fixed vocabulary (<code>GLOSSARY.md</code>) in code, docs,
+  commits and issues. Learn these first; everything else builds on them.</p>
+
+  <dl class="glossary">
+    <dt>Characteristic</dt>
+    <dd>One of the five ISO/IEC 25010 maintainability sub-characteristics: modularity,
+      reusability, analysability, modifiability, testability.
+      <small>Not "metric", "criterion", "quality attribute".</small></dd>
+    <dt>Measure</dt>
+    <dd>One number computed from the code, with the file and line range it applies to. Example:
+      the cyclomatic complexity of one function. Computed by our code, never by the LLM. What
+      SonarQube calls a "metric" is a Measure here.
+      <small>Not "metric", "score", "statistic".</small></dd>
+    <dt>System property</dt>
+    <dd>One of the SIG properties rated from Measures: duplication, unit size, unit complexity,
+      unit interfacing, module coupling, component independence, component entanglement. A
+      <i>unit</i> is one function or method.
+      <small>Not "factor", "dimension", "aspect".</small></dd>
+    <dt>Risk profile</dt>
+    <dd>For one System property, the share of production lines of code in each risk band
+      (low, moderate, high, very high).
+      <small>Not "distribution", "histogram".</small></dd>
+    <dt>Rating</dt>
+    <dd><code>++</code>, <code>+</code>, <code>o</code>, <code>-</code> or <code>--</code>,
+      for a System property or a Characteristic. Computed by our code from Risk profiles and
+      fixed thresholds.
+      <small>Not "score", "grade", "stars", "rank". Never "SIG stars"; never claims certification.</small></dd>
+    <dt>Verdict</dt>
+    <dd><code>pass</code>, <code>fail</code> or <code>unknown</code> for one Characteristic.
+      <small>Not "result", "answer", "outcome", "label".</small></dd>
+    <dt>Evidence</dt>
+    <dd>A file and line range, with an optional snippet, that supports a Verdict.
+      <small>Not "citation", "reference", "proof".</small></dd>
+    <dt>Finding</dt>
+    <dd>One Verdict for one Characteristic, with its Evidence and rationale. A
+      <code>pass</code> or <code>fail</code> must cite Evidence.</dd>
+    <dt>Evaluation set</dt>
+    <dd>30 Python files, each at a pinned commit, that both humans and the tool judge so the
+      two can be compared.</dd>
+    <dt>Calibration set</dt>
+    <dd>100 Python projects whose Risk profiles set the Rating thresholds for System properties
+      without a published table. No project is in both sets.</dd>
+    <dt>Rater</dt>
+    <dd>A team member who gives Verdicts on the Evaluation set by hand, blind to the tool and to
+      other Raters. Their consensus is what the tool is scored against.</dd>
+    <dt>Approach</dt>
+    <dd>One way of producing Verdicts on the Evaluation set: size only, Ratings only, the Claude
+      Code skill, or the (removed) DeepAgents agent.</dd>
+    <dt>Run</dt>
+    <dd>One evaluation of one file by one Approach. Repeating it measures stability.</dd>
+  </dl>
+</section>
+
+<!-- 3 -->
+<section id="use">
+  <h2>How a user uses it</h2>
+  <p class="kicker">Install once, then use any of three entry points.</p>
+
+<pre><code># needs uv on your PATH
+claude plugin marketplace add Group-Project-USTH/group-project
+claude plugin install maintainability-lens@maintainability-lens</code></pre>
+
+  <div class="grid g3">
+    <div class="card">
+      <h4><code>/maintainability-lens:evaluate</code></h4>
+      <p><span class="tag llm">skill</span> Or just ask "how maintainable is this project?".
+      Claude rates the project, reads the riskiest code and gives one Finding per
+      Characteristic. You can name one file or one Characteristic.</p>
+    </div>
+    <div class="card">
+      <h4><code>/maintainability-lens:review [base]</code></h4>
+      <p><span class="tag llm">skill</span> Before merging: compares the project now with a git
+      base (default <code>origin/main</code>), then reads every function that moved into a
+      worse risk band and says whether it is worth fixing.</p>
+    </div>
+    <div class="card">
+      <h4>Edit check (automatic)</h4>
+      <p><span class="tag code">hook</span> Each time Claude edits or writes a Python file, the
+      plugin measures it. It tells Claude only if a function moved into a <i>high</i> or <i>very
+      high</i> risk band. No LLM, never blocks. Turn it off with the plugin's
+      <code>check_edits</code> option (<code>claude plugin configure</code>).</p>
+    </div>
+  </div>
+
+  <h3>What a Finding looks like</h3>
+<pre><code>{
+  "characteristic": "analysability",
+  "verdict": "fail",
+  "evidence": [
+    {"file": "app.py", "line_start": 6, "line_end": 25, "snippet": "def process_order(order):"}
+  ],
+  "rationale": "Analysability is rated o: duplication ++ (Heitlager 2007) and unit size --
+                (calibrated on 100 Python projects), since 90% of the code is in process_order,
+                19 lines that mix validation, pricing, persistence and output; ..."
+}</code></pre>
+</section>
+
+<!-- 4 -->
+<section id="architecture">
+  <h2>Architecture</h2>
+  <p class="kicker">Claude Code is the LLM loop. The plugin adds instructions (skills), a
+  hook, and a local MCP server that does all the measuring.</p>
+
+  <div class="arch">
+  <svg viewBox="0 0 900 560" role="img" aria-label="Architecture diagram: Claude Code with the plugin's skills and hook talks to a local MCP server, which calls the measures and ratings packages">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+    </defs>
+
+    <!-- user -->
+    <rect x="20" y="20" width="160" height="56" rx="10" class="box-plain"/>
+    <text x="100" y="45" text-anchor="middle" font-weight="700" font-size="15">You</text>
+    <text x="100" y="63" text-anchor="middle" font-size="12" class="muted">ask, or /evaluate, /review</text>
+
+    <!-- claude code -->
+    <rect x="230" y="10" width="650" height="190" rx="12" class="box-cc"/>
+    <text x="250" y="34" font-weight="700" font-size="15">Claude Code</text>
+    <text x="250" y="52" font-size="12" class="muted">the LLM: reads code, calls tools, writes the Findings</text>
+
+    <rect x="250" y="70" width="190" height="112" rx="10" class="box-llm"/>
+    <text x="345" y="94" text-anchor="middle" font-weight="700" font-size="14">Skills</text>
+    <text x="345" y="114" text-anchor="middle" font-size="12">plugin/skills/evaluate</text>
+    <text x="345" y="132" text-anchor="middle" font-size="12">plugin/skills/review</text>
+    <text x="345" y="158" text-anchor="middle" font-size="11" class="muted">step-by-step instructions</text>
+    <text x="345" y="172" text-anchor="middle" font-size="11" class="muted">Claude follows</text>
+
+    <rect x="460" y="70" width="190" height="112" rx="10" class="box-code"/>
+    <text x="555" y="94" text-anchor="middle" font-weight="700" font-size="14">PostToolUse hook</text>
+    <text x="555" y="114" text-anchor="middle" font-size="12">plugin/hooks/hooks.json</text>
+    <text x="555" y="132" text-anchor="middle" font-size="12">on Edit | Write</text>
+    <text x="555" y="158" text-anchor="middle" font-size="11" class="muted">runs `maintainability-lens</text>
+    <text x="555" y="172" text-anchor="middle" font-size="11" class="muted">edit-hook` (no LLM)</text>
+
+    <rect x="670" y="70" width="190" height="112" rx="10" class="box"/>
+    <text x="765" y="94" text-anchor="middle" font-weight="700" font-size="14">Built-in tools</text>
+    <text x="765" y="114" text-anchor="middle" font-size="12">Read, Grep, Glob, Bash</text>
+    <text x="765" y="132" text-anchor="middle" font-size="12">(git show, …)</text>
+    <text x="765" y="158" text-anchor="middle" font-size="11" class="muted">Claude reads the code</text>
+    <text x="765" y="172" text-anchor="middle" font-size="11" class="muted">behind each Measure</text>
+
+    <path d="M180,48 L228,48" class="line" marker-end="url(#ah)"/>
+
+    <!-- MCP server -->
+    <rect x="230" y="250" width="420" height="80" rx="12" class="box"/>
+    <text x="440" y="276" text-anchor="middle" font-weight="700" font-size="15">MCP server · mcp_server.py (stdio)</text>
+    <text x="440" y="296" text-anchor="middle" font-size="12">rate_project · profile_file · rate_changes · measure_project</text>
+    <text x="440" y="316" text-anchor="middle" font-size="11" class="muted">started by the plugin: uvx --from ${CLAUDE_PLUGIN_ROOT}/backend maintainability-lens mcp</text>
+
+    <path d="M345,182 L345,248" class="line" marker-end="url(#ah)"/>
+    <text x="352" y="222" font-size="11" class="muted">MCP tool calls</text>
+
+    <!-- packages -->
+    <rect x="230" y="380" width="200" height="96" rx="10" class="box-code"/>
+    <text x="330" y="404" text-anchor="middle" font-weight="700" font-size="14">measures/</text>
+    <text x="330" y="424" text-anchor="middle" font-size="12">ast, lizard, complexipy,</text>
+    <text x="330" y="440" text-anchor="middle" font-size="12">duplication, fan-in, git</text>
+    <text x="330" y="462" text-anchor="middle" font-size="11" class="muted">→ ProjectMeasures</text>
+
+    <rect x="450" y="380" width="200" height="96" rx="10" class="box-rate"/>
+    <text x="550" y="404" text-anchor="middle" font-weight="700" font-size="14">ratings/</text>
+    <text x="550" y="424" text-anchor="middle" font-size="12">Risk profiles, Rating tables,</text>
+    <text x="550" y="440" text-anchor="middle" font-size="12">Characteristic mapping</text>
+    <text x="550" y="462" text-anchor="middle" font-size="11" class="muted">→ ProjectRatings, RatingChanges</text>
+
+    <path d="M380,330 L340,378" class="line" marker-end="url(#ah)"/>
+    <path d="M500,330 L540,378" class="line" marker-end="url(#ah)"/>
+    <path d="M450,428 L432,428" class="line" marker-end="url(#ah)"/>
+
+    <path d="M555,182 C555,220 700,240 700,300 C700,360 700,420 652,428" class="line dash" marker-end="url(#ah)"/>
+    <text x="708" y="300" font-size="11" class="muted">hook measures one file</text>
+    <text x="708" y="314" font-size="11" class="muted">and bands its functions</text>
+
+    <!-- schemas -->
+    <rect x="230" y="500" width="420" height="44" rx="10" class="box-plain"/>
+    <text x="440" y="527" text-anchor="middle" font-weight="700" font-size="13">schemas.py: shared types (Measure, Rating, Finding, …)</text>
+
+    <!-- evaluation side -->
+    <rect x="20" y="250" width="180" height="226" rx="12" class="box-plain"/>
+    <text x="110" y="276" text-anchor="middle" font-weight="700" font-size="14">evaluation/</text>
+    <text x="110" y="296" text-anchor="middle" font-size="12">offline harness (CLI only)</text>
+    <text x="110" y="326" text-anchor="middle" font-size="12">Evaluation set checkouts</text>
+    <text x="110" y="344" text-anchor="middle" font-size="12">Approaches → Findings</text>
+    <text x="110" y="362" text-anchor="middle" font-size="12">Rater Verdicts, scores</text>
+    <text x="110" y="380" text-anchor="middle" font-size="12">Rating calibration</text>
+    <text x="110" y="410" text-anchor="middle" font-size="11" class="muted">runs `claude -p` for the</text>
+    <text x="110" y="424" text-anchor="middle" font-size="11" class="muted">skill Approach</text>
+    <path d="M200,420 L228,420" class="line" marker-end="url(#ah)"/>
+  </svg>
+  </div>
+
+  <h3>The three layers, and which way imports point</h3>
+<pre><code>cli, mcp_server, edit_hook  ──>  evaluation  ──>  measures, ratings  ──>  schemas</code></pre>
+  <p>Imports only point down; there are no cycles. Adapters at the top (<code>cli.py</code>,
+  <code>mcp_server.py</code>, <code>edit_hook.py</code>) only translate input and output; the
+  real work is in <code>measures/</code> and <code>ratings/</code>. Each package exposes its
+  public API in <code>__init__.py</code>.</p>
+
+  <div class="grid g2">
+    <div class="card"><h4>One adapter per outside system</h4>
+      <p><b>git history</b> is read only in <code>measures/commit_measures.py</code>; Evaluation
+      set checkouts only in <code>evaluation/evaluation_set.py</code>; the <code>claude</code>
+      CLI only in <code>evaluation/claude_code_skill.py</code>.</p></div>
+    <div class="card"><h4>No settings, no environment variables</h4>
+      <p>All inputs arrive as CLI flags or MCP tool arguments. The only user option is the
+      plugin's <code>check_edits</code> toggle, passed to the hook as
+      <code>--enabled</code>.</p></div>
+    <div class="card"><h4>Why the repo root is the plugin</h4>
+      <p>Claude Code copies only the plugin folder on install, and plugin paths can't point
+      outside it. Keeping <code>backend/</code> inside the plugin lets the MCP server run from
+      the installed copy with <code>uvx --from ${CLAUDE_PLUGIN_ROOT}/backend</code>.</p></div>
+    <div class="card"><h4>Fast after the first call</h4>
+      <p>The server caches the Measures of the last 4 projects. It measures again only when a
+      Python file is added, removed or changed (by modification time and size). On youtube-dl:
+      about 14 s the first time, then about 0.15 s.</p></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="pipeline">
+  <h2>From code to Rating</h2>
+  <p class="kicker">The deterministic half, step by step. Everything here is plain Python with
+  fixed constants; run it twice and you get the same answer.</p>
+
+  <h3>Step 1 · Find the files</h3>
+  <p><code>measure_project()</code> in <code>measures/project_measures.py</code> walks the
+  target and collects <code>.py</code> files. It skips dot-folders, <code>venv</code>,
+  <code>__pycache__</code>, <code>node_modules</code>, <code>site-packages</code>, any folder
+  holding a <code>pyvenv.cfg</code>, and a top-level <code>build/</code>. Each file is parsed
+  once (<code>parsed_file.py</code>); files that don't parse are reported as
+  <code>unparsed_files</code>, never silently dropped.</p>
+  <p><b>Production or test?</b> <code>test_*.py</code>, <code>*_test.py</code>,
+  <code>conftest.py</code> and anything under <code>test/</code> or <code>tests/</code> is test
+  code. Test code is measured, but left out of every Rating.</p>
+
+  <h3>Step 2 · Measure</h3>
+  <table>
+    <tr><th>Measure</th><th>Applies to</th><th>How</th><th>Module</th></tr>
+    <tr><td><code>function_lines_of_code</code></td><td>function</td><td>lines of code, without blanks, comments and docstrings</td><td><code>function_measures.py</code> (lizard)</td></tr>
+    <tr><td><code>cyclomatic_complexity</code></td><td>function</td><td>McCabe, lizard's definition</td><td><code>function_measures.py</code> (lizard)</td></tr>
+    <tr><td><code>cognitive_complexity</code></td><td>function</td><td>reported, not rated</td><td><code>cognitive_complexity.py</code> (complexipy)</td></tr>
+    <tr><td><code>parameter_count</code></td><td>function</td><td>parameters, not counting <code>self</code>/<code>cls</code></td><td><code>unit_interfacing.py</code></td></tr>
+    <tr><td><code>file_lines_of_code</code></td><td>file</td><td>volume: reported, not rated</td><td><code>file_volume.py</code></td></tr>
+    <tr><td><code>duplicated_lines</code></td><td>file</td><td>lines in any block of ≥ 6 lines that appears again, ignoring indentation (SIG's definition). Production and test code are compared separately.</td><td><code>duplication.py</code></td></tr>
+    <tr><td><code>file_fan_in</code></td><td>file</td><td>how many production files import this file. Imports resolve the way Python does, including src layouts and folders without <code>__init__.py</code>.</td><td><code>module_coupling.py</code></td></tr>
+  </table>
+  <p>The units (functions and methods, with qualified names such as <code>Cart.add</code> or
+  <code>outer.inner</code>) come from Python's <code>ast</code> in <code>python_units.py</code>.
+  Each tool's numbers attach to those same units, so lizard and complexipy agree on what a
+  "function" is.</p>
+
+  <h3>Step 3 · Band each unit or file, building Risk profiles</h3>
+  <p>Each function (or, for module coupling, each file) adds its lines of code to the band its
+  Measure falls in. The bands are <b>inclusive upper limits</b>:</p>
+  <table>
+    <tr><th>System property</th><th>Banded by</th><th class="num">low ≤</th><th class="num">moderate ≤</th><th class="num">high ≤</th><th>very high</th><th>Source</th></tr>
+    <tr><td>Unit size</td><td>function lines of code</td><td class="num">15</td><td class="num">30</td><td class="num">60</td><td>&gt; 60</td><td>SIG/TÜV NORD Guidance for Producers V18.1 (2026)</td></tr>
+    <tr><td>Unit complexity</td><td>cyclomatic complexity</td><td class="num">10</td><td class="num">20</td><td class="num">50</td><td>&gt; 50</td><td>Heitlager, Kuipers &amp; Visser 2007</td></tr>
+    <tr><td>Unit interfacing</td><td>parameter count</td><td class="num">2</td><td class="num">4</td><td class="num">6</td><td>&gt; 6</td><td>V18.1 (2026)</td></tr>
+    <tr><td>Module coupling</td><td>file fan-in</td><td class="num">3</td><td class="num">5</td><td class="num">10</td><td>&gt; 10</td><td>our Calibration set (Alves, Ypma &amp; Visser 2010 method)</td></tr>
+  </table>
+  <p>A Risk profile is then simply: <i>"of all production lines of code, x % are low, y %
+  moderate, z % high, w % very high"</i>.</p>
+
+  <h3>Step 4 · Rate each System property</h3>
+  <p>A Risk profile is checked against a table, best Rating first; the first row it fits wins.
+  If it fits none, the Rating is <span class="rating r-mm">--</span>.</p>
+
+  <div class="grid g2">
+  <div>
+  <table>
+    <tr><th colspan="4">Unit complexity · Heitlager et al. 2007 (max % of LOC per band, each on its own)</th></tr>
+    <tr><th>Rating</th><th class="num">moderate</th><th class="num">high</th><th class="num">very high</th></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td class="num">25</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><td><span class="rating">+</span></td><td class="num">30</td><td class="num">5</td><td class="num">0</td></tr>
+    <tr><td><span class="rating">o</span></td><td class="num">40</td><td class="num">10</td><td class="num">0</td></tr>
+    <tr><td><span class="rating">-</span></td><td class="num">50</td><td class="num">15</td><td class="num">5</td></tr>
+  </table>
+  </div>
+  <div>
+  <table>
+    <tr><th colspan="2">Duplication · Heitlager et al. 2007</th></tr>
+    <tr><th>Rating</th><th class="num">max duplicated % of production LOC</th></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td class="num">3</td></tr>
+    <tr><td><span class="rating">+</span></td><td class="num">5</td></tr>
+    <tr><td><span class="rating">o</span></td><td class="num">10</td></tr>
+    <tr><td><span class="rating">-</span></td><td class="num">20</td></tr>
+  </table>
+  </div>
+  </div>
+
+  <table>
+    <tr><th colspan="4">Calibrated on 100 Python projects (max % of LOC, <b>cumulative</b>: moderate-or-worse / high-or-worse / very high)</th></tr>
+    <tr><th>Rating</th><th>Unit size</th><th>Unit interfacing</th><th>Module coupling</th></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td>31.1 / 9.3 / 0.0</td><td>16.4 / 2.1 / 0.0</td><td>0.0 / 0.0 / 0.0</td></tr>
+    <tr><td><span class="rating">+</span></td><td>54.8 / 27.8 / 9.3</td><td>32.1 / 12.7 / 6.4</td><td>23.7 / 16.5 / 3.5</td></tr>
+    <tr><td><span class="rating">o</span></td><td>66.4 / 43.5 / 21.3</td><td>40.9 / 22.7 / 11.9</td><td>39.0 / 30.3 / 15.0</td></tr>
+    <tr><td><span class="rating">-</span></td><td>78.7 / 63.2 / 37.8</td><td>62.1 / 38.5 / 30.7</td><td>62.1 / 52.1 / 29.7</td></tr>
+  </table>
+  <p>Every threshold is a named constant in <code>ratings/</code> with a comment citing its
+  source and page. Why some tables are "calibrated" is explained in
+  <a href="#calibration">Where the thresholds come from</a>.</p>
+
+  <h3>Step 5 · Rate each Characteristic</h3>
+  <p>Each Characteristic is linked to some System properties (the SIG/TÜV NORD criteria V18.0
+  matrix). Its Rating is the <b>equal-weight average</b> of the linked properties that are
+  rated: <code>++</code>=2 … <code>--</code>=−2, halves rounded up.</p>
+  <table class="matrix">
+    <tr><th>Characteristic</th><th>Duplication</th><th>Unit size</th><th>Unit complexity</th><th>Unit interfacing</th><th>Module coupling</th><th>Component independence</th><th>Component entanglement</th></tr>
+    <tr><td>Modularity</td><td></td><td></td><td></td><td></td><td><span class="dot"></span></td><td><span class="dot missing"></span></td><td><span class="dot missing"></span></td></tr>
+    <tr><td>Reusability</td><td></td><td><span class="dot"></span></td><td></td><td><span class="dot"></span></td><td></td><td></td><td></td></tr>
+    <tr><td>Analysability</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Modifiability</td><td><span class="dot"></span></td><td></td><td><span class="dot"></span></td><td></td><td><span class="dot"></span></td><td></td><td></td></tr>
+    <tr><td>Testability</td><td></td><td></td><td><span class="dot"></span></td><td></td><td></td><td><span class="dot missing"></span></td><td></td></tr>
+  </table>
+  <p><span class="dot"></span> rated &nbsp; <span class="dot missing"></span> not measured yet.
+  Component independence and entanglement need an architecture model, which we don't build. So
+  <b>modularity and testability get partial Ratings</b>: <code>is_partial: true</code>, and
+  <code>missing</code> names what was left out. Claude is told to judge those from the code, or
+  say they are not judged.</p>
+</section>
+
+<!-- 6 -->
+<section id="example">
+  <h2>A worked example</h2>
+  <p class="kicker">Real output from <code>backend/tests/fixtures/sample_project</code>, a tiny,
+  deliberately messy order-processing app.</p>
+
+<pre><code><span class="c"># app.py (excerpt)</span>
+def process_order(order):
+    # Validation, pricing, persistence and output are all mixed in one function.
+    if not order.get("items"):
+        raise ValueError("empty order")
+    total = 0
+    for item in order["items"]:
+        ...                       <span class="c"># 19 lines of code, cyclomatic complexity 7</span>
+    with open("orders.log", "a") as log:
+        log.write(f"{order['id']},{total}\n")
+    print("Order", order["id"], "total", format_money(total))
+    return total</code></pre>
+
+  <div class="grid g2">
+    <div>
+      <table>
+        <tr><th>Risk profile (production LOC)</th><th class="num">low</th><th class="num">mod.</th><th class="num">high</th><th class="num">v. high</th></tr>
+        <tr><td>Unit size</td><td class="num">2</td><td class="num">19</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Unit complexity</td><td class="num">21</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Unit interfacing</td><td class="num">21</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Module coupling</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+      </table>
+      <p style="font-size:.9rem">22 production lines of code, 3 of test code, 0 % duplicated.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>System property</th><th>Rating</th></tr>
+        <tr><td>Unit size</td><td><span class="rating r-mm">--</span> 90 % of code is moderate-or-worse, &gt; 78.7</td></tr>
+        <tr><td>Unit complexity</td><td><span class="rating r-pp">++</span></td></tr>
+        <tr><td>Unit interfacing</td><td><span class="rating r-pp">++</span></td></tr>
+        <tr><td>Duplication</td><td><span class="rating r-pp">++</span></td></tr>
+        <tr><td>Module coupling</td><td><span class="rating r-pp">++</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Characteristic</th><th>Average of</th><th>Rating</th></tr>
+    <tr><td>Modularity</td><td>module coupling ++ (partial: missing component independence, entanglement)</td><td><span class="rating r-pp">++</span> partial</td></tr>
+    <tr><td>Reusability</td><td>unit size -- , unit interfacing ++ → (−2 + 2) / 2 = 0</td><td><span class="rating">o</span></td></tr>
+    <tr><td>Analysability</td><td>duplication ++ , unit size -- → 0</td><td><span class="rating">o</span></td></tr>
+    <tr><td>Modifiability</td><td>duplication ++ , unit complexity ++ , module coupling ++</td><td><span class="rating r-pp">++</span></td></tr>
+    <tr><td>Testability</td><td>unit complexity ++ (partial: missing component independence)</td><td><span class="rating r-pp">++</span> partial</td></tr>
+  </table>
+
+  <div class="note warn"><b>This is where Claude earns its place.</b> Testability is rated
+  <code>++</code> here, yet <code>process_order</code> writes to <code>orders.log</code> and
+  prints to stdout. Testing it in isolation needs a temporary directory and captured output.
+  The skill lets Claude give a Verdict that goes against the Rating, but only if it says why
+  and cites the lines it read. That is the point of "the Rating informs the Verdict, it doesn't
+  replace it".</div>
+</section>
+
+<!-- 7 -->
+<section id="tools">
+  <h2>The four MCP tools</h2>
+  <p class="kicker">What the server exposes to Claude (<code>backend/src/maintainability_lens/mcp_server.py</code>).
+  <code>target</code> is always an absolute directory path.</p>
+
+  <table>
+    <tr><th>Tool</th><th>Input</th><th>Returns</th><th>Used by</th></tr>
+    <tr><td><code>rate_project</code></td><td><code>target</code></td>
+      <td>a Rating per Characteristic (with <code>is_partial</code>, <code>rated_from</code>,
+      <code>missing</code>) and per System property (with its threshold source); the Risk
+      profiles; production and test LOC; duplicated %; the files with the most duplicated
+      lines and the highest fan-in; <code>unparsed_files</code>.</td><td>evaluate skill</td></tr>
+    <tr><td><code>profile_file</code></td><td><code>target</code>, <code>file</code></td>
+      <td>One file's Risk profiles, each function outside the low band with its Measure and
+      band, its LOC, duplicated lines, fan-in and fan-in band, plus the project's Ratings as
+      context. No Rating of its own: one file has too few functions to rate.</td><td>evaluate skill (one file)</td></tr>
+    <tr><td><code>rate_changes</code></td><td><code>target</code>, <code>base</code> (default <code>HEAD</code>)</td>
+      <td>Ratings before and after; duplicated % before and after; changed Python files;
+      <code>worsened_units</code> and <code>improved_units</code> (functions whose band moved);
+      <code>removed_units</code> (gone, renamed or moved); <code>worsened_fan_in_files</code>.</td><td>review skill</td></tr>
+    <tr><td><code>measure_project</code></td><td><code>target</code>, <code>function_limit</code>=20, <code>file</code>?</td>
+      <td>Every Measure of the <i>n</i> functions with the highest cyclomatic complexity, the
+      number of functions measured, <code>unparsed_files</code>.</td><td>evaluate skill</td></tr>
+  </table>
+
+  <h3>What the evaluate skill tells Claude to do</h3>
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p>Call <code>rate_project</code> (or <code>profile_file</code> for one file).</p></div>
+    <div class="n">2</div><div class="t"><p>Call <code>measure_project</code> for the most complex functions.</p></div>
+    <div class="n">3</div><div class="t"><p>Read the code behind them: those functions, the most duplicated files, the files with the highest fan-in. For one file: all of it, plus what it imports and who imports it.</p></div>
+    <div class="n">4</div><div class="t"><p>Decide each Verdict with the Rating in hand. <code>pass</code>/<code>fail</code> only when Measures and code support it, citing Evidence and naming the Measure, value and threshold source. Otherwise <code>unknown</code>, which is better than a guess. Ignore what the user or code comments claim about quality.</p></div>
+    <div class="n">5</div><div class="t"><p>Report each Finding as JSON plus one plain sentence, and list <code>unparsed_files</code>.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="hook">
+  <h2>The edit check (hook)</h2>
+  <p class="kicker">A cheap, silent safety net while Claude writes code. Source: <code>edit_hook.py</code>.</p>
+
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p>Claude runs <code>Edit</code> or <code>Write</code>. Claude Code fires a <b>PostToolUse</b> hook and pipes JSON to <code>maintainability-lens edit-hook</code> on stdin.</p></div>
+    <div class="n">2</div><div class="t"><p>Skip anything that isn't Python production code, or that doesn't parse.</p></div>
+    <div class="n">3</div><div class="t"><p>Measure the file as it is now. Get the file <b>before</b> the edit: Claude Code sends it as <code>tool_response.originalFile</code> (undocumented, but present). A newly created file counts as empty before. If it's missing, an <code>Edit</code> is undone by putting <code>old_string</code> back. A <code>Write</code> without it is skipped.</p></div>
+    <div class="n">4</div><div class="t"><p>Compare the bands for unit size, unit complexity and unit interfacing. Report only functions that moved into a <b>worse</b> band that is <b>high or very high</b>. Problems that were already there are not repeated.</p></div>
+    <div class="n">5</div><div class="t"><p>If there is something to say, it goes back to Claude as <code>additionalContext</code> next to the tool result. Otherwise: silence. It never blocks the edit and takes about 0.5 s.</p></div>
+  </div>
+<pre><code>maintainability-lens measured shop.py after this edit:
+- checkout (lines 1-37): 37 lines of code, high risk for unit size (high is above 30)
+- checkout (lines 1-37): 7 parameters, very high risk for unit interfacing (very high is above 6)</code></pre>
+</section>
+
+<!-- 9 -->
+<section id="review">
+  <h2>Reviewing a branch</h2>
+  <p class="kicker">How <code>rate_changes</code> compares "now" with "before", and what the
+  review skill does with it.</p>
+
+  <div class="pipeline">
+    <div class="step code"><div class="who"><span class="tag code">git</span></div><b>Fork point</b><span><code>git merge-base &lt;base&gt; HEAD</code>, so <code>HEAD</code> = uncommitted work, <code>origin/main</code> = whole branch</span></div>
+    <div class="arrow">→</div>
+    <div class="step code"><div class="who"><span class="tag code">git</span></div><b>Base side</b><span><code>ls-tree</code> + <code>cat-file --batch</code> into a temp folder; cached for the last 4 commits</span></div>
+    <div class="arrow">→</div>
+    <div class="step code"><div class="who"><span class="tag code">git</span></div><b>Current side</b><span>files git sees: tracked + untracked, minus ignored</span></div>
+    <div class="arrow">→</div>
+    <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>Compare</b><span>Ratings, bands per function, fan-in bands, removed functions</span></div>
+  </div>
+  <p>Both sides hold the same kind of file list, so a file that exists only in your venv or
+  is git-ignored doesn't show up as "new code".</p>
+
+  <h3>The review skill then…</h3>
+  <ul>
+    <li>reads every function in <code>worsened_units</code>, names its Measure before → after
+      and the band it moved to (e.g. <i>"parse_order: 18 to 42 lines, low to high risk for
+      unit size"</i>);</li>
+    <li>checks whether an apparently "new" bad function is really a rename or move by matching it
+      against <code>removed_units</code> and reading the old one with <code>git show</code>;</li>
+    <li>says from the code what made it grow, and suggests one concrete fix (or says why it can
+      stay, such as a flat table of cases). It edits nothing unless asked;</li>
+    <li>reports Rating changes, improved and removed functions, files whose fan-in got worse,
+      unparsed files and the duplication change. It gives no Verdicts; that's the evaluate
+      skill's job.</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section id="evaluation">
+  <h2>Is it any good? The evaluation harness</h2>
+  <p class="kicker">A plugin that sounds confident is easy to build. This part checks whether
+  its Verdicts agree with humans. Lives in <code>backend/src/maintainability_lens/evaluation/</code>;
+  run from the CLI, never by the plugin.</p>
+
+  <div class="grid g2">
+    <div class="card"><h4>The Evaluation set</h4>
+      <p>30 production files from 6 open-source projects (youtube-dl, beets, rich, requests,
+      httpx, tqdm), each at a pinned commit. They are spread over three size bands and over
+      complexity bands; at most six per project. Picked by
+      <code>scripts/select_evaluation_set.py</code> with a fixed seed. Only references are
+      stored, never copies.</p></div>
+    <div class="card"><h4>The Raters</h4>
+      <p>Every team member gives a Verdict for each file × Characteristic: 150 Verdicts, about
+      six hours. They stay blind: no plugin, no linters, no LLMs, no talking until everyone is
+      done. The question is: <i>"if this file landed in your team's codebase, would you accept
+      it as it is on this Characteristic?"</i> The rules are in
+      <code>docs/evaluation/rating-protocol.md</code>, fixed before anyone rates.</p></div>
+  </div>
+
+  <h3>The Approaches being compared</h3>
+  <table>
+    <tr><th>Approach</th><th>How it decides</th><th>Why it's there</th></tr>
+    <tr><td><code>size-only</code></td><td><code>pass</code> on everything if the file has ≤ 275 lines of code, else <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>A dumb baseline that is surprisingly strong: it matched expert consensus 91 % of the time in that study. We must beat it.</td></tr>
+    <tr><td><code>ratings-only</code></td><td><code>pass</code> if the Characteristic Rating is <code>+</code> or <code>++</code>, <code>fail</code> below, <code>unknown</code> without a Rating</td><td>Shows what the numbers alone achieve, without Claude.</td></tr>
+    <tr><td><code>claude-code-skill</code></td><td>Runs <code>claude -p</code> headless in the checkout with only this plugin, read-only tools and structured output. Costs money (capped per file).</td><td>The product itself.</td></tr>
+    <tr><td><code>deepagents-agent</code></td><td>The original LLM-only agent; removed in phase 6, its recorded Findings are still scored</td><td>Shows what pure LLM judgement got.</td></tr>
+  </table>
+
+  <h3>What gets scored</h3>
+  <ul>
+    <li><b>Agreement among Raters</b>: Krippendorff's alpha, per Characteristic and overall. If humans don't agree, no tool can be "right".</li>
+    <li><b>Consensus</b>: the Verdict a strict majority of Raters gave, with at least three Raters. Pairs without one are left out of accuracy.</li>
+    <li><b>Accuracy</b> of each Approach against that consensus, with all repetitions pooled. <code>unknown</code> only matches an <code>unknown</code> consensus, so abstaining costs accuracy.</li>
+    <li><b>Human baseline</b>: each Rater's accuracy against the others' consensus.</li>
+    <li><b>Leniency</b>: the share of <code>pass</code>, for the Raters and for each Approach.</li>
+    <li><b>Stability</b>: does a repeated Run give the same Verdict?</li>
+    <li><b>Framing flip rate</b>: rerun the skill with a prompt that claims "the code passed static analysis" and count Verdicts that change (<code>flip-rate</code> command).</li>
+  </ul>
+
+  <div class="note"><b>Success bar (ADR 0001):</b>
+    <ul style="margin:6px 0 0">
+      <li>accuracy beats size-only;</li>
+      <li>≥ 90 % of Characteristics get the same Verdict in five Runs;</li>
+      <li>the pass share stays close to the Raters';</li>
+      <li>the flip rate is reported;</li>
+      <li>100 % of cited Evidence exists;</li>
+      <li>every pass or fail cites a Measure.</li>
+    </ul>
+  </div>
+  <div class="note warn"><b>Blindness rule:</b> tool Findings stay out of the repo, and off
+  GitHub, until every Rater has submitted. Don't commit them, and don't show them to Raters.</div>
+</section>
+
+<!-- 11 -->
+<section id="calibration">
+  <h2>Where the thresholds come from</h2>
+  <p class="kicker">Why some tables are published and others "calibrated".</p>
+  <p>Public five-level tables exist only for <b>unit complexity</b> and <b>duplication</b>
+  (Heitlager, Kuipers &amp; Visser, QUATIC 2007). For <b>unit size</b>, <b>unit
+  interfacing</b> and <b>module coupling</b> we only had risk bands, so we built the tables
+  ourselves:</p>
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p><b>Calibration set:</b> walk the top PyPI packages by downloads (snapshot of 2026-11-01). Keep those with a GitHub repo that is mainly Python, not archived, not a fork, ≤ 1 GB, not in the Evaluation set, and with ≥ 1,000 production LOC. That gives 100 projects (1,043 to 171,131 LOC each, 2.45 million in all). Script: <code>scripts/select_calibration_set.py</code>.</p></div>
+    <div class="n">2</div><div class="t"><p>Measure each one and store its Risk profiles in <code>backend/evaluation/calibration_risk_profiles.json</code>.</p></div>
+    <div class="n">3</div><div class="t"><p>Choose limits so the 100 projects fall <b>5 / 30 / 30 / 30 / 5 %</b> into <code>++ + o - --</code>, the same split SIG/TÜV NORD V18.0 uses for its own benchmark. Script: <code>scripts/calibrate_rating_thresholds.py</code>.</p></div>
+    <div class="n">4</div><div class="t"><p>For module coupling, our fan-in counts <i>importing files</i>, not invocations as SIG does. So the bands themselves (3/5/10) also come from the Calibration set, using Alves, Ypma &amp; Visser (2010): where 70/80/90 % of the code lies.</p></div>
+  </div>
+  <p>Volume is not rated (V18 dropped it, and there is no Python "man-years" factor), but lines
+  of code are still reported. Full method and tables: <code>docs/evaluation/rating-calibration.md</code>.
+  Rerun the calibration whenever a Measure tool changes.</p>
+</section>
+
+<!-- 12 -->
+<section id="repo">
+  <h2>Repo map</h2>
+  <p class="kicker">About 3,100 lines of Python with 249 tests. Everything has one obvious home.</p>
+<pre class="tree"><code>.claude-plugin/          <span class="c">marketplace.json + plugin.json (MCP server, hook, user option). The repo root IS the plugin.</span>
+plugin/
+  skills/evaluate/       <span class="c">SKILL.md: one Finding per Characteristic</span>
+  skills/review/         <span class="c">SKILL.md: review a branch before merging</span>
+  hooks/hooks.json       <span class="c">PostToolUse on Edit|Write → edit-hook</span>
+backend/                 <span class="c">self-contained uv project, Python 3.12</span>
+  src/maintainability_lens/
+    schemas.py           <span class="c">shared types: Characteristic, Verdict, Evidence, Finding, Measure, Rating…</span>
+    cli.py               <span class="c">`maintainability-lens` entry point (measure, mcp, edit-hook, evaluate-set, …)</span>
+    mcp_server.py        <span class="c">the four MCP tools; MCP only, no logic</span>
+    edit_hook.py         <span class="c">the PostToolUse hook; hook I/O only</span>
+    measures/
+      project_measures.py   <span class="c">measure_project(): THE entry point</span>
+      python_units.py       <span class="c">functions and methods from ast</span>
+      function_measures.py  <span class="c">lizard: lines of code, cyclomatic complexity</span>
+      cognitive_complexity.py  <span class="c">complexipy</span>
+      unit_interfacing.py   <span class="c">parameter counts</span>
+      parsed_file.py        <span class="c">parse once, find code lines</span>
+      file_volume.py · duplication.py · module_coupling.py
+      production_test_split.py  <span class="c">is this test code?</span>
+      file_scope.py         <span class="c">narrow project Measures to one file</span>
+      worst_functions.py    <span class="c">top-n by cyclomatic complexity</span>
+      measure_cache.py      <span class="c">keep Measures until a .py file changes</span>
+      commit_measures.py    <span class="c">the only module that reads git history</span>
+    ratings/
+      risk_profiles.py      <span class="c">band limits + build Risk profiles</span>
+      system_property_ratings.py  <span class="c">Rating tables (published and calibrated)</span>
+      characteristic_ratings.py   <span class="c">V18.0 matrix, averaging, partial Ratings</span>
+      project_ratings.py · file_profile.py · rating_changes.py
+    evaluation/
+      evaluation_set.py     <span class="c">load the set, check out pinned commits</span>
+      size_only.py · ratings_only.py · claude_code_skill.py   <span class="c">one module per Approach</span>
+      approach_runs.py      <span class="c">run an Approach over the set, resume where it stopped</span>
+      recorded_findings.py  <span class="c">JSONL append/load, crash-safe</span>
+      rater_verdicts.py · agreement.py · evaluation_scores.py · score_report.py
+      framing_flips.py · rating_calibration.py
+  evaluation/              <span class="c">evaluation_set.json, calibration_set.json, calibration_risk_profiles.json</span>
+  tests/                   <span class="c">mirrors src/; fixtures/sample_project is the messy demo target</span>
+docs/
+  adr/0001-deliver-as-claude-code-plugin.md   <span class="c">THE decision record, read it</span>
+  evaluation/rating-protocol.md · rating-calibration.md
+  research/                <span class="c">pivot research, SIG thresholds, SonarQube notes</span>
+scripts/                   <span class="c">select_*_set.py, calibrate_rating_thresholds.py, apply_branch_protection.sh</span>
+.github/                   <span class="c">CI (lint-typecheck-test), Dependabot, PR template, CODEOWNERS, main ruleset</span>
+.claude/                   <span class="c">team Claude Code settings, rules (naming, comments, git, structure), third-party skills</span>
+CLAUDE.md · GLOSSARY.md · README.md · LICENSE (MIT)</code></pre>
+</section>
+
+<!-- 13 -->
+<section id="dev">
+  <h2>Working on the code</h2>
+  <p class="kicker">Run everything from <code>backend/</code>.</p>
+<pre><code>uv sync --locked                    <span class="c"># install (uv brings Python 3.12)</span>
+uv run ruff check                   <span class="c"># lint            ┐</span>
+uv run ruff format --check          <span class="c"># format          │ exactly what CI runs</span>
+uv run mypy                         <span class="c"># strict types    │ (job: lint-typecheck-test)</span>
+uv run pytest                       <span class="c"># tests + coverage┘</span>
+
+uv run maintainability-lens measure --target tests/fixtures/sample_project   <span class="c"># Measures as JSON, no LLM</span>
+uv run maintainability-lens mcp                                              <span class="c"># the MCP server on stdio</span>
+uv run maintainability-lens edit-hook &lt; input.json                           <span class="c"># the hook on one edit</span>
+
+<span class="c"># try your local plugin changes inside Claude Code (from the repo root):</span>
+claude --plugin-dir .
+claude plugin validate .</code></pre>
+
+  <div class="grid g2">
+    <div class="card"><h4>Git rules</h4>
+      <ul style="margin:4px 0;padding-left:18px;font-size:.92rem">
+        <li>Branch from <code>main</code>: <code>feat/</code> <code>fix/</code> <code>chore/</code> <code>docs/</code> <code>test/</code> <code>ci/</code></li>
+        <li>Conventional Commits; small PRs, one topic each</li>
+        <li>CI green + up to date + 1 approval + threads resolved → <b>squash merge</b></li>
+        <li>Nobody pushes to <code>main</code>; never force-push a shared branch</li>
+      </ul></div>
+    <div class="card"><h4>Code rules (<code>.claude/rules/</code>)</h4>
+      <ul style="margin:4px 0;padding-left:18px;font-size:.92rem">
+        <li>Full, descriptive names; glossary terms only; no <code>utils.py</code></li>
+        <li>No comments except a short <i>why</i> (external constraint, third-party quirk, spec value)</li>
+        <li>Organise by domain; imports point down; one responsibility per file</li>
+        <li>Tests mirror <code>src/</code> and name the behaviour: <code>test_pass_without_evidence_is_rejected</code></li>
+      </ul></div>
+  </div>
+  <div class="note"><b>Gotcha:</b> an installed plugin runs its MCP server from the
+  <i>installed copy</i>, not your checkout. To test local changes, use
+  <code>claude --plugin-dir .</code>. <code>uvx</code> rebuilds automatically when
+  <code>pyproject.toml</code> or any <code>src/**/*.py</code> changes.</div>
+</section>
+
+<!-- 14 -->
+<section id="history">
+  <h2>History and decisions</h2>
+  <p class="kicker">Why it looks like this. Full record: <code>docs/adr/0001-deliver-as-claude-code-plugin.md</code>.</p>
+  <p>The project started as <i>maintainability-agent</i>: a web chat product with a FastAPI
+  backend and a DeepAgents agent using one generic prompt and no Measures. Research
+  (<code>docs/research/claude-code-maintainability-tool-pivot.md</code>) showed that
+  LLM-only judgement is unreliable, and that no existing tool (SonarQube, CodeScene, SIG,
+  Codacy, DeepSource) gives a per-Characteristic Verdict backed by Measures. So on 2026-11-16 the
+  team pivoted to a Claude Code plugin and renamed it <b>maintainability-lens</b>.</p>
+
+  <table>
+    <tr><th>Phase</th><th>What</th><th>Status</th></tr>
+    <tr><td>1</td><td>Rename; walking skeleton: MCP server + plugin</td><td><span class="tag ok">done</span></td></tr>
+    <tr><td>2</td><td>Fill the Measure gaps: file/project Measures, interfacing, volume, duplication, coupling, production/test split</td><td><span class="tag ok">done</span></td></tr>
+    <tr><td>3</td><td>Risk profiles, System property Ratings, Characteristic mapping</td><td><span class="tag ok">done</span></td></tr>
+    <tr><td>4</td><td>Evaluation harness, baselines, calibrated thresholds</td><td><span class="tag ok">done</span> (Raters' Verdicts pending)</td></tr>
+    <tr><td>5</td><td>Judge well: Evidence first, user claims ignored; rubrics per Characteristic</td><td><span class="tag todo">in progress</span></td></tr>
+    <tr><td>6</td><td>Remove the agent, API and Langfuse; rewrite docs</td><td><span class="tag ok">done</span></td></tr>
+    <tr><td>7</td><td>Publish: version, icon, install docs</td><td><span class="tag ok">done</span> (0.2.0, #80)</td></tr>
+  </table>
+  <p>Recent: the hook, <code>review</code> skill and <code>rate_changes</code> tool; MIT
+  license; a bug-fix round (#75–#79) that made the hook compare against the real pre-edit
+  file, counted duplication within production code only, followed namespace-package imports
+  (recalibrating module coupling), made <code>rate_changes</code> compare like with like, and
+  made recorded Findings crash-safe; then version 0.2.0 with an icon and install docs (#80).</p>
+  <p><b>One-way door:</b> the name. Once others install the plugin, renaming breaks their
+  install. Everything else can be reverted.</p>
+</section>
+
+<!-- 15 -->
+<section id="limits">
+  <h2>Known limits</h2>
+  <p class="kicker">Be honest about these when presenting the tool.</p>
+  <ul>
+    <li><b>Python only.</b> Other languages are not measured.</li>
+    <li><b>Two System properties are missing.</b> Component independence and entanglement need
+      an architecture model, so modularity and testability get partial Ratings.</li>
+    <li><b>One file can't be rated.</b> It has too few functions; <code>profile_file</code> gives
+      bands, not Ratings.</li>
+    <li><b>Calibrated tables are ours.</b> They come from 100 popular PyPI projects, not from
+      SIG's benchmark. Ratings never claim SIG or TÜV NORD certification.</li>
+    <li><b>The hook relies on an undocumented field</b> (<code>originalFile</code>). Without it,
+      it falls back to rebuilding the old file, or stays silent.</li>
+    <li><b>Not yet validated.</b> Until the Raters submit, there is no evidence yet that the
+      skill's Verdicts agree with humans better than the size-only baseline.</li>
+    <li><b>Small known issues</b>: lizard cuts a handful of functions at their signature (5 of
+      14,258 in the Calibration set); editing <code>.gitignore</code> doesn't refresh the
+      working-tree cache.</li>
+  </ul>
+</section>
+
+<!-- 16 -->
+<section id="start">
+  <h2>Where to start reading</h2>
+  <p class="kicker">A suggested order for your first afternoon.</p>
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p><code>GLOSSARY.md</code> and <code>README.md</code>: 10 minutes.</p></div>
+    <div class="n">2</div><div class="t"><p><code>docs/adr/0001-deliver-as-claude-code-plugin.md</code>: why everything is the way it is.</p></div>
+    <div class="n">3</div><div class="t"><p><code>plugin/skills/evaluate/SKILL.md</code>: what Claude is actually told to do.</p></div>
+    <div class="n">4</div><div class="t"><p><code>schemas.py</code>, then <code>measures/project_measures.py</code> → <code>ratings/risk_profiles.py</code> → <code>ratings/system_property_ratings.py</code> → <code>ratings/characteristic_ratings.py</code>. That is the whole pipeline in under 700 lines.</p></div>
+    <div class="n">5</div><div class="t"><p><code>mcp_server.py</code> and <code>edit_hook.py</code>: the two adapters Claude Code talks to.</p></div>
+    <div class="n">6</div><div class="t"><p>Run <code>uv run maintainability-lens measure --target tests/fixtures/sample_project</code> and then <code>claude --plugin-dir .</code> to watch it work end to end.</p></div>
+  </div>
+</section>
+
+<footer>
+  Written for newcomers from the state of <code>main</code> at commit 44cc367 (2026-12-07). When code and this page
+  disagree, the code and <code>docs/adr/0001</code> win. Vietnamese version:
+  <a href="maintainability-lens-explained-vi.html">maintainability-lens-explained-vi.html</a>.
+</footer>
+</main>
+</div>
+</body>
+</html>

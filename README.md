@@ -53,6 +53,9 @@ Restart Claude Code after an update.
 From the repo root, `claude --plugin-dir .` loads the plugin from your checkout for that
 session, without installing it.
 
+New to the project? Download `docs/maintainability-lens-explained.html` (or the Vietnamese
+`docs/maintainability-lens-explained-vi.html`) and open it in a browser.
+
 ## How it works
 
 - **MCP server** (`maintainability-lens mcp`, started by the plugin): `rate_project` returns a
@@ -92,7 +95,8 @@ The protocol is fixed in `docs/evaluation/rating-protocol.md`; the commands are 
 plugin/          the plugin's skills and hooks
 backend/         Python 3.12 (uv): Measures, Ratings, the MCP server, the `maintainability-lens`
                  CLI and the evaluation harness. Setup and commands: backend/README.md
-docs/            ADRs, the Raters' protocol and the Rating calibration, research notes
+docs/            newcomer's guide (English and Vietnamese), ADRs, the Raters' protocol and the
+                 Rating calibration, research notes
 scripts/         select_evaluation_set.py, select_calibration_set.py,
                  calibrate_rating_thresholds.py, apply_branch_protection.sh (repo admins)
 .github/         CI, Dependabot, PR template, CODEOWNERS, main-branch ruleset
