@@ -115,23 +115,9 @@ def test_evaluate_set_no_longer_runs_the_deepagents_agent(tmp_path: Path) -> Non
         )
 
 
-def test_score_evaluation_prints_each_approachs_accuracy(
+def test_score_evaluation_prints_each_approachs_pass_share(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    rater_verdicts_file = tmp_path / "rater_verdicts.json"
-    rater_verdicts_file.write_text(
-        json.dumps(
-            [
-                {
-                    "rater": rater,
-                    "file_id": "F01",
-                    "characteristic": "testability",
-                    "verdict": "pass",
-                }
-                for rater in ("rater-a", "rater-b", "rater-c")
-            ]
-        )
-    )
     findings = tmp_path / "findings"
     findings.mkdir()
     (findings / "size-only.jsonl").write_text(
@@ -156,8 +142,6 @@ def test_score_evaluation_prints_each_approachs_accuracy(
     code = cli.main(
         [
             "score-evaluation",
-            "--rater-verdicts",
-            str(rater_verdicts_file),
             "--findings",
             str(findings),
             "--json-output",
@@ -167,8 +151,9 @@ def test_score_evaluation_prints_each_approachs_accuracy(
 
     report = capsys.readouterr().out
     assert code == 0
-    assert "| testability | n/a | 0.00 |" in report
-    assert json.loads((tmp_path / "scores.json").read_text())["rater_count"] == 3
+    assert "| testability | 0.00 |" in report
+    scores = json.loads((tmp_path / "scores.json").read_text())
+    assert scores["approaches"][0]["pairs"] == 1
 
 
 def write_skill_findings(folder: Path, verdicts: list[str]) -> Path:

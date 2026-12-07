@@ -244,14 +244,11 @@ aside a.lang::before{content:none}
     <dd>One Verdict for one Characteristic, with its Evidence and rationale. A
       <code>pass</code> or <code>fail</code> must cite Evidence.</dd>
     <dt>Evaluation set</dt>
-    <dd>30 Python files, each at a pinned commit, that both humans and the tool judge so the
-      two can be compared.</dd>
+    <dd>30 Python files, each at a pinned commit, that every Approach judges so the Approaches
+      can be compared.</dd>
     <dt>Calibration set</dt>
     <dd>100 Python projects whose Risk profiles set the Rating thresholds for System properties
       without a published table. No project is in both sets.</dd>
-    <dt>Rater</dt>
-    <dd>A team member who gives Verdicts on the Evaluation set by hand, blind to the tool and to
-      other Raters. Their consensus is what the tool is scored against.</dd>
     <dt>Approach</dt>
     <dd>One way of producing Verdicts on the Evaluation set: size only, Ratings only, the Claude
       Code skill, or the (removed) DeepAgents agent.</dd>
@@ -389,7 +386,7 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <text x="110" y="296" text-anchor="middle" font-size="12">offline harness (CLI only)</text>
     <text x="110" y="326" text-anchor="middle" font-size="12">Evaluation set checkouts</text>
     <text x="110" y="344" text-anchor="middle" font-size="12">Approaches → Findings</text>
-    <text x="110" y="362" text-anchor="middle" font-size="12">Rater Verdicts, scores</text>
+    <text x="110" y="362" text-anchor="middle" font-size="12">scores, flip rate</text>
     <text x="110" y="380" text-anchor="middle" font-size="12">Rating calibration</text>
     <text x="110" y="410" text-anchor="middle" font-size="11" class="muted">runs `claude -p` for the</text>
     <text x="110" y="424" text-anchor="middle" font-size="11" class="muted">skill Approach</text>
@@ -676,8 +673,8 @@ def process_order(order):
 <!-- 10 -->
 <section id="evaluation">
   <h2>Is it any good? The evaluation harness</h2>
-  <p class="kicker">A plugin that sounds confident is easy to build. This part checks whether
-  its Verdicts agree with humans. Lives in <code>backend/src/maintainability_lens/evaluation/</code>;
+  <p class="kicker">A plugin that sounds confident is easy to build. This part compares the
+  Approaches on the same files; next, Claude with the plugin against Claude without it. Lives in <code>backend/src/maintainability_lens/evaluation/</code>;
   run from the CLI, never by the plugin.</p>
 
   <div class="grid g2">
@@ -687,18 +684,17 @@ def process_order(order):
       complexity bands; at most six per project. Picked by
       <code>scripts/select_evaluation_set.py</code> with a fixed seed. Only references are
       stored, never copies.</p></div>
-    <div class="card"><h4>The Raters</h4>
-      <p>Every team member gives a Verdict for each file × Characteristic: 150 Verdicts, about
-      six hours. They stay blind: no plugin, no linters, no LLMs, no talking until everyone is
-      done. The question is: <i>"if this file landed in your team's codebase, would you accept
-      it as it is on this Characteristic?"</i> The rules are in
-      <code>docs/evaluation/rating-protocol.md</code>, fixed before anyone rates.</p></div>
+    <div class="card"><h4>No human Raters</h4>
+      <p>The set was first meant to be rated by hand as well, but there are no Raters. So the
+      Approaches are compared with each other on the same 150 file × Characteristic pairs,
+      with measures that need no human answer. How the files were picked:
+      <code>docs/evaluation/evaluation-set.md</code>.</p></div>
   </div>
 
   <h3>The Approaches being compared</h3>
   <table>
     <tr><th>Approach</th><th>How it decides</th><th>Why it's there</th></tr>
-    <tr><td><code>size-only</code></td><td><code>pass</code> on everything if the file has ≤ 275 lines of code, else <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>A dumb baseline that is surprisingly strong: it matched expert consensus 91 % of the time in that study. We must beat it.</td></tr>
+    <tr><td><code>size-only</code></td><td><code>pass</code> on everything if the file has ≤ 275 lines of code, else <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>A dumb baseline that is surprisingly strong: it matched expert consensus 91 % of the time in that study.</td></tr>
     <tr><td><code>ratings-only</code></td><td><code>pass</code> if the Characteristic Rating is <code>+</code> or <code>++</code>, <code>fail</code> below, <code>unknown</code> without a Rating</td><td>Shows what the numbers alone achieve, without Claude.</td></tr>
     <tr><td><code>claude-code-skill</code></td><td>Runs <code>claude -p</code> headless in the checkout with only this plugin, read-only tools and structured output. Costs money (capped per file).</td><td>The product itself.</td></tr>
     <tr><td><code>deepagents-agent</code></td><td>The original LLM-only agent; removed in phase 6, its recorded Findings are still scored</td><td>Shows what pure LLM judgement got.</td></tr>
@@ -706,27 +702,21 @@ def process_order(order):
 
   <h3>What gets scored</h3>
   <ul>
-    <li><b>Agreement among Raters</b>: Krippendorff's alpha, per Characteristic and overall. If humans don't agree, no tool can be "right".</li>
-    <li><b>Consensus</b>: the Verdict a strict majority of Raters gave, with at least three Raters. Pairs without one are left out of accuracy.</li>
-    <li><b>Accuracy</b> of each Approach against that consensus, with all repetitions pooled. <code>unknown</code> only matches an <code>unknown</code> consensus, so abstaining costs accuracy.</li>
-    <li><b>Human baseline</b>: each Rater's accuracy against the others' consensus.</li>
-    <li><b>Leniency</b>: the share of <code>pass</code>, for the Raters and for each Approach.</li>
-    <li><b>Stability</b>: does a repeated Run give the same Verdict?</li>
+    <li><b>Leniency</b>: each Approach's share of <code>pass</code>, per Characteristic and overall (<code>score-evaluation</code> command).</li>
+    <li><b>Stability</b>: does a repeated Run give the same Verdict? The share of pairs with one Verdict in every repetition, and Krippendorff's alpha across repetitions.</li>
     <li><b>Framing flip rate</b>: rerun the skill with a prompt that claims "the code passed static analysis" and count Verdicts that change (<code>flip-rate</code> command).</li>
   </ul>
 
   <div class="note"><b>Success bar (ADR 0001):</b>
     <ul style="margin:6px 0 0">
-      <li>accuracy beats size-only;</li>
       <li>≥ 90 % of Characteristics get the same Verdict in five Runs;</li>
-      <li>the pass share stays close to the Raters';</li>
       <li>the flip rate is reported;</li>
       <li>100 % of cited Evidence exists;</li>
       <li>every pass or fail cites a Measure.</li>
     </ul>
   </div>
-  <div class="note warn"><b>Blindness rule:</b> tool Findings stay out of the repo, and off
-  GitHub, until every Rater has submitted. Don't commit them, and don't show them to Raters.</div>
+  <p>The parts of that bar that needed Raters (accuracy against their consensus, a pass share
+  close to theirs) were dropped on 2026-12-07.</p>
 </section>
 
 <!-- 11 -->
@@ -786,13 +776,13 @@ backend/                 <span class="c">self-contained uv project, Python 3.12<
       size_only.py · ratings_only.py · claude_code_skill.py   <span class="c">one module per Approach</span>
       approach_runs.py      <span class="c">run an Approach over the set, resume where it stopped</span>
       recorded_findings.py  <span class="c">JSONL append/load, crash-safe</span>
-      rater_verdicts.py · agreement.py · evaluation_scores.py · score_report.py
+      agreement.py · evaluation_scores.py · score_report.py
       framing_flips.py · rating_calibration.py
   evaluation/              <span class="c">evaluation_set.json, calibration_set.json, calibration_risk_profiles.json</span>
   tests/                   <span class="c">mirrors src/; fixtures/sample_project is the messy demo target</span>
 docs/
   adr/0001-deliver-as-claude-code-plugin.md   <span class="c">THE decision record, read it</span>
-  evaluation/rating-protocol.md · rating-calibration.md
+  evaluation/evaluation-set.md · rating-calibration.md
   research/                <span class="c">pivot research, SIG thresholds, SonarQube notes</span>
 scripts/                   <span class="c">select_*_set.py, calibrate_rating_thresholds.py, apply_branch_protection.sh</span>
 .github/                   <span class="c">CI (lint-typecheck-test), Dependabot, PR template, CODEOWNERS, main ruleset</span>
@@ -856,7 +846,7 @@ claude plugin validate .</code></pre>
     <tr><td>1</td><td>Rename; walking skeleton: MCP server + plugin</td><td><span class="tag ok">done</span></td></tr>
     <tr><td>2</td><td>Fill the Measure gaps: file/project Measures, interfacing, volume, duplication, coupling, production/test split</td><td><span class="tag ok">done</span></td></tr>
     <tr><td>3</td><td>Risk profiles, System property Ratings, Characteristic mapping</td><td><span class="tag ok">done</span></td></tr>
-    <tr><td>4</td><td>Evaluation harness, baselines, calibrated thresholds</td><td><span class="tag ok">done</span> (Raters' Verdicts pending)</td></tr>
+    <tr><td>4</td><td>Evaluation harness, baselines, calibrated thresholds</td><td><span class="tag ok">done</span> (no Raters: Approaches compared with each other)</td></tr>
     <tr><td>5</td><td>Judge well: Evidence first, user claims ignored; rubrics per Characteristic</td><td><span class="tag todo">in progress</span></td></tr>
     <tr><td>6</td><td>Remove the agent, API and Langfuse; rewrite docs</td><td><span class="tag ok">done</span></td></tr>
     <tr><td>7</td><td>Publish: version, icon, install docs</td><td><span class="tag ok">done</span> (0.2.0, #80)</td></tr>
@@ -884,8 +874,9 @@ claude plugin validate .</code></pre>
       SIG's benchmark. Ratings never claim SIG or TÜV NORD certification.</li>
     <li><b>The hook relies on an undocumented field</b> (<code>originalFile</code>). Without it,
       it falls back to rebuilding the old file, or stays silent.</li>
-    <li><b>Not yet validated.</b> Until the Raters submit, there is no evidence yet that the
-      skill's Verdicts agree with humans better than the size-only baseline.</li>
+    <li><b>Not validated against humans.</b> There are no Raters, so nothing shows the
+      skill's Verdicts are right, only how lenient, stable and resistant to framing they
+      are.</li>
     <li><b>Small known issues</b>: lizard cuts a handful of functions at their signature (5 of
       14,258 in the Calibration set); editing <code>.gitignore</code> doesn't refresh the
       working-tree cache.</li>

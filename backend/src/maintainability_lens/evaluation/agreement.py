@@ -1,4 +1,4 @@
-from collections import Counter, defaultdict
+from collections import defaultdict
 from collections.abc import Hashable, Sequence
 from itertools import permutations
 
@@ -23,10 +23,3 @@ def krippendorff_alpha(units: Sequence[Sequence[Hashable]]) -> float | None:
     if expected_disagreement == 0:
         return None
     return 1 - (pairable_values - 1) * observed_disagreement / expected_disagreement
-
-
-def find_consensus[Value: Hashable](values: Sequence[Value], minimum_raters: int) -> Value | None:
-    if len(values) < minimum_raters:
-        return None
-    value, count = Counter(values).most_common(1)[0]
-    return value if count * 2 > len(values) else None

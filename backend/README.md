@@ -162,26 +162,15 @@ repetition is recorded twice, the later line counts.
 A file whose Approach fails (an error, a timeout, an invalid answer) is reported and left
 unrecorded, so the next run retries it; the command then exits with 1.
 
-Keep tool Findings out of the repo until every Rater has submitted
-(`docs/evaluation/rating-protocol.md`).
-
 ## Score the Approaches
 
 ```bash
-uv run maintainability-lens score-evaluation --rater-verdicts path/to/rater_verdicts.json --findings path/to/findings [--json-output scores.json]
+uv run maintainability-lens score-evaluation --findings path/to/findings [--json-output scores.json]
 ```
 
-`rater_verdicts.json` is a list of `{rater, file_id, characteristic, verdict}`, with Raters
-under pseudonyms; a Rater giving one pair two Verdicts is an error. The command prints, as
-fixed in the rating protocol:
+For each Approach whose `<approach>.jsonl` is in the folder, the command prints:
 
-- Krippendorff's alpha (nominal) among Raters, per Characteristic and overall.
-- Each Approach's accuracy against the Raters' strict-majority consensus (at least three
-  Raters), per Characteristic and overall: the share of all its Verdicts on pairs with a
-  consensus, every repetition pooled, that match the consensus. `unknown` matches only an
-  `unknown` consensus, so an Approach that abstains loses accuracy.
-- Each Rater's accuracy against the consensus of the others.
-- Leniency: the Raters' and each Approach's share of `pass`.
+- Leniency: the share of `pass`, per Characteristic and overall, every repetition pooled.
 - Stability, when an Approach has several repetitions: the share of file and Characteristic
   pairs with one Verdict in every repetition, and Krippendorff's alpha across repetitions.
 - Total cost, when recorded.

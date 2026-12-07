@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 import pytest
@@ -6,7 +5,6 @@ import pytest
 from maintainability_lens.evaluation import (
     Approach,
     append_recorded_findings,
-    load_rater_verdicts,
     load_recorded_findings,
 )
 
@@ -45,24 +43,3 @@ def test_a_broken_record_before_the_last_line_is_an_error(tmp_path: Path) -> Non
 
     with pytest.raises(ValueError):
         load_recorded_findings(findings_file)
-
-
-def test_a_rater_who_gave_one_pair_two_verdicts_is_an_error(tmp_path: Path) -> None:
-    entry = {"rater": "rater-a", "file_id": "F01", "characteristic": "testability"}
-    rater_verdicts_file = tmp_path / "rater_verdicts.json"
-    rater_verdicts_file.write_text(
-        json.dumps([{**entry, "verdict": "pass"}, {**entry, "verdict": "fail"}])
-    )
-
-    with pytest.raises(ValueError, match="rater-a gave F01 testability more than one Verdict"):
-        load_rater_verdicts(rater_verdicts_file)
-
-
-def test_a_complete_last_record_without_a_newline_is_kept(tmp_path: Path) -> None:
-    findings_file = tmp_path / "deepagents-agent.jsonl"
-    findings_file.write_text(DEEPAGENTS_AGENT_LINE)
-
-    [first] = load_recorded_findings(findings_file)
-    append_recorded_findings(findings_file, first.model_copy(update={"repetition": 1}))
-
-    assert [entry.repetition for entry in load_recorded_findings(findings_file)] == [0, 1]

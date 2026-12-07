@@ -8,7 +8,6 @@ from maintainability_lens.evaluation.claude_code_skill import (
 from maintainability_lens.evaluation.evaluation_scores import (
     ApproachScores,
     EvaluationScores,
-    RaterScores,
     score_evaluation,
 )
 from maintainability_lens.evaluation.evaluation_set import (
@@ -17,7 +16,6 @@ from maintainability_lens.evaluation.evaluation_set import (
     load_evaluation_set,
 )
 from maintainability_lens.evaluation.framing_flips import FramingFlips, count_framing_flips
-from maintainability_lens.evaluation.rater_verdicts import RaterVerdict, load_rater_verdicts
 from maintainability_lens.evaluation.rating_calibration import (
     calibrate_rating_limits,
     derive_band_limits,
@@ -44,8 +42,6 @@ __all__ = [
     "EvaluationScores",
     "FileFindings",
     "FramingFlips",
-    "RaterScores",
-    "RaterVerdict",
     "RecordedFileFindings",
     "append_recorded_findings",
     "calibrate_rating_limits",
@@ -57,7 +53,6 @@ __all__ = [
     "derive_band_limits",
     "format_score_report",
     "load_evaluation_set",
-    "load_rater_verdicts",
     "load_recorded_findings",
     "run_approach",
     "score_evaluation",

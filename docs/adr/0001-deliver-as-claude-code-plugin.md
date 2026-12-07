@@ -1,6 +1,7 @@
 # 1. Deliver the evaluator as a Claude Code plugin
 
-- **Status:** accepted
+- **Status:** accepted; decision 7 and the Rater-based success criteria dropped 2026-12-07
+  (there are no Raters)
 - **Date:** 2026-11-16
 - **Evidence:** [docs/research/claude-code-maintainability-tool-pivot.md](../research/claude-code-maintainability-tool-pivot.md)
 
@@ -50,7 +51,8 @@ The research found that:
    per Run from `total_cost_usd`.
 7. **Evaluation set.** Every team member rates the same set of about 30 Python files, per
    Characteristic. Agreement among the raters is reported next to the tool's agreement with
-   their consensus.
+   their consensus. *Dropped 2026-12-07: there are no Raters; the Approaches are compared
+   with each other on the same files.*
 8. **Thresholds.** *Amended 2026-11-17, before phase 3.* Public five-level tables exist only
    for unit complexity and duplication; the evidence is in
    `docs/research/sig-rating-thresholds.md`.
@@ -94,8 +96,8 @@ The research found that:
   the old CLI name.
 - Until phase 6, README and CLAUDE.md still describe the web chat product; this ADR
   supersedes them where they disagree.
-- Success is measured on the harness: Verdict accuracy against the raters' consensus must
-  beat the size-only baseline; at least 90% of Characteristics get the same Verdict in five
+- Success is measured on the harness (*the parts that need Raters were dropped 2026-12-07*):
+  Verdict accuracy against the raters' consensus must beat the size-only baseline; at least 90% of Characteristics get the same Verdict in five
   Runs; the share of `pass` Verdicts stays close to the raters'; the flip rate when the
   prompt claims the code passed static analysis is reported; 100% of cited Evidence exists
   and every pass or fail cites a Measure.

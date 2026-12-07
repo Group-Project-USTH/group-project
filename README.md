@@ -82,10 +82,12 @@ New to the project? Download `docs/maintainability-lens-explained.html` (or the 
 
 ## Is it any good?
 
-`backend/` holds a harness that records Verdicts on an Evaluation set of 30 Python files and
-scores each Approach (size only, Ratings only, the DeepAgents agent this project started as,
-and the Claude Code skill) against the consensus of Raters who rated the same files by hand.
-The protocol is fixed in `docs/evaluation/rating-protocol.md`; the commands are in
+`backend/` holds a harness that records Verdicts on an Evaluation set of 30 Python files for
+each Approach (size only, Ratings only, the DeepAgents agent this project started as, and
+the Claude Code skill) and compares them: how often each passes, how stable its Verdicts
+are across repeated Runs, and how often a claim that the code passed static analysis flips
+them. There are no human Raters, so this shows how the Approaches differ, not which is
+right. How the files were chosen: `docs/evaluation/evaluation-set.md`; the commands are in
 `backend/README.md`.
 
 ## Layout
@@ -95,7 +97,7 @@ The protocol is fixed in `docs/evaluation/rating-protocol.md`; the commands are 
 plugin/          the plugin's skills and hooks
 backend/         Python 3.12 (uv): Measures, Ratings, the MCP server, the `maintainability-lens`
                  CLI and the evaluation harness. Setup and commands: backend/README.md
-docs/            newcomer's guide (English and Vietnamese), ADRs, the Raters' protocol and the
+docs/            newcomer's guide (English and Vietnamese), ADRs, the Evaluation set and the
                  Rating calibration, research notes
 scripts/         select_evaluation_set.py, select_calibration_set.py,
                  calibrate_rating_thresholds.py, apply_branch_protection.sh (repo admins)
