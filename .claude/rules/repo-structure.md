@@ -10,7 +10,7 @@ Goal: a layout that is easy to navigate, scale and maintain.
 | `backend/src/maintainability_lens/` | the only Python package (src layout) |
 | `backend/tests/` | mirrors `backend/src/maintainability_lens/` |
 | `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, later Raters' and the tool's Verdicts |
-| `.claude-plugin/` | `marketplace.json` and `plugin.json`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
+| `.claude-plugin/` | `marketplace.json`, `plugin.json` and `icon.png`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
 | `plugin/` | the plugin's own skills and hooks (later agents); `.claude/skills/` stays for third-party skills |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
 | `docs/` | skill config in `docs/agents/`; later `architecture.md`, ADRs in `docs/adr/`, research notes in `docs/research/`, the Raters' protocol and the Rating calibration in `docs/evaluation/` |

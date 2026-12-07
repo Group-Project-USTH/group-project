@@ -37,9 +37,9 @@ costs money.
     `cli.py`, MCP server `mcp_server.py`, edit hook `edit_hook.py`)
   - `evaluation/`: the Evaluation set, the Calibration set and its Risk profiles
   - `tests/`: unit tests; `tests/fixtures/sample_project/` is a small sample target
-- `.claude-plugin/`: marketplace and plugin manifests (the repo root is the Claude Code plugin);
-  `plugin/skills/` and `plugin/hooks/`: the plugin's skills and hooks. Check with
-  `claude plugin validate .`
+- `.claude-plugin/`: marketplace and plugin manifests and the icon (the repo root is the
+  Claude Code plugin); `plugin/skills/` and `plugin/hooks/`: the plugin's skills and hooks.
+  Check with `claude plugin validate .`
 - `scripts/`: ops scripts run by hand (e.g. branch protection, admins only)
 - `.github/`: CI workflow, Dependabot, PR template, CODEOWNERS, `main` ruleset
 - `.claude/`: shared Claude Code settings, rules and skills

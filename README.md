@@ -8,17 +8,50 @@ and fixed, cited thresholds, never the LLM.
 
 ## Use it in Claude Code
 
-Needs [uv](https://docs.astral.sh/uv/) on your `PATH`. In your shell:
+### Install
+
+Needs Claude Code and [uv](https://docs.astral.sh/uv/) on your `PATH`; uv fetches Python 3.12
+itself if you don't have it. In your shell:
 
 ```bash
 claude plugin marketplace add Group-Project-USTH/group-project
 claude plugin install maintainability-lens@maintainability-lens
 ```
 
-Then ask Claude about a Python project's maintainability, or run
+Restart Claude Code. The first time the plugin starts its MCP server, uv builds the server's
+environment, which can take a minute; later starts reuse it. `/mcp` lists the
+`maintainability-lens` server once it is up.
+
+### Use
+
+Ask Claude about a Python project's maintainability, or run
 `/maintainability-lens:evaluate`, optionally naming one file or Characteristic. Before
 merging a branch, run `/maintainability-lens:review`, optionally naming a git base (default
 `origin/main`).
+
+### Turn off the edit check
+
+The plugin checks each Python file Claude edits (see How it works). To turn that off, install
+with `--config check_edits=false`, or change it later:
+
+```bash
+echo '{"check_edits": "false"}' | claude plugin configure maintainability-lens@maintainability-lens --values-stdin
+```
+
+### Update or remove
+
+```bash
+claude plugin marketplace update maintainability-lens
+claude plugin update maintainability-lens@maintainability-lens
+claude plugin uninstall maintainability-lens@maintainability-lens
+```
+
+Restart Claude Code after an update.
+
+### Try a local checkout
+
+From the repo root, `claude --plugin-dir .` loads the plugin from your checkout for that
+session, without installing it.
 
 ## How it works
 
@@ -32,8 +65,8 @@ merging a branch, run `/maintainability-lens:review`, optionally naming a git ba
 - **Edit check** (`plugin/hooks/hooks.json`): after Claude edits or writes a Python file, a
   hook measures that file and tells Claude about any function the edit moved into a high or
   very high risk band for unit size, unit complexity or unit interfacing. It runs no LLM,
-  stays silent otherwise, and never blocks the edit. Turn it off with the plugin's "Check each
-  Python edit" option in `/config`.
+  stays silent otherwise, and never blocks the edit. Turn it off with the plugin's
+  `check_edits` option (see above).
 - **Skills** (`plugin/skills/`): `evaluate` tells Claude to measure, read the code the
   Measures point at, gather Evidence, then give one Finding per Characteristic; `review`
   tells Claude to call `rate_changes`, read each function the change moved to a worse risk
@@ -55,7 +88,7 @@ The protocol is fixed in `docs/evaluation/rating-protocol.md`; the commands are 
 ## Layout
 
 ```
-.claude-plugin/  the marketplace and plugin manifests; the repo root is the plugin
+.claude-plugin/  the marketplace and plugin manifests and the icon; the repo root is the plugin
 plugin/          the plugin's skills and hooks
 backend/         Python 3.12 (uv): Measures, Ratings, the MCP server, the `maintainability-lens`
                  CLI and the evaluation harness. Setup and commands: backend/README.md
