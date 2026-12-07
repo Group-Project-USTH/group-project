@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>maintainability-lens, giải thích cho người mới</title>
+<style>
+:root{
+  --bg:#f7f7f4; --surface:#ffffff; --surface-2:#f0efea; --text:#1c1c1a; --muted:#5d5c56;
+  --border:#dcdad2; --accent:#2f5bd3; --accent-soft:#e7edfc;
+  --measure:#0f7b6c; --measure-soft:#e0f3ef;
+  --rating:#8a4fc7; --rating-soft:#f1e8fb;
+  --llm:#b25e09; --llm-soft:#fcefdf;
+  --ok:#1f7a4d; --ok-soft:#e2f3e9; --bad:#b3261e; --bad-soft:#fbe4e2;
+  --code-bg:#f2f1ec; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Mono","Liberation Mono","Noto Sans Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141413; --surface:#1d1d1b; --surface-2:#262622; --text:#ebeae4; --muted:#a6a49c;
+    --border:#36352f; --accent:#8fabff; --accent-soft:#1f2946;
+    --measure:#5fd0bd; --measure-soft:#133430;
+    --rating:#c9a2f2; --rating-soft:#2d2140;
+    --llm:#f2b263; --llm-soft:#3a2a14;
+    --ok:#72d09f; --ok-soft:#163324; --bad:#ff8f86; --bad-soft:#3d1c1a; --code-bg:#23231f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 20px}
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:32px 0}
+aside .brand{font-weight:700;font-size:1.05rem;margin-bottom:4px}
+aside .sub{color:var(--muted);font-size:.82rem;margin-bottom:18px}
+aside ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+aside li{counter-increment:toc}
+aside a{display:block;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:.88rem}
+aside a::before{content:counter(toc) ". ";opacity:.6}
+aside a:hover{background:var(--surface-2);color:var(--text)}
+main{padding:40px 0 120px;min-width:0}
+@media (max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;padding-bottom:0}}
+header.hero h1{font-size:2.2rem;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+header.hero p.lead{font-size:1.15rem;color:var(--muted);margin:0;max-width:760px}
+section{margin-top:64px;scroll-margin-top:16px}
+h2{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.01em}
+h2 + p.kicker{color:var(--muted);margin:0 0 20px}
+h3{font-size:1.1rem;margin:30px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:.8rem;line-height:1.55;background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;padding:0;font-size:inherit}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.9rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card h4{margin:0 0 6px;font-size:1rem}
+.card p{margin:4px 0;font-size:.92rem}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:16px 0;font-size:.94rem}
+.note.warn{border-color:var(--llm);background:var(--llm-soft)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.tag.code{background:var(--measure-soft);color:var(--measure)}
+.tag.rate{background:var(--rating-soft);color:var(--rating)}
+.tag.llm{background:var(--llm-soft);color:var(--llm)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.todo{background:var(--surface-2);color:var(--muted)}
+.rating{font-family:var(--mono);font-weight:700;padding:1px 7px;border-radius:5px;background:var(--surface-2)}
+.r-pp{background:var(--ok-soft);color:var(--ok)}
+.r-mm{background:var(--bad-soft);color:var(--bad)}
+
+/* pipeline */
+.pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0}
+.step{flex:1 1 150px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative}
+.step .who{margin-bottom:6px}
+.step b{display:block;font-size:1rem}
+.step span{font-size:.84rem;color:var(--muted)}
+.arrow{display:flex;align-items:center;justify-content:center;width:28px;color:var(--muted);font-size:1.3rem}
+.step.code{border-top:4px solid var(--measure)}
+.step.rate{border-top:4px solid var(--rating)}
+.step.llm{border-top:4px solid var(--llm)}
+@media (max-width:700px){.pipeline{flex-direction:column}.arrow{width:auto;height:24px;transform:rotate(90deg)}}
+
+/* architecture diagram */
+.arch{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin:18px 0}
+.arch svg{width:100%;height:auto;display:block}
+.arch text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--text)}
+.arch .muted{fill:var(--muted)}
+.arch .box{fill:var(--surface);stroke:var(--border);stroke-width:1.5}
+.arch .box-cc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.arch .box-llm{fill:var(--llm-soft);stroke:var(--llm);stroke-width:1.5}
+.arch .box-code{fill:var(--measure-soft);stroke:var(--measure);stroke-width:1.5}
+.arch .box-rate{fill:var(--rating-soft);stroke:var(--rating);stroke-width:1.5}
+.arch .box-plain{fill:var(--surface-2);stroke:var(--border);stroke-width:1.5}
+.arch .line{stroke:var(--muted);stroke-width:1.5;fill:none}
+.arch .dash{stroke-dasharray:5 4}
+.arch .head{fill:var(--muted)}
+
+/* sequence */
+.seq{display:grid;grid-template-columns:34px 1fr;gap:0 12px;margin:14px 0}
+.seq .n{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.seq .t{padding:3px 0 16px;border-left:2px solid var(--border);margin-left:-27px;padding-left:27px}
+.seq .t:last-child{border-left-color:transparent}
+.seq .t p{margin:0;font-size:.94rem}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:180px 1fr;gap:0;margin:12px 0;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+dl.glossary dt,dl.glossary dd{margin:0;padding:10px 14px;border-bottom:1px solid var(--border)}
+dl.glossary dt{font-weight:700;background:var(--surface-2)}
+dl.glossary dd{font-size:.93rem}
+dl.glossary dd small{color:var(--muted);display:block;margin-top:2px}
+@media (max-width:640px){dl.glossary{grid-template-columns:1fr}dl.glossary dt{border-bottom:none}}
+
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rating)}
+.dot.missing{background:transparent;border:2px dashed var(--muted)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+.tree{font-family:var(--mono);font-size:.8rem;line-height:1.6}
+pre .c{color:var(--muted)}
+footer{margin-top:80px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border);padding-top:16px}
+dl.glossary dt small{display:block;font-weight:400;font-size:.82rem;color:var(--muted)}
+aside a.lang{display:inline;padding:0;color:var(--accent)}
+aside a.lang::before{content:none}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">maintainability-lens</div>
+  <div class="sub">Hướng dẫn cho người mới · trạng thái của <code>main</code> tại 44cc367, phiên bản 0.2.0 (2026-12-07) · <a class="lang" href="maintainability-lens-explained.html">English</a></div>
+  <ol>
+    <li><a href="#minute">Tóm tắt trong một phút</a></li>
+    <li><a href="#words">Các thuật ngữ</a></li>
+    <li><a href="#use">Người dùng sử dụng thế nào</a></li>
+    <li><a href="#architecture">Kiến trúc</a></li>
+    <li><a href="#pipeline">Từ code đến Rating</a></li>
+    <li><a href="#example">Một ví dụ cụ thể</a></li>
+    <li><a href="#tools">Bốn tool MCP</a></li>
+    <li><a href="#hook">Kiểm tra mỗi lần sửa (hook)</a></li>
+    <li><a href="#review">Review một nhánh</a></li>
+    <li><a href="#evaluation">Nó có tốt không? Harness đánh giá</a></li>
+    <li><a href="#calibration">Các ngưỡng đến từ đâu</a></li>
+    <li><a href="#repo">Bản đồ repo</a></li>
+    <li><a href="#dev">Làm việc với code</a></li>
+    <li><a href="#history">Lịch sử và quyết định</a></li>
+    <li><a href="#limits">Giới hạn đã biết</a></li>
+    <li><a href="#start">Bắt đầu đọc từ đâu</a></li>
+  </ol>
+</aside>
+
+<main>
+<header class="hero">
+  <h1>maintainability-lens, giải thích cho người mới</h1>
+  <p class="lead">Một plugin cho Claude Code cho bạn biết một dự án Python dễ bảo trì đến mức nào,
+  lần lượt theo từng Characteristic của ISO/IEC 25010. Plugin tự đo code mà không cần LLM. Claude
+  đọc phần code mà các con số đó chỉ ra và đưa ra một Verdict, kèm Evidence.</p>
+  <div class="note"><b>Về thuật ngữ:</b> các từ viết hoa như Characteristic, Measure, Rating,
+  Verdict, Evidence, Finding… được giữ nguyên tiếng Anh, vì code, tài liệu và output của tool dùng
+  đúng các từ này. Mục <a href="#words">2</a> giải thích từng từ bằng tiếng Việt.</div>
+</header>
+
+<!-- 1 -->
+<section id="minute">
+  <h2>Tóm tắt trong một phút</h2>
+  <p class="kicker">Vấn đề, ý tưởng, và bạn nhận được gì.</p>
+
+  <div class="grid g3">
+    <div class="card">
+      <h4>Vấn đề</h4>
+      <p>Hỏi một LLM "code này có dễ bảo trì không?" cho ra câu trả lời không đáng tin. Trong các
+      nghiên cứu đã công bố, đánh giá của LLM về độ dễ đọc của code Python gần như không khớp với
+      đánh giá của con người. Cùng một prompt có thể trả lời khác ở Run tiếp theo. Chỉ cần nói với
+      model "code này đã qua phân tích tĩnh" là câu trả lời có thể bị lật ngược.</p>
+    </div>
+    <div class="card">
+      <h4>Ý tưởng</h4>
+      <p>Chia đôi công việc. <b>Code</b> tính các con số (Measure) và chuyển chúng thành Rating
+      bằng các ngưỡng cố định, có trích nguồn. <b>Claude</b> đọc phần code mà các con số đó chỉ
+      ra và quyết định Verdict trong khi có Rating trong tay. Claude phải trích Evidence dưới dạng
+      file và dòng.</p>
+    </div>
+    <div class="card">
+      <h4>Bạn nhận được gì</h4>
+      <p>Với mỗi đặc tính <i>modularity, reusability, analysability, modifiability,
+      testability</i>: một Verdict <code>pass</code> / <code>fail</code> / <code>unknown</code>,
+      Evidence, và một rationale (lập luận) nêu tên các Measure và Rating đứng sau nó. Plugin
+      cũng có thể review một nhánh trước khi merge, và cảnh báo Claude khi một lần sửa làm một hàm
+      tệ đi nhiều.</p>
+    </div>
+  </div>
+
+  <div class="pipeline" aria-label="Ý tưởng cốt lõi dưới dạng một pipeline">
+    <div class="step code"><div class="who"><span class="tag code">code</span></div><b>Measures</b><span>độ phức tạp, kích thước, tham số, trùng lặp, fan-in</span></div>
+    <div class="arrow">→</div>
+    <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>Risk profiles</b><span>tỷ lệ dòng code nằm trong mỗi band rủi ro</span></div>
+    <div class="arrow">→</div>
+    <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>Ratings</b><span><code>++</code> … <code>--</code> cho mỗi System property và mỗi Characteristic</span></div>
+    <div class="arrow">→</div>
+    <div class="step llm"><div class="who"><span class="tag llm">Claude</span></div><b>Findings</b><span>Verdict + Evidence + rationale cho mỗi Characteristic</span></div>
+  </div>
+
+  <div class="note"><b>Quy tắc duy nhất cần nhớ:</b> các con số đến từ code của chúng tôi và không
+  bao giờ do LLM bịa ra. Verdict đến từ Claude, và Claude phải đọc code rồi giải thích lý do.
+  Rating hỗ trợ cho Verdict nhưng không bao giờ thay thế nó.</div>
+</section>
+
+<!-- 2 -->
+<section id="words">
+  <h2>Các thuật ngữ</h2>
+  <p class="kicker">Dự án dùng một bộ từ vựng cố định (<code>GLOSSARY.md</code>) trong code, tài
+  liệu, commit và issue. Hãy học các từ này trước; mọi thứ khác đều xây trên chúng.</p>
+
+  <dl class="glossary">
+    <dt>Characteristic<small>đặc tính</small></dt>
+    <dd>Một trong năm đặc tính con (sub-characteristic) về khả năng bảo trì của ISO/IEC 25010:
+      modularity (tính mô-đun), reusability (khả năng tái sử dụng), analysability (khả năng phân
+      tích), modifiability (khả năng sửa đổi), testability (khả năng kiểm thử).
+      <small>Không dùng "metric", "criterion", "quality attribute".</small></dd>
+    <dt>Measure<small>phép đo</small></dt>
+    <dd>Một con số được tính từ code, kèm file và khoảng dòng mà nó áp dụng. Ví dụ: cyclomatic
+      complexity (độ phức tạp chu trình) của một hàm. Do code của chúng tôi tính, không bao giờ do
+      LLM. Cái mà SonarQube gọi là "metric" thì ở đây là Measure.
+      <small>Không dùng "metric", "score", "statistic".</small></dd>
+    <dt>System property<small>thuộc tính hệ thống</small></dt>
+    <dd>Một trong các thuộc tính của SIG được chấm Rating từ các Measure: duplication (trùng lặp),
+      unit size (kích thước unit), unit complexity (độ phức tạp unit), unit interfacing (giao diện
+      unit, tức số tham số), module coupling (liên kết giữa các module), component independence
+      (tính độc lập của thành phần), component entanglement (độ rối giữa các thành phần). Một
+      <i>unit</i> là một hàm hoặc một phương thức (method).
+      <small>Không dùng "factor", "dimension", "aspect".</small></dd>
+    <dt>Risk profile<small>hồ sơ rủi ro</small></dt>
+    <dd>Với một System property, tỷ lệ dòng code production nằm trong mỗi band rủi ro (low – thấp,
+      moderate – trung bình, high – cao, very high – rất cao).
+      <small>Không dùng "distribution", "histogram".</small></dd>
+    <dt>Rating<small>mức xếp hạng</small></dt>
+    <dd><code>++</code>, <code>+</code>, <code>o</code>, <code>-</code> hoặc <code>--</code>,
+      cho một System property hoặc một Characteristic. Do code của chúng tôi tính từ Risk profile
+      và các ngưỡng cố định.
+      <small>Không dùng "score", "grade", "stars", "rank". Không bao giờ nói "SIG stars"; không bao giờ tự nhận là đã được chứng nhận.</small></dd>
+    <dt>Verdict<small>kết luận</small></dt>
+    <dd><code>pass</code> (đạt), <code>fail</code> (không đạt) hoặc <code>unknown</code> (không
+      rõ) cho một Characteristic.
+      <small>Không dùng "result", "answer", "outcome", "label".</small></dd>
+    <dt>Evidence<small>bằng chứng</small></dt>
+    <dd>Một file và khoảng dòng, có thể kèm một đoạn trích code, dùng để chứng minh cho một Verdict.
+      <small>Không dùng "citation", "reference", "proof".</small></dd>
+    <dt>Finding<small>nhận định</small></dt>
+    <dd>Một Verdict cho một Characteristic, kèm Evidence và rationale. Một <code>pass</code> hoặc
+      <code>fail</code> bắt buộc phải trích Evidence.</dd>
+    <dt>Evaluation set<small>tập đánh giá</small></dt>
+    <dd>30 file Python, mỗi file ở một commit cố định, được cả con người lẫn tool đánh giá để có
+      thể so sánh hai bên.</dd>
+    <dt>Calibration set<small>tập hiệu chỉnh</small></dt>
+    <dd>100 dự án Python mà Risk profile của chúng đặt ra các ngưỡng Rating cho những System
+      property không có bảng đã công bố. Không dự án nào nằm trong cả hai tập.</dd>
+    <dt>Rater<small>người chấm</small></dt>
+    <dd>Một thành viên trong nhóm tự tay đưa ra Verdict cho Evaluation set, không được xem output
+      của tool và của các Rater khác. Sự đồng thuận (consensus) của họ là thước đo để chấm điểm
+      tool.</dd>
+    <dt>Approach<small>cách tiếp cận</small></dt>
+    <dd>Một cách tạo ra Verdict trên Evaluation set: chỉ dựa vào kích thước (size only), chỉ dựa
+      vào Rating (Ratings only), skill của Claude Code, hoặc agent DeepAgents (đã bị gỡ bỏ).</dd>
+    <dt>Run<small>lượt chạy</small></dt>
+    <dd>Một lần đánh giá một file bởi một Approach. Chạy lặp lại để đo độ ổn định.</dd>
+  </dl>
+</section>
+
+<!-- 3 -->
+<section id="use">
+  <h2>Người dùng sử dụng thế nào</h2>
+  <p class="kicker">Cài đặt một lần, sau đó dùng một trong ba lối vào.</p>
+
+<pre><code># cần có uv trong PATH
+claude plugin marketplace add Group-Project-USTH/group-project
+claude plugin install maintainability-lens@maintainability-lens</code></pre>
+
+  <div class="grid g3">
+    <div class="card">
+      <h4><code>/maintainability-lens:evaluate</code></h4>
+      <p><span class="tag llm">skill</span> Hoặc chỉ cần hỏi "dự án này dễ bảo trì đến đâu?".
+      Claude chấm Rating cho dự án, đọc phần code rủi ro nhất và đưa ra một Finding cho mỗi
+      Characteristic. Bạn có thể chỉ định một file hoặc một Characteristic.</p>
+    </div>
+    <div class="card">
+      <h4><code>/maintainability-lens:review [base]</code></h4>
+      <p><span class="tag llm">skill</span> Trước khi merge: so sánh dự án hiện tại với một base
+      trong git (mặc định <code>origin/main</code>), rồi đọc mọi hàm đã chuyển sang một band rủi
+      ro tệ hơn và cho biết có đáng sửa hay không.</p>
+    </div>
+    <div class="card">
+      <h4>Kiểm tra mỗi lần sửa (tự động)</h4>
+      <p><span class="tag code">hook</span> Mỗi khi Claude sửa hoặc ghi một file Python, plugin
+      đo file đó. Nó chỉ báo cho Claude nếu một hàm chuyển vào band rủi ro <i>high</i> (cao) hoặc
+      <i>very high</i> (rất cao). Không dùng LLM, không bao giờ chặn. Tắt bằng tùy chọn
+      <code>check_edits</code> của plugin (<code>claude plugin configure</code>).</p>
+    </div>
+  </div>
+
+  <h3>Một Finding trông như thế nào</h3>
+<pre><code>{
+  "characteristic": "analysability",
+  "verdict": "fail",
+  "evidence": [
+    {"file": "app.py", "line_start": 6, "line_end": 25, "snippet": "def process_order(order):"}
+  ],
+  "rationale": "Analysability is rated o: duplication ++ (Heitlager 2007) and unit size --
+                (calibrated on 100 Python projects), since 90% of the code is in process_order,
+                19 lines that mix validation, pricing, persistence and output; ..."
+}</code></pre>
+  <p>Rationale nói: Analysability được chấm <code>o</code> vì duplication <code>++</code> nhưng
+  unit size <code>--</code>, do 90% code nằm trong <code>process_order</code>, một hàm 19 dòng trộn
+  lẫn kiểm tra dữ liệu, tính giá, lưu trữ và in output.</p>
+</section>
+
+<!-- 4 -->
+<section id="architecture">
+  <h2>Kiến trúc</h2>
+  <p class="kicker">Claude Code là vòng lặp LLM. Plugin bổ sung các chỉ dẫn (skill), một hook, và
+  một MCP server chạy cục bộ làm toàn bộ việc đo đạc.</p>
+
+  <div class="arch">
+  <svg viewBox="0 0 900 560" role="img" aria-label="Sơ đồ kiến trúc: Claude Code cùng các skill và hook của plugin giao tiếp với một MCP server cục bộ, server này gọi các package measures và ratings">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+    </defs>
+
+    <!-- user -->
+    <rect x="20" y="20" width="160" height="56" rx="10" class="box-plain"/>
+    <text x="100" y="45" text-anchor="middle" font-weight="700" font-size="15">Bạn</text>
+    <text x="100" y="63" text-anchor="middle" font-size="11" class="muted">hỏi, hoặc /evaluate, /review</text>
+
+    <!-- claude code -->
+    <rect x="230" y="10" width="650" height="190" rx="12" class="box-cc"/>
+    <text x="250" y="34" font-weight="700" font-size="15">Claude Code</text>
+    <text x="250" y="52" font-size="12" class="muted">LLM: đọc code, gọi tool, viết các Finding</text>
+
+    <rect x="250" y="70" width="190" height="112" rx="10" class="box-llm"/>
+    <text x="345" y="94" text-anchor="middle" font-weight="700" font-size="14">Skill</text>
+    <text x="345" y="114" text-anchor="middle" font-size="12">plugin/skills/evaluate</text>
+    <text x="345" y="132" text-anchor="middle" font-size="12">plugin/skills/review</text>
+    <text x="345" y="158" text-anchor="middle" font-size="11" class="muted">chỉ dẫn từng bước</text>
+    <text x="345" y="172" text-anchor="middle" font-size="11" class="muted">để Claude làm theo</text>
+
+    <rect x="460" y="70" width="190" height="112" rx="10" class="box-code"/>
+    <text x="555" y="94" text-anchor="middle" font-weight="700" font-size="14">Hook PostToolUse</text>
+    <text x="555" y="114" text-anchor="middle" font-size="12">plugin/hooks/hooks.json</text>
+    <text x="555" y="132" text-anchor="middle" font-size="12">khi Edit | Write</text>
+    <text x="555" y="158" text-anchor="middle" font-size="11" class="muted">chạy `maintainability-lens</text>
+    <text x="555" y="172" text-anchor="middle" font-size="11" class="muted">edit-hook` (không LLM)</text>
+
+    <rect x="670" y="70" width="190" height="112" rx="10" class="box"/>
+    <text x="765" y="94" text-anchor="middle" font-weight="700" font-size="14">Tool có sẵn</text>
+    <text x="765" y="114" text-anchor="middle" font-size="12">Read, Grep, Glob, Bash</text>
+    <text x="765" y="132" text-anchor="middle" font-size="12">(git show, …)</text>
+    <text x="765" y="158" text-anchor="middle" font-size="11" class="muted">Claude đọc phần code</text>
+    <text x="765" y="172" text-anchor="middle" font-size="11" class="muted">đằng sau mỗi Measure</text>
+
+    <path d="M180,48 L228,48" class="line" marker-end="url(#ah)"/>
+
+    <!-- MCP server -->
+    <rect x="230" y="250" width="420" height="80" rx="12" class="box"/>
+    <text x="440" y="276" text-anchor="middle" font-weight="700" font-size="15">MCP server · mcp_server.py (stdio)</text>
+    <text x="440" y="296" text-anchor="middle" font-size="12">rate_project · profile_file · rate_changes · measure_project</text>
+    <text x="440" y="316" text-anchor="middle" font-size="11" class="muted">khởi động: uvx --from ${CLAUDE_PLUGIN_ROOT}/backend maintainability-lens mcp</text>
+
+    <path d="M345,182 L345,248" class="line" marker-end="url(#ah)"/>
+    <text x="352" y="222" font-size="11" class="muted">gọi tool MCP</text>
+
+    <!-- packages -->
+    <rect x="230" y="380" width="200" height="96" rx="10" class="box-code"/>
+    <text x="330" y="404" text-anchor="middle" font-weight="700" font-size="14">measures/</text>
+    <text x="330" y="424" text-anchor="middle" font-size="12">ast, lizard, complexipy,</text>
+    <text x="330" y="440" text-anchor="middle" font-size="12">trùng lặp, fan-in, git</text>
+    <text x="330" y="462" text-anchor="middle" font-size="11" class="muted">→ ProjectMeasures</text>
+
+    <rect x="450" y="380" width="200" height="96" rx="10" class="box-rate"/>
+    <text x="550" y="404" text-anchor="middle" font-weight="700" font-size="14">ratings/</text>
+    <text x="550" y="424" text-anchor="middle" font-size="12">Risk profile, bảng Rating,</text>
+    <text x="550" y="440" text-anchor="middle" font-size="12">ánh xạ sang Characteristic</text>
+    <text x="550" y="462" text-anchor="middle" font-size="11" class="muted">→ ProjectRatings, RatingChanges</text>
+
+    <path d="M380,330 L340,378" class="line" marker-end="url(#ah)"/>
+    <path d="M500,330 L540,378" class="line" marker-end="url(#ah)"/>
+    <path d="M450,428 L432,428" class="line" marker-end="url(#ah)"/>
+
+    <path d="M555,182 C555,220 700,240 700,300 C700,360 700,420 652,428" class="line dash" marker-end="url(#ah)"/>
+    <text x="708" y="300" font-size="11" class="muted">hook đo một file</text>
+    <text x="708" y="314" font-size="11" class="muted">và xếp band các hàm của nó</text>
+
+    <!-- schemas -->
+    <rect x="230" y="500" width="420" height="44" rx="10" class="box-plain"/>
+    <text x="440" y="527" text-anchor="middle" font-weight="700" font-size="12">schemas.py: kiểu dữ liệu dùng chung (Measure, Rating, Finding, …)</text>
+
+    <!-- evaluation side -->
+    <rect x="20" y="250" width="180" height="226" rx="12" class="box-plain"/>
+    <text x="110" y="276" text-anchor="middle" font-weight="700" font-size="14">evaluation/</text>
+    <text x="110" y="296" text-anchor="middle" font-size="12">harness offline (chỉ CLI)</text>
+    <text x="110" y="326" text-anchor="middle" font-size="12">checkout Evaluation set</text>
+    <text x="110" y="344" text-anchor="middle" font-size="12">Approach → Finding</text>
+    <text x="110" y="362" text-anchor="middle" font-size="12">Verdict của Rater, điểm</text>
+    <text x="110" y="380" text-anchor="middle" font-size="12">hiệu chỉnh Rating</text>
+    <text x="110" y="410" text-anchor="middle" font-size="11" class="muted">chạy `claude -p` cho</text>
+    <text x="110" y="424" text-anchor="middle" font-size="11" class="muted">Approach skill</text>
+    <path d="M200,420 L228,420" class="line" marker-end="url(#ah)"/>
+  </svg>
+  </div>
+
+  <h3>Ba tầng, và hướng của các import</h3>
+<pre><code>cli, mcp_server, edit_hook  ──>  evaluation  ──>  measures, ratings  ──>  schemas</code></pre>
+  <p>Import chỉ trỏ xuống dưới; không có vòng lặp. Các adapter ở tầng trên (<code>cli.py</code>,
+  <code>mcp_server.py</code>, <code>edit_hook.py</code>) chỉ chuyển đổi input và output; phần việc
+  thật nằm trong <code>measures/</code> và <code>ratings/</code>. Mỗi package công bố API public
+  của nó trong <code>__init__.py</code>.</p>
+
+  <div class="grid g2">
+    <div class="card"><h4>Mỗi hệ thống bên ngoài có đúng một adapter</h4>
+      <p><b>Lịch sử git</b> chỉ được đọc trong <code>measures/commit_measures.py</code>; checkout
+      của Evaluation set chỉ trong <code>evaluation/evaluation_set.py</code>; CLI
+      <code>claude</code> chỉ trong <code>evaluation/claude_code_skill.py</code>.</p></div>
+    <div class="card"><h4>Không có setting, không có biến môi trường</h4>
+      <p>Mọi input đều đến dưới dạng flag CLI hoặc tham số của tool MCP. Tùy chọn duy nhất của
+      người dùng là công tắc <code>check_edits</code> của plugin, được truyền cho hook dưới dạng
+      <code>--enabled</code>.</p></div>
+    <div class="card"><h4>Vì sao thư mục gốc của repo chính là plugin</h4>
+      <p>Khi cài, Claude Code chỉ sao chép thư mục plugin, và đường dẫn trong plugin không thể trỏ
+      ra ngoài nó. Đặt <code>backend/</code> bên trong plugin giúp MCP server chạy từ bản đã cài
+      bằng <code>uvx --from ${CLAUDE_PLUGIN_ROOT}/backend</code>.</p></div>
+    <div class="card"><h4>Nhanh sau lần gọi đầu tiên</h4>
+      <p>Server cache Measure của 4 dự án gần nhất. Nó chỉ đo lại khi một file Python được thêm,
+      xóa hoặc thay đổi (dựa trên thời gian sửa đổi và kích thước file). Trên youtube-dl: khoảng
+      14 giây lần đầu, sau đó khoảng 0,15 giây.</p></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="pipeline">
+  <h2>Từ code đến Rating</h2>
+  <p class="kicker">Nửa tất định (deterministic), từng bước một. Mọi thứ ở đây đều là Python thuần
+  với các hằng số cố định; chạy hai lần sẽ cho cùng một câu trả lời.</p>
+
+  <h3>Bước 1 · Tìm các file</h3>
+  <p><code>measure_project()</code> trong <code>measures/project_measures.py</code> duyệt thư mục
+  đích và thu thập các file <code>.py</code>. Nó bỏ qua các thư mục bắt đầu bằng dấu chấm,
+  <code>venv</code>, <code>__pycache__</code>, <code>node_modules</code>,
+  <code>site-packages</code>, mọi thư mục chứa file <code>pyvenv.cfg</code>, và thư mục
+  <code>build/</code> ở cấp cao nhất. Mỗi file chỉ được parse một lần
+  (<code>parsed_file.py</code>); những file không parse được sẽ được báo cáo trong
+  <code>unparsed_files</code>, không bao giờ bị âm thầm bỏ qua.</p>
+  <p><b>Production hay test?</b> <code>test_*.py</code>, <code>*_test.py</code>,
+  <code>conftest.py</code> và mọi thứ nằm dưới <code>test/</code> hoặc <code>tests/</code> là code
+  test. Code test vẫn được đo, nhưng bị loại khỏi mọi Rating.</p>
+
+  <h3>Bước 2 · Đo</h3>
+  <table>
+    <tr><th>Measure</th><th>Áp dụng cho</th><th>Cách tính</th><th>Module</th></tr>
+    <tr><td><code>function_lines_of_code</code></td><td>hàm</td><td>số dòng code, không tính dòng trống, comment và docstring</td><td><code>function_measures.py</code> (lizard)</td></tr>
+    <tr><td><code>cyclomatic_complexity</code></td><td>hàm</td><td>McCabe, theo định nghĩa của lizard</td><td><code>function_measures.py</code> (lizard)</td></tr>
+    <tr><td><code>cognitive_complexity</code></td><td>hàm</td><td>chỉ báo cáo, không chấm Rating</td><td><code>cognitive_complexity.py</code> (complexipy)</td></tr>
+    <tr><td><code>parameter_count</code></td><td>hàm</td><td>số tham số, không tính <code>self</code>/<code>cls</code></td><td><code>unit_interfacing.py</code></td></tr>
+    <tr><td><code>file_lines_of_code</code></td><td>file</td><td>volume (khối lượng code): chỉ báo cáo, không chấm Rating</td><td><code>file_volume.py</code></td></tr>
+    <tr><td><code>duplicated_lines</code></td><td>file</td><td>các dòng nằm trong bất kỳ khối ≥ 6 dòng nào xuất hiện lại ở chỗ khác, bỏ qua thụt lề (định nghĩa của SIG). Code production và code test được so sánh riêng với nhau.</td><td><code>duplication.py</code></td></tr>
+    <tr><td><code>file_fan_in</code></td><td>file</td><td>có bao nhiêu file production import file này. Import được phân giải giống cách Python làm, kể cả layout <code>src</code> và các thư mục không có <code>__init__.py</code>.</td><td><code>module_coupling.py</code></td></tr>
+  </table>
+  <p>Các unit (hàm và phương thức, với tên đầy đủ như <code>Cart.add</code> hoặc
+  <code>outer.inner</code>) được lấy từ module <code>ast</code> của Python trong
+  <code>python_units.py</code>. Số liệu của từng tool được gắn vào đúng các unit đó, nên lizard
+  và complexipy thống nhất với nhau thế nào là một "hàm".</p>
+
+  <h3>Bước 3 · Xếp mỗi unit hoặc file vào band, tạo Risk profile</h3>
+  <p>Mỗi hàm (hoặc, với module coupling, mỗi file) cộng số dòng code của nó vào band mà Measure
+  của nó rơi vào. Các band là <b>giới hạn trên, tính cả giá trị biên</b>:</p>
+  <table>
+    <tr><th>System property</th><th>Xếp band theo</th><th class="num">low ≤</th><th class="num">moderate ≤</th><th class="num">high ≤</th><th>very high</th><th>Nguồn</th></tr>
+    <tr><td>Unit size</td><td>số dòng code của hàm</td><td class="num">15</td><td class="num">30</td><td class="num">60</td><td>&gt; 60</td><td>SIG/TÜV NORD Guidance for Producers V18.1 (2026)</td></tr>
+    <tr><td>Unit complexity</td><td>cyclomatic complexity</td><td class="num">10</td><td class="num">20</td><td class="num">50</td><td>&gt; 50</td><td>Heitlager, Kuipers &amp; Visser 2007</td></tr>
+    <tr><td>Unit interfacing</td><td>số tham số</td><td class="num">2</td><td class="num">4</td><td class="num">6</td><td>&gt; 6</td><td>V18.1 (2026)</td></tr>
+    <tr><td>Module coupling</td><td>fan-in của file</td><td class="num">3</td><td class="num">5</td><td class="num">10</td><td>&gt; 10</td><td>Calibration set của chúng tôi (theo phương pháp Alves, Ypma &amp; Visser 2010)</td></tr>
+  </table>
+  <p>Khi đó, một Risk profile đơn giản là: <i>"trong tất cả dòng code production, x% là low,
+  y% moderate, z% high, w% very high"</i>.</p>
+
+  <h3>Bước 4 · Chấm Rating cho mỗi System property</h3>
+  <p>Risk profile được so với một bảng, bắt đầu từ Rating tốt nhất; dòng đầu tiên mà nó thỏa mãn
+  sẽ thắng. Nếu không thỏa dòng nào, Rating là <span class="rating r-mm">--</span>.</p>
+
+  <div class="grid g2">
+  <div>
+  <table>
+    <tr><th colspan="4">Unit complexity · Heitlager et al. 2007 (% LOC tối đa cho mỗi band, mỗi band xét riêng)</th></tr>
+    <tr><th>Rating</th><th class="num">moderate</th><th class="num">high</th><th class="num">very high</th></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td class="num">25</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><td><span class="rating">+</span></td><td class="num">30</td><td class="num">5</td><td class="num">0</td></tr>
+    <tr><td><span class="rating">o</span></td><td class="num">40</td><td class="num">10</td><td class="num">0</td></tr>
+    <tr><td><span class="rating">-</span></td><td class="num">50</td><td class="num">15</td><td class="num">5</td></tr>
+  </table>
+  </div>
+  <div>
+  <table>
+    <tr><th colspan="2">Duplication · Heitlager et al. 2007</th></tr>
+    <tr><th>Rating</th><th class="num">% LOC production bị trùng lặp tối đa</th></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td class="num">3</td></tr>
+    <tr><td><span class="rating">+</span></td><td class="num">5</td></tr>
+    <tr><td><span class="rating">o</span></td><td class="num">10</td></tr>
+    <tr><td><span class="rating">-</span></td><td class="num">20</td></tr>
+  </table>
+  </div>
+  </div>
+
+  <table>
+    <tr><th colspan="4">Hiệu chỉnh trên 100 dự án Python (% LOC tối đa, <b>cộng dồn</b>: moderate trở lên / high trở lên / very high)</th></tr>
+    <tr><th>Rating</th><th>Unit size</th><th>Unit interfacing</th><th>Module coupling</th></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td>31,1 / 9,3 / 0,0</td><td>16,4 / 2,1 / 0,0</td><td>0,0 / 0,0 / 0,0</td></tr>
+    <tr><td><span class="rating">+</span></td><td>54,8 / 27,8 / 9,3</td><td>32,1 / 12,7 / 6,4</td><td>23,7 / 16,5 / 3,5</td></tr>
+    <tr><td><span class="rating">o</span></td><td>66,4 / 43,5 / 21,3</td><td>40,9 / 22,7 / 11,9</td><td>39,0 / 30,3 / 15,0</td></tr>
+    <tr><td><span class="rating">-</span></td><td>78,7 / 63,2 / 37,8</td><td>62,1 / 38,5 / 30,7</td><td>62,1 / 52,1 / 29,7</td></tr>
+  </table>
+  <p>Mỗi ngưỡng là một hằng số có tên trong <code>ratings/</code>, kèm comment trích nguồn và số
+  trang. Vì sao một số bảng là "hiệu chỉnh" được giải thích ở
+  <a href="#calibration">Các ngưỡng đến từ đâu</a>.</p>
+
+  <h3>Bước 5 · Chấm Rating cho mỗi Characteristic</h3>
+  <p>Mỗi Characteristic được gắn với một số System property (theo ma trận trong tiêu chí SIG/TÜV
+  NORD V18.0). Rating của nó là <b>trung bình với trọng số bằng nhau</b> của các property được gắn
+  và đã được chấm Rating: <code>++</code>=2 … <code>--</code>=−2, nửa được làm tròn lên.</p>
+  <table class="matrix">
+    <tr><th>Characteristic</th><th>Duplication</th><th>Unit size</th><th>Unit complexity</th><th>Unit interfacing</th><th>Module coupling</th><th>Component independence</th><th>Component entanglement</th></tr>
+    <tr><td>Modularity</td><td></td><td></td><td></td><td></td><td><span class="dot"></span></td><td><span class="dot missing"></span></td><td><span class="dot missing"></span></td></tr>
+    <tr><td>Reusability</td><td></td><td><span class="dot"></span></td><td></td><td><span class="dot"></span></td><td></td><td></td><td></td></tr>
+    <tr><td>Analysability</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Modifiability</td><td><span class="dot"></span></td><td></td><td><span class="dot"></span></td><td></td><td><span class="dot"></span></td><td></td><td></td></tr>
+    <tr><td>Testability</td><td></td><td></td><td><span class="dot"></span></td><td></td><td></td><td><span class="dot missing"></span></td><td></td></tr>
+  </table>
+  <p><span class="dot"></span> đã chấm Rating &nbsp; <span class="dot missing"></span> chưa đo
+  được. Component independence và entanglement cần một mô hình kiến trúc, mà chúng tôi không xây
+  dựng. Vì vậy <b>modularity và testability chỉ có Rating một phần (partial)</b>:
+  <code>is_partial: true</code>, và <code>missing</code> liệt kê những gì bị bỏ ra. Claude được
+  dặn hãy đánh giá những phần đó từ code, hoặc nói rõ là chưa đánh giá.</p>
+</section>
+
+<!-- 6 -->
+<section id="example">
+  <h2>Một ví dụ cụ thể</h2>
+  <p class="kicker">Output thật từ <code>backend/tests/fixtures/sample_project</code>, một ứng dụng
+  xử lý đơn hàng nhỏ, cố tình viết lộn xộn.</p>
+
+<pre><code><span class="c"># app.py (trích đoạn)</span>
+def process_order(order):
+    # Validation, pricing, persistence and output are all mixed in one function.
+    if not order.get("items"):
+        raise ValueError("empty order")
+    total = 0
+    for item in order["items"]:
+        ...                       <span class="c"># 19 dòng code, cyclomatic complexity 7</span>
+    with open("orders.log", "a") as log:
+        log.write(f"{order['id']},{total}\n")
+    print("Order", order["id"], "total", format_money(total))
+    return total</code></pre>
+  <p>(Comment trong code gốc nói: kiểm tra dữ liệu, tính giá, lưu trữ và in output đều bị trộn
+  trong một hàm.)</p>
+
+  <div class="grid g2">
+    <div>
+      <table>
+        <tr><th>Risk profile (LOC production)</th><th class="num">low</th><th class="num">mod.</th><th class="num">high</th><th class="num">v. high</th></tr>
+        <tr><td>Unit size</td><td class="num">2</td><td class="num">19</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Unit complexity</td><td class="num">21</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Unit interfacing</td><td class="num">21</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Module coupling</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+      </table>
+      <p style="font-size:.9rem">22 dòng code production, 3 dòng code test, 0% trùng lặp.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>System property</th><th>Rating</th></tr>
+        <tr><td>Unit size</td><td><span class="rating r-mm">--</span> 90% code ở mức moderate trở lên, &gt; 78,7</td></tr>
+        <tr><td>Unit complexity</td><td><span class="rating r-pp">++</span></td></tr>
+        <tr><td>Unit interfacing</td><td><span class="rating r-pp">++</span></td></tr>
+        <tr><td>Duplication</td><td><span class="rating r-pp">++</span></td></tr>
+        <tr><td>Module coupling</td><td><span class="rating r-pp">++</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Characteristic</th><th>Trung bình của</th><th>Rating</th></tr>
+    <tr><td>Modularity</td><td>module coupling ++ (partial: thiếu component independence, entanglement)</td><td><span class="rating r-pp">++</span> partial</td></tr>
+    <tr><td>Reusability</td><td>unit size -- , unit interfacing ++ → (−2 + 2) / 2 = 0</td><td><span class="rating">o</span></td></tr>
+    <tr><td>Analysability</td><td>duplication ++ , unit size -- → 0</td><td><span class="rating">o</span></td></tr>
+    <tr><td>Modifiability</td><td>duplication ++ , unit complexity ++ , module coupling ++</td><td><span class="rating r-pp">++</span></td></tr>
+    <tr><td>Testability</td><td>unit complexity ++ (partial: thiếu component independence)</td><td><span class="rating r-pp">++</span> partial</td></tr>
+  </table>
+
+  <div class="note warn"><b>Đây là chỗ Claude chứng tỏ giá trị của mình.</b> Testability ở đây
+  được chấm <code>++</code>, nhưng <code>process_order</code> ghi vào <code>orders.log</code> và
+  in ra stdout. Muốn test nó một cách độc lập thì cần một thư mục tạm và phải bắt lại output. Skill
+  cho phép Claude đưa ra Verdict ngược với Rating, nhưng chỉ khi nói rõ lý do và trích các dòng đã
+  đọc. Đó chính là ý nghĩa của câu "Rating hỗ trợ Verdict, chứ không thay thế nó".</div>
+</section>
+
+<!-- 7 -->
+<section id="tools">
+  <h2>Bốn tool MCP</h2>
+  <p class="kicker">Những gì server cung cấp cho Claude (<code>backend/src/maintainability_lens/mcp_server.py</code>).
+  <code>target</code> luôn là đường dẫn tuyệt đối tới một thư mục.</p>
+
+  <table>
+    <tr><th>Tool</th><th>Input</th><th>Trả về</th><th>Dùng bởi</th></tr>
+    <tr><td><code>rate_project</code></td><td><code>target</code></td>
+      <td>một Rating cho mỗi Characteristic (kèm <code>is_partial</code>, <code>rated_from</code>,
+      <code>missing</code>) và cho mỗi System property (kèm nguồn của ngưỡng); các Risk profile;
+      LOC production và test; % trùng lặp; các file có nhiều dòng trùng lặp nhất và có fan-in cao
+      nhất; <code>unparsed_files</code>.</td><td>skill evaluate</td></tr>
+    <tr><td><code>profile_file</code></td><td><code>target</code>, <code>file</code></td>
+      <td>Risk profile của một file, mỗi hàm nằm ngoài band low kèm Measure và band của nó, LOC
+      của file, số dòng trùng lặp, fan-in và band fan-in, cùng với các Rating của dự án để làm bối
+      cảnh. Không có Rating riêng: một file có quá ít hàm để chấm Rating.</td><td>skill evaluate (một file)</td></tr>
+    <tr><td><code>rate_changes</code></td><td><code>target</code>, <code>base</code> (mặc định <code>HEAD</code>)</td>
+      <td>Rating trước và sau; % trùng lặp trước và sau; các file Python đã thay đổi;
+      <code>worsened_units</code> và <code>improved_units</code> (các hàm đã đổi band);
+      <code>removed_units</code> (đã bị xóa, đổi tên hoặc di chuyển); <code>worsened_fan_in_files</code>.</td><td>skill review</td></tr>
+    <tr><td><code>measure_project</code></td><td><code>target</code>, <code>function_limit</code>=20, <code>file</code>?</td>
+      <td>Mọi Measure của <i>n</i> hàm có cyclomatic complexity cao nhất, số hàm đã đo,
+      <code>unparsed_files</code>.</td><td>skill evaluate</td></tr>
+  </table>
+
+  <h3>Skill evaluate bảo Claude làm gì</h3>
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p>Gọi <code>rate_project</code> (hoặc <code>profile_file</code> nếu chỉ đánh giá một file).</p></div>
+    <div class="n">2</div><div class="t"><p>Gọi <code>measure_project</code> để lấy các hàm phức tạp nhất.</p></div>
+    <div class="n">3</div><div class="t"><p>Đọc phần code đằng sau chúng: các hàm đó, các file trùng lặp nhiều nhất, các file có fan-in cao nhất. Với một file: đọc toàn bộ file, cộng với những gì nó import và những file import nó.</p></div>
+    <div class="n">4</div><div class="t"><p>Quyết định từng Verdict với Rating trong tay. Chỉ <code>pass</code>/<code>fail</code> khi Measure và code đều ủng hộ, kèm trích Evidence và nêu tên Measure, giá trị và nguồn của ngưỡng. Nếu không thì <code>unknown</code>, vì như vậy tốt hơn là đoán. Bỏ qua những gì người dùng hoặc comment trong code tự nhận về chất lượng.</p></div>
+    <div class="n">5</div><div class="t"><p>Báo cáo mỗi Finding dưới dạng JSON kèm một câu giải thích bằng lời thường, và liệt kê <code>unparsed_files</code>.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="hook">
+  <h2>Kiểm tra mỗi lần sửa (hook)</h2>
+  <p class="kicker">Một tấm lưới an toàn rẻ và im lặng trong lúc Claude viết code. Mã nguồn: <code>edit_hook.py</code>.</p>
+
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p>Claude chạy <code>Edit</code> hoặc <code>Write</code>. Claude Code kích hoạt hook <b>PostToolUse</b> và truyền JSON vào <code>maintainability-lens edit-hook</code> qua stdin.</p></div>
+    <div class="n">2</div><div class="t"><p>Bỏ qua mọi thứ không phải code production Python, hoặc không parse được.</p></div>
+    <div class="n">3</div><div class="t"><p>Đo file ở trạng thái hiện tại. Lấy file <b>trước</b> khi sửa: Claude Code gửi nó trong <code>tool_response.originalFile</code> (không có trong tài liệu chính thức, nhưng thực tế có mặt). Một file mới tạo được coi là rỗng trước khi sửa. Nếu thiếu trường này, một <code>Edit</code> được hoàn tác bằng cách đặt <code>old_string</code> trở lại. Một <code>Write</code> không có trường này thì bị bỏ qua.</p></div>
+    <div class="n">4</div><div class="t"><p>So sánh band của unit size, unit complexity và unit interfacing. Chỉ báo các hàm đã chuyển sang một band <b>tệ hơn</b> và band đó là <b>high hoặc very high</b>. Những vấn đề đã có sẵn từ trước sẽ không bị nhắc lại.</p></div>
+    <div class="n">5</div><div class="t"><p>Nếu có gì cần nói, nó được gửi lại cho Claude dưới dạng <code>additionalContext</code>, nằm cạnh kết quả của tool. Nếu không thì im lặng. Nó không bao giờ chặn lần sửa và mất khoảng 0,5 giây.</p></div>
+  </div>
+  <p>Ví dụ thông báo (hook luôn viết bằng tiếng Anh):</p>
+<pre><code>maintainability-lens measured shop.py after this edit:
+- checkout (lines 1-37): 37 lines of code, high risk for unit size (high is above 30)
+- checkout (lines 1-37): 7 parameters, very high risk for unit interfacing (very high is above 6)</code></pre>
+  <p>Nghĩa là: hàm <code>checkout</code> (dòng 1–37) có 37 dòng code, rủi ro high về unit size
+  (high là trên 30); và có 7 tham số, rủi ro very high về unit interfacing (very high là trên
+  6).</p>
+</section>
+
+<!-- 9 -->
+<section id="review">
+  <h2>Review một nhánh</h2>
+  <p class="kicker">Cách <code>rate_changes</code> so sánh "bây giờ" với "trước đây", và skill
+  review làm gì với kết quả đó.</p>
+
+  <div class="pipeline">
+    <div class="step code"><div class="who"><span class="tag code">git</span></div><b>Điểm rẽ nhánh</b><span><code>git merge-base &lt;base&gt; HEAD</code>, nên <code>HEAD</code> = phần chưa commit, <code>origin/main</code> = cả nhánh</span></div>
+    <div class="arrow">→</div>
+    <div class="step code"><div class="who"><span class="tag code">git</span></div><b>Phía base</b><span><code>ls-tree</code> + <code>cat-file --batch</code> vào một thư mục tạm; cache cho 4 commit gần nhất</span></div>
+    <div class="arrow">→</div>
+    <div class="step code"><div class="who"><span class="tag code">git</span></div><b>Phía hiện tại</b><span>các file git nhìn thấy: đã track + chưa track, trừ các file bị ignore</span></div>
+    <div class="arrow">→</div>
+    <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>So sánh</b><span>Rating, band của từng hàm, band fan-in, các hàm bị xóa</span></div>
+  </div>
+  <p>Cả hai phía đều chứa cùng một kiểu danh sách file, nên một file chỉ có trong venv của bạn
+  hoặc bị git ignore sẽ không xuất hiện như "code mới".</p>
+
+  <h3>Sau đó skill review…</h3>
+  <ul>
+    <li>đọc mọi hàm trong <code>worsened_units</code>, nêu Measure trước → sau và band mà nó
+      chuyển sang (ví dụ <i>"parse_order: từ 18 lên 42 dòng, từ low lên high risk về unit
+      size"</i>);</li>
+    <li>kiểm tra xem một hàm "mới" có vẻ tệ thực ra có phải do đổi tên hoặc di chuyển không, bằng
+      cách đối chiếu với <code>removed_units</code> và đọc hàm cũ bằng <code>git show</code>;</li>
+    <li>dựa vào code để nói điều gì làm nó phình to, và đề xuất một cách sửa cụ thể (hoặc giải
+      thích vì sao có thể giữ nguyên, ví dụ một bảng liệt kê phẳng các trường hợp). Nó không sửa
+      gì trừ khi được yêu cầu;</li>
+    <li>báo cáo các thay đổi Rating, các hàm được cải thiện và bị xóa, các file có fan-in tệ đi,
+      các file không parse được và thay đổi về trùng lặp. Nó không đưa ra Verdict; đó là việc của
+      skill evaluate.</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section id="evaluation">
+  <h2>Nó có tốt không? Harness đánh giá</h2>
+  <p class="kicker">Xây một plugin nghe có vẻ tự tin thì dễ. Phần này kiểm tra xem Verdict của nó
+  có khớp với con người hay không. Nằm trong <code>backend/src/maintainability_lens/evaluation/</code>;
+  chạy từ CLI, không bao giờ do plugin chạy.</p>
+
+  <div class="grid g2">
+    <div class="card"><h4>Evaluation set</h4>
+      <p>30 file production từ 6 dự án mã nguồn mở (youtube-dl, beets, rich, requests, httpx,
+      tqdm), mỗi file ở một commit cố định. Chúng được trải đều trên ba band kích thước và trên
+      các band độ phức tạp; tối đa sáu file mỗi dự án. Được chọn bởi
+      <code>scripts/select_evaluation_set.py</code> với một seed cố định. Chỉ lưu tham chiếu,
+      không bao giờ lưu bản sao.</p></div>
+    <div class="card"><h4>Các Rater</h4>
+      <p>Mỗi thành viên trong nhóm đưa ra một Verdict cho từng cặp file × Characteristic: 150
+      Verdict, khoảng sáu giờ. Họ phải "mù": không dùng plugin, không linter, không LLM, không trao
+      đổi với nhau cho đến khi tất cả đã xong. Câu hỏi là: <i>"nếu file này được đưa vào codebase
+      của nhóm bạn, bạn có chấp nhận nó nguyên trạng về Characteristic này không?"</i> Các quy
+      tắc nằm trong <code>docs/evaluation/rating-protocol.md</code>, được cố định trước khi ai bắt
+      đầu chấm.</p></div>
+  </div>
+
+  <h3>Các Approach được so sánh</h3>
+  <table>
+    <tr><th>Approach</th><th>Cách nó quyết định</th><th>Vì sao có nó</th></tr>
+    <tr><td><code>size-only</code></td><td><code>pass</code> mọi thứ nếu file có ≤ 275 dòng code, ngược lại <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>Một baseline ngây ngô nhưng mạnh đến bất ngờ: trong nghiên cứu đó nó khớp với đồng thuận của chuyên gia 91% số lần. Chúng tôi phải vượt qua nó.</td></tr>
+    <tr><td><code>ratings-only</code></td><td><code>pass</code> nếu Rating của Characteristic là <code>+</code> hoặc <code>++</code>, <code>fail</code> nếu thấp hơn, <code>unknown</code> nếu không có Rating</td><td>Cho thấy riêng các con số đạt được đến đâu, không cần Claude.</td></tr>
+    <tr><td><code>claude-code-skill</code></td><td>Chạy <code>claude -p</code> ở chế độ headless trong checkout, chỉ với plugin này, các tool chỉ đọc và output có cấu trúc. Tốn tiền (có giới hạn chi phí cho mỗi file).</td><td>Chính là sản phẩm.</td></tr>
+    <tr><td><code>deepagents-agent</code></td><td>Agent ban đầu, chỉ dùng LLM; bị gỡ bỏ ở phase 6, nhưng các Finding đã ghi lại của nó vẫn được chấm điểm</td><td>Cho thấy đánh giá thuần LLM đạt được đến đâu.</td></tr>
+  </table>
+
+  <h3>Những gì được chấm điểm</h3>
+  <ul>
+    <li><b>Mức đồng thuận giữa các Rater</b>: Krippendorff's alpha, cho từng Characteristic và tổng thể. Nếu chính con người không đồng ý với nhau, thì không tool nào có thể "đúng".</li>
+    <li><b>Consensus (đồng thuận)</b>: Verdict mà đa số tuyệt đối (hơn một nửa) các Rater đưa ra, với ít nhất ba Rater. Các cặp không có consensus bị loại khỏi phép tính accuracy.</li>
+    <li><b>Accuracy (độ chính xác)</b> của mỗi Approach so với consensus đó, gộp tất cả các lần lặp. <code>unknown</code> chỉ khớp với consensus là <code>unknown</code>, nên việc né không trả lời sẽ làm giảm accuracy.</li>
+    <li><b>Baseline con người</b>: accuracy của mỗi Rater so với consensus của những Rater còn lại.</li>
+    <li><b>Leniency (độ dễ dãi)</b>: tỷ lệ <code>pass</code>, của các Rater và của từng Approach.</li>
+    <li><b>Stability (độ ổn định)</b>: một Run lặp lại có cho cùng Verdict không?</li>
+    <li><b>Framing flip rate (tỷ lệ lật do cách đặt vấn đề)</b>: chạy lại skill với một prompt khẳng định "code đã qua phân tích tĩnh" và đếm số Verdict bị thay đổi (lệnh <code>flip-rate</code>).</li>
+  </ul>
+
+  <div class="note"><b>Tiêu chuẩn thành công (ADR 0001):</b>
+    <ul style="margin:6px 0 0">
+      <li>accuracy vượt size-only;</li>
+      <li>≥ 90% Characteristic có cùng Verdict qua năm Run;</li>
+      <li>tỷ lệ pass gần với tỷ lệ pass của các Rater;</li>
+      <li>flip rate được báo cáo;</li>
+      <li>100% Evidence được trích là có thật;</li>
+      <li>mọi pass hoặc fail đều trích một Measure.</li>
+    </ul>
+  </div>
+  <div class="note warn"><b>Quy tắc "mù":</b> các Finding của tool phải nằm ngoài repo, và ngoài
+  GitHub, cho đến khi mọi Rater đã nộp. Đừng commit chúng, và đừng cho Rater xem.</div>
+</section>
+
+<!-- 11 -->
+<section id="calibration">
+  <h2>Các ngưỡng đến từ đâu</h2>
+  <p class="kicker">Vì sao có bảng được công bố, còn có bảng phải "hiệu chỉnh".</p>
+  <p>Bảng năm mức công khai chỉ tồn tại cho <b>unit complexity</b> và <b>duplication</b>
+  (Heitlager, Kuipers &amp; Visser, QUATIC 2007). Với <b>unit size</b>, <b>unit
+  interfacing</b> và <b>module coupling</b> chúng tôi chỉ có các band rủi ro, nên phải tự xây
+  bảng:</p>
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p><b>Calibration set:</b> duyệt các package PyPI hàng đầu theo lượt tải (ảnh chụp ngày 2026-11-01). Giữ những package có repo GitHub chủ yếu là Python, không bị archive, không phải fork, ≤ 1 GB, không nằm trong Evaluation set, và có ≥ 1.000 LOC production. Kết quả là 100 dự án (từ 1.043 đến 171.131 LOC mỗi dự án, tổng cộng 2,45 triệu). Script: <code>scripts/select_calibration_set.py</code>.</p></div>
+    <div class="n">2</div><div class="t"><p>Đo từng dự án và lưu Risk profile của chúng vào <code>backend/evaluation/calibration_risk_profiles.json</code>.</p></div>
+    <div class="n">3</div><div class="t"><p>Chọn các giới hạn sao cho 100 dự án rơi vào <code>++ + o - --</code> theo tỷ lệ <b>5 / 30 / 30 / 30 / 5%</b>, đúng cách chia mà SIG/TÜV NORD V18.0 dùng cho benchmark của họ. Script: <code>scripts/calibrate_rating_thresholds.py</code>.</p></div>
+    <div class="n">4</div><div class="t"><p>Với module coupling, fan-in của chúng tôi đếm <i>số file import</i>, chứ không đếm số lần gọi như SIG. Vì vậy bản thân các band (3/5/10) cũng lấy từ Calibration set, theo Alves, Ypma &amp; Visser (2010): các mốc mà tại đó 70/80/90% lượng code nằm bên dưới.</p></div>
+  </div>
+  <p>Volume không được chấm Rating (V18 đã bỏ nó, và không có hệ số "man-years" (người-năm) cho
+  Python), nhưng số dòng code vẫn được báo cáo. Phương pháp và bảng đầy đủ:
+  <code>docs/evaluation/rating-calibration.md</code>. Chạy lại calibration mỗi khi một tool đo
+  thay đổi.</p>
+</section>
+
+<!-- 12 -->
+<section id="repo">
+  <h2>Bản đồ repo</h2>
+  <p class="kicker">Khoảng 3.100 dòng Python với 249 test. Mọi thứ đều có một chỗ rõ ràng.</p>
+<pre class="tree"><code>.claude-plugin/          <span class="c">marketplace.json + plugin.json (MCP server, hook, tùy chọn người dùng). Thư mục gốc của repo CHÍNH LÀ plugin.</span>
+plugin/
+  skills/evaluate/       <span class="c">SKILL.md: một Finding cho mỗi Characteristic</span>
+  skills/review/         <span class="c">SKILL.md: review một nhánh trước khi merge</span>
+  hooks/hooks.json       <span class="c">PostToolUse khi Edit|Write → edit-hook</span>
+backend/                 <span class="c">dự án uv độc lập, Python 3.12</span>
+  src/maintainability_lens/
+    schemas.py           <span class="c">các kiểu dùng chung: Characteristic, Verdict, Evidence, Finding, Measure, Rating…</span>
+    cli.py               <span class="c">entry point `maintainability-lens` (measure, mcp, edit-hook, evaluate-set, …)</span>
+    mcp_server.py        <span class="c">bốn tool MCP; chỉ MCP, không có logic</span>
+    edit_hook.py         <span class="c">hook PostToolUse; chỉ input/output của hook</span>
+    measures/
+      project_measures.py   <span class="c">measure_project(): entry point CHÍNH</span>
+      python_units.py       <span class="c">các hàm và phương thức từ ast</span>
+      function_measures.py  <span class="c">lizard: số dòng code, cyclomatic complexity</span>
+      cognitive_complexity.py  <span class="c">complexipy</span>
+      unit_interfacing.py   <span class="c">đếm tham số</span>
+      parsed_file.py        <span class="c">parse một lần, tìm các dòng code</span>
+      file_volume.py · duplication.py · module_coupling.py
+      production_test_split.py  <span class="c">đây có phải code test không?</span>
+      file_scope.py         <span class="c">thu hẹp Measure của dự án về một file</span>
+      worst_functions.py    <span class="c">top-n theo cyclomatic complexity</span>
+      measure_cache.py      <span class="c">giữ Measure cho đến khi một file .py thay đổi</span>
+      commit_measures.py    <span class="c">module duy nhất đọc lịch sử git</span>
+    ratings/
+      risk_profiles.py      <span class="c">giới hạn band + tạo Risk profile</span>
+      system_property_ratings.py  <span class="c">bảng Rating (công bố và hiệu chỉnh)</span>
+      characteristic_ratings.py   <span class="c">ma trận V18.0, lấy trung bình, Rating partial</span>
+      project_ratings.py · file_profile.py · rating_changes.py
+    evaluation/
+      evaluation_set.py     <span class="c">tải tập, checkout các commit cố định</span>
+      size_only.py · ratings_only.py · claude_code_skill.py   <span class="c">mỗi Approach một module</span>
+      approach_runs.py      <span class="c">chạy một Approach trên cả tập, tiếp tục từ chỗ đã dừng</span>
+      recorded_findings.py  <span class="c">ghi thêm/đọc JSONL, an toàn khi crash</span>
+      rater_verdicts.py · agreement.py · evaluation_scores.py · score_report.py
+      framing_flips.py · rating_calibration.py
+  evaluation/              <span class="c">evaluation_set.json, calibration_set.json, calibration_risk_profiles.json</span>
+  tests/                   <span class="c">phản chiếu src/; fixtures/sample_project là mục tiêu demo lộn xộn</span>
+docs/
+  adr/0001-deliver-as-claude-code-plugin.md   <span class="c">bản ghi quyết định QUAN TRỌNG NHẤT, hãy đọc</span>
+  evaluation/rating-protocol.md · rating-calibration.md
+  research/                <span class="c">nghiên cứu pivot, ngưỡng SIG, ghi chú về SonarQube</span>
+scripts/                   <span class="c">select_*_set.py, calibrate_rating_thresholds.py, apply_branch_protection.sh</span>
+.github/                   <span class="c">CI (lint-typecheck-test), Dependabot, mẫu PR, CODEOWNERS, ruleset của main</span>
+.claude/                   <span class="c">setting Claude Code của nhóm, các rule (đặt tên, comment, git, cấu trúc), skill bên thứ ba</span>
+CLAUDE.md · GLOSSARY.md · README.md · LICENSE (MIT)</code></pre>
+</section>
+
+<!-- 13 -->
+<section id="dev">
+  <h2>Làm việc với code</h2>
+  <p class="kicker">Chạy mọi thứ từ <code>backend/</code>.</p>
+<pre><code>uv sync --locked                    <span class="c"># cài đặt (uv tự mang Python 3.12)</span>
+uv run ruff check                   <span class="c"># lint             ┐</span>
+uv run ruff format --check          <span class="c"># format           │ đúng những gì CI chạy</span>
+uv run mypy                         <span class="c"># kiểu strict      │ (job: lint-typecheck-test)</span>
+uv run pytest                       <span class="c"># test + coverage  ┘</span>
+
+uv run maintainability-lens measure --target tests/fixtures/sample_project   <span class="c"># Measure dạng JSON, không LLM</span>
+uv run maintainability-lens mcp                                              <span class="c"># MCP server qua stdio</span>
+uv run maintainability-lens edit-hook &lt; input.json                           <span class="c"># chạy hook trên một lần sửa</span>
+
+<span class="c"># thử thay đổi plugin cục bộ của bạn trong Claude Code (từ thư mục gốc repo):</span>
+claude --plugin-dir .
+claude plugin validate .</code></pre>
+
+  <div class="grid g2">
+    <div class="card"><h4>Quy tắc git</h4>
+      <ul style="margin:4px 0;padding-left:18px;font-size:.92rem">
+        <li>Tạo nhánh từ <code>main</code>: <code>feat/</code> <code>fix/</code> <code>chore/</code> <code>docs/</code> <code>test/</code> <code>ci/</code></li>
+        <li>Conventional Commits; PR nhỏ, mỗi PR một chủ đề</li>
+        <li>CI xanh + cập nhật với main + 1 approval + đã resolve mọi thread → <b>squash merge</b></li>
+        <li>Không ai push thẳng lên <code>main</code>; không bao giờ force-push một nhánh dùng chung</li>
+      </ul></div>
+    <div class="card"><h4>Quy tắc code (<code>.claude/rules/</code>)</h4>
+      <ul style="margin:4px 0;padding-left:18px;font-size:.92rem">
+        <li>Tên đầy đủ, mô tả rõ; chỉ dùng thuật ngữ trong glossary; không có <code>utils.py</code></li>
+        <li>Không comment, trừ một dòng ngắn giải thích <i>vì sao</i> (ràng buộc bên ngoài, đặc thù của bên thứ ba, giá trị do spec quy định)</li>
+        <li>Tổ chức theo domain; import trỏ xuống dưới; mỗi file một trách nhiệm</li>
+        <li>Test phản chiếu <code>src/</code> và đặt tên theo hành vi: <code>test_pass_without_evidence_is_rejected</code></li>
+      </ul></div>
+  </div>
+  <div class="note"><b>Lưu ý:</b> một plugin đã cài chạy MCP server từ <i>bản đã cài</i>, không
+  phải từ checkout của bạn. Để thử thay đổi cục bộ, dùng <code>claude --plugin-dir .</code>.
+  <code>uvx</code> tự build lại khi <code>pyproject.toml</code> hoặc bất kỳ file
+  <code>src/**/*.py</code> nào thay đổi.</div>
+</section>
+
+<!-- 14 -->
+<section id="history">
+  <h2>Lịch sử và quyết định</h2>
+  <p class="kicker">Vì sao nó trông như thế này. Bản ghi đầy đủ: <code>docs/adr/0001-deliver-as-claude-code-plugin.md</code>.</p>
+  <p>Dự án bắt đầu với tên <i>maintainability-agent</i>: một sản phẩm chat trên web với backend
+  FastAPI và một agent DeepAgents dùng một prompt chung chung, không có Measure nào. Nghiên cứu
+  (<code>docs/research/claude-code-maintainability-tool-pivot.md</code>) cho thấy đánh giá chỉ
+  bằng LLM là không đáng tin, và không tool nào hiện có (SonarQube, CodeScene, SIG, Codacy,
+  DeepSource) đưa ra Verdict cho từng Characteristic dựa trên Measure. Vì vậy ngày 2026-11-16 nhóm
+  chuyển hướng (pivot) sang một plugin Claude Code và đổi tên thành <b>maintainability-lens</b>.</p>
+
+  <table>
+    <tr><th>Phase</th><th>Nội dung</th><th>Trạng thái</th></tr>
+    <tr><td>1</td><td>Đổi tên; walking skeleton (bộ khung tối thiểu chạy được từ đầu đến cuối): MCP server + plugin</td><td><span class="tag ok">xong</span></td></tr>
+    <tr><td>2</td><td>Lấp các khoảng trống về Measure: Measure cấp file/dự án, interfacing, volume, trùng lặp, coupling, tách production/test</td><td><span class="tag ok">xong</span></td></tr>
+    <tr><td>3</td><td>Risk profile, Rating cho System property, ánh xạ sang Characteristic</td><td><span class="tag ok">xong</span></td></tr>
+    <tr><td>4</td><td>Harness đánh giá, các baseline, ngưỡng hiệu chỉnh</td><td><span class="tag ok">xong</span> (đang chờ Verdict của các Rater)</td></tr>
+    <tr><td>5</td><td>Đánh giá cho tốt: Evidence trước, bỏ qua lời tự nhận của người dùng; rubric cho từng Characteristic</td><td><span class="tag todo">đang làm</span></td></tr>
+    <tr><td>6</td><td>Gỡ bỏ agent, API và Langfuse; viết lại tài liệu</td><td><span class="tag ok">xong</span></td></tr>
+    <tr><td>7</td><td>Phát hành: phiên bản, icon, tài liệu cài đặt</td><td><span class="tag ok">xong</span> (0.2.0, #80)</td></tr>
+  </table>
+  <p>Gần đây: hook, skill <code>review</code> và tool <code>rate_changes</code>; giấy phép MIT;
+  một đợt sửa lỗi (#75–#79) giúp hook so sánh với đúng file trước khi sửa, chỉ đếm trùng lặp bên
+  trong code production, đi theo được import của namespace package (và hiệu chỉnh lại module
+  coupling), giúp <code>rate_changes</code> so sánh cùng loại với nhau, và giúp các Finding đã ghi
+  lại an toàn khi crash; sau đó là phiên bản 0.2.0 với icon và tài liệu cài đặt (#80).</p>
+  <p><b>Cánh cửa một chiều (one-way door):</b> cái tên. Khi người khác đã cài plugin, đổi tên sẽ
+  làm hỏng bản cài của họ. Mọi thứ khác đều có thể hoàn tác.</p>
+</section>
+
+<!-- 15 -->
+<section id="limits">
+  <h2>Giới hạn đã biết</h2>
+  <p class="kicker">Hãy trung thực về những điều này khi trình bày tool.</p>
+  <ul>
+    <li><b>Chỉ Python.</b> Các ngôn ngữ khác không được đo.</li>
+    <li><b>Thiếu hai System property.</b> Component independence và entanglement cần một mô hình
+      kiến trúc, nên modularity và testability chỉ có Rating partial.</li>
+    <li><b>Không chấm Rating được cho một file đơn lẻ.</b> Nó có quá ít hàm; <code>profile_file</code>
+      chỉ đưa ra band, không đưa ra Rating.</li>
+    <li><b>Bảng hiệu chỉnh là của chúng tôi.</b> Chúng lấy từ 100 dự án PyPI phổ biến, không phải
+      từ benchmark của SIG. Rating không bao giờ tự nhận là chứng nhận của SIG hay TÜV NORD.</li>
+    <li><b>Hook dựa vào một trường không có trong tài liệu chính thức</b> (<code>originalFile</code>).
+      Nếu thiếu, nó quay về cách dựng lại file cũ, hoặc im lặng.</li>
+    <li><b>Chưa được kiểm chứng.</b> Cho đến khi các Rater nộp bài, chưa có bằng chứng nào cho thấy
+      Verdict của skill khớp với con người tốt hơn baseline size-only.</li>
+    <li><b>Một vài lỗi nhỏ đã biết</b>: lizard cắt cụt một số ít hàm ngay tại chữ ký hàm (5 trên
+      14.258 hàm trong Calibration set); sửa <code>.gitignore</code> không làm mới cache của
+      working tree.</li>
+  </ul>
+</section>
+
+<!-- 16 -->
+<section id="start">
+  <h2>Bắt đầu đọc từ đâu</h2>
+  <p class="kicker">Thứ tự gợi ý cho buổi chiều đầu tiên của bạn.</p>
+  <div class="seq">
+    <div class="n">1</div><div class="t"><p><code>GLOSSARY.md</code> và <code>README.md</code>: 10 phút.</p></div>
+    <div class="n">2</div><div class="t"><p><code>docs/adr/0001-deliver-as-claude-code-plugin.md</code>: vì sao mọi thứ lại như vậy.</p></div>
+    <div class="n">3</div><div class="t"><p><code>plugin/skills/evaluate/SKILL.md</code>: Claude thực sự được dặn làm gì.</p></div>
+    <div class="n">4</div><div class="t"><p><code>schemas.py</code>, rồi <code>measures/project_measures.py</code> → <code>ratings/risk_profiles.py</code> → <code>ratings/system_property_ratings.py</code> → <code>ratings/characteristic_ratings.py</code>. Đó là toàn bộ pipeline trong chưa đến 700 dòng.</p></div>
+    <div class="n">5</div><div class="t"><p><code>mcp_server.py</code> và <code>edit_hook.py</code>: hai adapter mà Claude Code giao tiếp.</p></div>
+    <div class="n">6</div><div class="t"><p>Chạy <code>uv run maintainability-lens measure --target tests/fixtures/sample_project</code> rồi <code>claude --plugin-dir .</code> để xem nó hoạt động từ đầu đến cuối.</p></div>
+  </div>
+</section>
+
+<footer>
+  Viết cho người mới, dựa trên trạng thái của <code>main</code> tại commit 44cc367 (2026-12-07). Khi
+  code và trang này mâu thuẫn, code và <code>docs/adr/0001</code> là đúng. Bản tiếng Anh:
+  <a href="maintainability-lens-explained.html">maintainability-lens-explained.html</a>.
+</footer>
+</main>
+</div>
+</body>
+</html>
