@@ -1,6 +1,6 @@
 {
   "name": "maintainability-lens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Measures Python functions and gives a pass/fail/unknown Verdict per ISO/IEC 25010 maintainability Characteristic, with Evidence.",
   "author": {
     "name": "Group-Project-USTH"
