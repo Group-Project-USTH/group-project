@@ -1,7 +1,7 @@
 # Success criteria: Claude with the plugin against Claude without it
 
 Fixed on 2026-12-07, before any Run of Claude without the plugin, so the comparison cannot
-be tuned to its outcome. There are no Raters (ADR 0001, decision 7 dropped), so nothing
+be tuned to its outcome. There are no raters (ADR 0001, decision 7 dropped), so nothing
 here needs a human answer.
 
 ## The two Approaches
@@ -18,8 +18,9 @@ here needs a human answer.
 Both get the same question: for each Characteristic, would you accept the file as it is
 without rework (`pass`), does it need rework first (`fail`), or does the code you can see
 not settle it (`unknown`)? Claude without the plugin is told this in its prompt; Claude with
-the plugin reads it in the skill. The only difference is the plugin: the skill's procedure
-and rubrics, and the Measures and Ratings computed by code.
+the plugin reads it in the skill. The only difference is the plugin: the skill's procedure,
+rubrics and rules (among them, to ignore what the user or the code claims about its quality),
+and the Measures and Ratings computed by code.
 
 Both run on the 30 files of the Evaluation set, 5 repetitions each, once as is and once
 with the static-analysis claim (`--claim-static-analysis-passed`).
