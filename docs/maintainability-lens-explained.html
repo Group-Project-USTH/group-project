@@ -684,8 +684,8 @@ def process_order(order):
       complexity bands; at most six per project. Picked by
       <code>scripts/select_evaluation_set.py</code> with a fixed seed. Only references are
       stored, never copies.</p></div>
-    <div class="card"><h4>No human Raters</h4>
-      <p>The set was first meant to be rated by hand as well, but there are no Raters. So the
+    <div class="card"><h4>No human raters</h4>
+      <p>The set was first meant to be rated by hand as well, but there are no raters. So the
       Approaches are compared with each other on the same 150 file × Characteristic pairs,
       with measures that need no human answer. How the files were picked:
       <code>docs/evaluation/evaluation-set.md</code>.</p></div>
@@ -716,7 +716,7 @@ def process_order(order):
       <li>every pass or fail cites a Measure.</li>
     </ul>
   </div>
-  <p>The parts of that bar that needed Raters (accuracy against their consensus, a pass share
+  <p>The parts of that bar that needed raters (accuracy against their consensus, a pass share
   close to theirs) were dropped on 2026-12-07.</p>
 </section>
 
@@ -847,7 +847,7 @@ claude plugin validate .</code></pre>
     <tr><td>1</td><td>Rename; walking skeleton: MCP server + plugin</td><td><span class="tag ok">done</span></td></tr>
     <tr><td>2</td><td>Fill the Measure gaps: file/project Measures, interfacing, volume, duplication, coupling, production/test split</td><td><span class="tag ok">done</span></td></tr>
     <tr><td>3</td><td>Risk profiles, System property Ratings, Characteristic mapping</td><td><span class="tag ok">done</span></td></tr>
-    <tr><td>4</td><td>Evaluation harness, baselines, calibrated thresholds</td><td><span class="tag ok">done</span> (no Raters: Approaches compared with each other)</td></tr>
+    <tr><td>4</td><td>Evaluation harness, baselines, calibrated thresholds</td><td><span class="tag ok">done</span> (no raters: Approaches compared with each other)</td></tr>
     <tr><td>5</td><td>Judge well: Evidence first, user claims ignored; rubrics per Characteristic</td><td><span class="tag todo">in progress</span></td></tr>
     <tr><td>6</td><td>Remove the agent, API and Langfuse; rewrite docs</td><td><span class="tag ok">done</span></td></tr>
     <tr><td>7</td><td>Publish: version, icon, install docs</td><td><span class="tag ok">done</span> (0.2.0, #80)</td></tr>
@@ -875,7 +875,7 @@ claude plugin validate .</code></pre>
       SIG's benchmark. Ratings never claim SIG or TÜV NORD certification.</li>
     <li><b>The hook relies on an undocumented field</b> (<code>originalFile</code>). Without it,
       it falls back to rebuilding the old file, or stays silent.</li>
-    <li><b>Not validated against humans.</b> There are no Raters, so nothing shows the
+    <li><b>Not validated against humans.</b> There are no raters, so nothing shows the
       skill's Verdicts are right, only how lenient, stable and resistant to framing they
       are.</li>
     <li><b>Small known issues</b>: lizard cuts a handful of functions at their signature (5 of

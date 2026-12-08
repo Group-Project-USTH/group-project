@@ -704,8 +704,8 @@ def process_order(order):
       các band độ phức tạp; tối đa sáu file mỗi dự án. Được chọn bởi
       <code>scripts/select_evaluation_set.py</code> với một seed cố định. Chỉ lưu tham chiếu,
       không bao giờ lưu bản sao.</p></div>
-    <div class="card"><h4>Không có Rater (người chấm)</h4>
-      <p>Ban đầu tập này cũng được định để con người chấm tay, nhưng không có Rater nào. Vì vậy
+    <div class="card"><h4>Không có người chấm</h4>
+      <p>Ban đầu tập này cũng được định để con người chấm tay, nhưng không có người chấm nào. Vì vậy
       các Approach được so sánh với nhau trên cùng 150 cặp file × Characteristic, bằng những
       thước đo không cần câu trả lời của con người. Cách chọn file:
       <code>docs/evaluation/evaluation-set.md</code>.</p></div>
@@ -736,7 +736,7 @@ def process_order(order):
       <li>mọi pass hoặc fail đều trích một Measure.</li>
     </ul>
   </div>
-  <p>Những phần của tiêu chuẩn cần đến Rater (accuracy so với consensus của họ, tỷ lệ pass gần
+  <p>Những phần của tiêu chuẩn cần đến người chấm (accuracy so với consensus của họ, tỷ lệ pass gần
   với tỷ lệ của họ) đã bị bỏ vào ngày 2026-12-07.</p>
 </section>
 
@@ -868,7 +868,7 @@ claude plugin validate .</code></pre>
     <tr><td>1</td><td>Đổi tên; walking skeleton (bộ khung tối thiểu chạy được từ đầu đến cuối): MCP server + plugin</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>2</td><td>Lấp các khoảng trống về Measure: Measure cấp file/dự án, interfacing, volume, trùng lặp, coupling, tách production/test</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>3</td><td>Risk profile, Rating cho System property, ánh xạ sang Characteristic</td><td><span class="tag ok">xong</span></td></tr>
-    <tr><td>4</td><td>Harness đánh giá, các baseline, ngưỡng hiệu chỉnh</td><td><span class="tag ok">xong</span> (không có Rater: các Approach được so sánh với nhau)</td></tr>
+    <tr><td>4</td><td>Harness đánh giá, các baseline, ngưỡng hiệu chỉnh</td><td><span class="tag ok">xong</span> (không có người chấm: các Approach được so sánh với nhau)</td></tr>
     <tr><td>5</td><td>Đánh giá cho tốt: Evidence trước, bỏ qua lời tự nhận của người dùng; rubric cho từng Characteristic</td><td><span class="tag todo">đang làm</span></td></tr>
     <tr><td>6</td><td>Gỡ bỏ agent, API và Langfuse; viết lại tài liệu</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>7</td><td>Phát hành: phiên bản, icon, tài liệu cài đặt</td><td><span class="tag ok">xong</span> (0.2.0, #80)</td></tr>
@@ -896,7 +896,7 @@ claude plugin validate .</code></pre>
       từ benchmark của SIG. Rating không bao giờ tự nhận là chứng nhận của SIG hay TÜV NORD.</li>
     <li><b>Hook dựa vào một trường không có trong tài liệu chính thức</b> (<code>originalFile</code>).
       Nếu thiếu, nó quay về cách dựng lại file cũ, hoặc im lặng.</li>
-    <li><b>Chưa được kiểm chứng với con người.</b> Không có Rater, nên không có gì cho thấy
+    <li><b>Chưa được kiểm chứng với con người.</b> Không có người chấm, nên không có gì cho thấy
       Verdict của skill là đúng, chỉ cho thấy chúng dễ dãi, ổn định và chống lại cách đặt vấn đề
       đến mức nào.</li>
     <li><b>Một vài lỗi nhỏ đã biết</b>: lizard cắt cụt một số ít hàm ngay tại chữ ký hàm (5 trên
