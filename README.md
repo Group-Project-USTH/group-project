@@ -86,7 +86,7 @@ New to the project? Download `docs/maintainability-lens-explained.html` (or the 
 each Approach (size only, Ratings only, the DeepAgents agent this project started as, and
 the Claude Code skill) and compares them: how often each passes, how stable its Verdicts
 are across repeated Runs, and how often a claim that the code passed static analysis flips
-them. There are no human Raters, so this shows how the Approaches differ, not which is
+them. There are no human raters, so this shows how the Approaches differ, not which is
 right. How the files were chosen: `docs/evaluation/evaluation-set.md`; the commands are in
 `backend/README.md`.
 

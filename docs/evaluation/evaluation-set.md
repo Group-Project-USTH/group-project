@@ -5,7 +5,7 @@ listed in [`backend/evaluation/evaluation_set.json`](../../backend/evaluation/ev
 Every Approach gives a Verdict for each file and each of the five Characteristics: 150
 pairs. `backend/README.md` has the commands that record and score them.
 
-It was first meant to be rated by hand as well; there are no Raters, so the Approaches are
+It was first meant to be rated by hand as well; there are no raters, so the Approaches are
 compared with each other.
 
 ## How the files were chosen
