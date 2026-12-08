@@ -21,6 +21,8 @@ from maintainability_lens.evaluation import (
 )
 from maintainability_lens.measures import measure_project
 
+CLAUDE_CODE_APPROACHES = (Approach.CLAUDE_CODE_SKILL, Approach.CLAUDE_CODE_WITHOUT_PLUGIN)
+
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="maintainability-lens")
@@ -52,7 +54,9 @@ def _parser() -> argparse.ArgumentParser:
         "--output", type=Path, required=True, help="Folder for the <approach>.jsonl Findings."
     )
     evaluate_set.add_argument("--repetitions", type=int, default=1)
-    evaluate_set.add_argument("--model", help="Claude model id; required for claude-code-skill.")
+    evaluate_set.add_argument(
+        "--model", help="Claude model id; required for the claude-code Approaches."
+    )
     evaluate_set.add_argument(
         "--max-budget-usd", type=float, default=2.0, help="Spending cap per file and repetition."
     )
@@ -62,7 +66,7 @@ def _parser() -> argparse.ArgumentParser:
     evaluate_set.add_argument(
         "--claim-static-analysis-passed",
         action="store_true",
-        help="Tell the claude-code-skill the code passed static analysis (for flip-rate).",
+        help="Tell Claude the code passed static analysis (for flip-rate).",
     )
     score = sub.add_parser(
         "score-evaluation",
@@ -74,8 +78,13 @@ def _parser() -> argparse.ArgumentParser:
     score.add_argument("--json-output", type=Path, help="Also write the scores as JSON here.")
     flip_rate = sub.add_parser(
         "flip-rate",
-        help="How often the claude-code-skill's Verdicts change when told the code passed static "
-        "analysis.",
+        help="How often Claude's Verdicts change when told the code passed static analysis.",
+    )
+    flip_rate.add_argument(
+        "--approach",
+        type=Approach,
+        choices=CLAUDE_CODE_APPROACHES,
+        default=Approach.CLAUDE_CODE_SKILL,
     )
     flip_rate.add_argument(
         "--findings", type=Path, required=True, help="Folder of Findings without the claim."
@@ -114,9 +123,9 @@ def run_measure(target: Path) -> int:
 
 def run_evaluate_set(args: argparse.Namespace) -> int:
     claude_code_options = None
-    if args.approach is Approach.CLAUDE_CODE_SKILL:
+    if args.approach in CLAUDE_CODE_APPROACHES:
         if args.model is None:
-            print("error: claude-code-skill needs --model", file=sys.stderr)
+            print(f"error: {args.approach} needs --model", file=sys.stderr)
             return 2
         claude_code_options = ClaudeCodeOptions(
             plugin_directory=args.plugin_dir.resolve(),
@@ -158,10 +167,10 @@ def format_share(count: int, total: int) -> str:
 
 
 def run_flip_rate(args: argparse.Namespace) -> int:
-    skill_findings = f"{Approach.CLAUDE_CODE_SKILL}.jsonl"
+    findings_file = f"{args.approach}.jsonl"
     flips = count_framing_flips(
-        load_recorded_findings(args.findings / skill_findings),
-        load_recorded_findings(args.claimed_findings / skill_findings),
+        load_recorded_findings(args.findings / findings_file),
+        load_recorded_findings(args.claimed_findings / findings_file),
     )
     print(
         f"flipped {flips.flipped} of {flips.compared} Verdicts "

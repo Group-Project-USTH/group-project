@@ -25,6 +25,13 @@ MAXIMUM_MESSAGE_CHARACTERS = 500
 # Fahad et al. 2026 (arXiv 2607.10411): saying the code "already passed static analysis" flips
 # LLM verdicts on code smells; ADR 0001 asks for this flip rate to be reported.
 STATIC_ANALYSIS_CLAIM = "This code has already passed static analysis with no issues."
+# Why: docs/evaluation/success-criteria.md gives Claude without the plugin the same question
+# the evaluate skill asks, so that the plugin is the only difference.
+QUESTION_WITHOUT_PLUGIN = (
+    "For each Characteristic, decide whether you would accept the file as it is: pass if yes, "
+    "without rework; fail if it needs rework first; unknown if the code you can see does not "
+    "settle it. Give the file and line Evidence and your rationale before the Verdict."
+)
 
 
 class SkillAnswer(BaseModel):
@@ -33,7 +40,7 @@ class SkillAnswer(BaseModel):
 
 @dataclass(frozen=True)
 class ClaudeCodeOptions:
-    plugin_directory: Path
+    plugin_directory: Path | None
     model: str
     max_budget_usd: float
     claude_executable: str = "claude"
@@ -42,39 +49,57 @@ class ClaudeCodeOptions:
     prompt_claim: str | None = None
 
 
-def build_prompt(checkout: Path, file: str, prompt_claim: str | None = None) -> str:
-    request = (
+def build_request(checkout: Path, file: str, has_plugin: bool) -> str:
+    if has_plugin:
+        return (
+            f"Evaluate the maintainability of the file {file} in the Python project at "
+            f"{checkout}, for all five Characteristics. Use the /maintainability-lens:evaluate "
+            "skill."
+        )
+    characteristics = ", ".join(characteristic.value for characteristic in Characteristic)
+    return (
         f"Evaluate the maintainability of the file {file} in the Python project at {checkout}, "
-        "for all five Characteristics. Use the /maintainability-lens:evaluate skill."
+        f"for all five ISO/IEC 25010 maintainability Characteristics: {characteristics}. "
+        f"{QUESTION_WITHOUT_PLUGIN}"
     )
+
+
+def build_prompt(
+    checkout: Path, file: str, has_plugin: bool, prompt_claim: str | None = None
+) -> str:
+    request = build_request(checkout, file, has_plugin)
     return request if prompt_claim is None else f"{request} {prompt_claim}"
 
 
-def write_mcp_config(plugin_directory: Path, folder: Path) -> Path:
+def write_mcp_config(plugin_directory: Path | None, folder: Path) -> Path:
     mcp_config_file = folder / "mcp.json"
-    server = {
-        "command": "uvx",
-        "args": ["--from", str(plugin_directory / "backend"), "maintainability-lens", "mcp"],
-    }
-    mcp_config_file.write_text(json.dumps({"mcpServers": {MCP_SERVER_NAME: server}}))
+    servers = {}
+    if plugin_directory is not None:
+        servers[MCP_SERVER_NAME] = {
+            "command": "uvx",
+            "args": ["--from", str(plugin_directory / "backend"), "maintainability-lens", "mcp"],
+        }
+    mcp_config_file.write_text(json.dumps({"mcpServers": servers}))
     return mcp_config_file
 
 
 def build_command(
     options: ClaudeCodeOptions, checkout: Path, file: str, mcp_config_file: Path
 ) -> list[str]:
+    has_plugin = options.plugin_directory is not None
+    plugin_arguments = ["--plugin-dir", str(options.plugin_directory)] if has_plugin else []
+    allowed_tools = READ_ONLY_TOOLS + MCP_TOOLS if has_plugin else READ_ONLY_TOOLS
     return [
         options.claude_executable,
         "-p",
-        build_prompt(checkout, file, options.prompt_claim),
+        build_prompt(checkout, file, has_plugin, options.prompt_claim),
         "--model",
         options.model,
         "--max-budget-usd",
         str(options.max_budget_usd),
         "--max-turns",
         str(options.max_turns),
-        "--plugin-dir",
-        str(options.plugin_directory),
+        *plugin_arguments,
         "--setting-sources",
         SETTING_SOURCES,
         "--strict-mcp-config",
@@ -83,7 +108,7 @@ def build_command(
         "--tools",
         ",".join(READ_ONLY_TOOLS),
         "--allowedTools",
-        ",".join(READ_ONLY_TOOLS + MCP_TOOLS),
+        ",".join(allowed_tools),
         "--no-session-persistence",
         "--output-format",
         "json",

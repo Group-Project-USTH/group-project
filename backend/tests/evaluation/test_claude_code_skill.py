@@ -131,3 +131,39 @@ def test_a_claim_is_added_to_the_prompt_after_the_request(
     prompt = fake_claude.call()["argv"][fake_claude.call()["argv"].index("-p") + 1]
     assert prompt.endswith(" " + STATIC_ANALYSIS_CLAIM)
     assert "app.py" in prompt
+
+
+def test_without_a_plugin_claude_gets_the_question_but_no_plugin_and_no_mcp_server(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
+    options = replace(fake_claude.options(tmp_path), plugin_directory=None)
+
+    decide_with_claude_code(options, checkout, "pkg/app.py")
+
+    argv = fake_claude.call()["argv"]
+    prompt = argv[argv.index("-p") + 1]
+    assert "--plugin-dir" not in argv
+    assert "--strict-mcp-config" in argv
+    assert json.loads(fake_claude.mcp_file.read_text())["mcpServers"] == {}
+    assert not any(
+        tool.startswith("mcp__") for tool in fake_claude.option("--allowedTools").split(",")
+    )
+    assert "pkg/app.py" in prompt
+    assert "maintainability-lens" not in prompt
+    assert all(characteristic.value in prompt for characteristic in Characteristic)
+    assert all(verdict.value in prompt for verdict in Verdict)
+
+
+def test_the_skill_prompt_is_the_one_the_recorded_runs_used(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
+
+    decide_with_claude_code(fake_claude.options(tmp_path), checkout, "app.py")
+
+    argv = fake_claude.call()["argv"]
+    assert argv[argv.index("-p") + 1] == (
+        f"Evaluate the maintainability of the file app.py in the Python project at {checkout}, "
+        "for all five Characteristics. Use the /maintainability-lens:evaluate skill."
+    )
