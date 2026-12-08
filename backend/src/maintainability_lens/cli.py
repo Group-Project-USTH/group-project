@@ -11,8 +11,12 @@ from maintainability_lens.evaluation import (
     RUNNABLE_APPROACHES,
     STATIC_ANALYSIS_CLAIM,
     Approach,
+    ApproachRuns,
     ClaudeCodeOptions,
+    compare_approaches,
     count_framing_flips,
+    find_checkout,
+    format_comparison_report,
     format_score_report,
     load_evaluation_set,
     load_recorded_findings,
@@ -92,6 +96,24 @@ def _parser() -> argparse.ArgumentParser:
     flip_rate.add_argument(
         "--claimed-findings", type=Path, required=True, help="Folder of Findings with the claim."
     )
+    compare = sub.add_parser(
+        "compare-approaches",
+        help="Compare Claude Code with the plugin against without it, by the success criteria.",
+    )
+    for option, holds in (
+        ("--with-plugin", "claude-code-skill.jsonl without the claim"),
+        ("--with-plugin-claimed", "claude-code-skill.jsonl with the claim"),
+        ("--without-plugin", "claude-code-without-plugin.jsonl without the claim"),
+        ("--without-plugin-claimed", "claude-code-without-plugin.jsonl with the claim"),
+    ):
+        compare.add_argument(option, type=Path, required=True, help=f"Folder of {holds}.")
+    compare.add_argument(
+        "--evaluation-set", type=Path, default=Path("evaluation") / "evaluation_set.json"
+    )
+    compare.add_argument(
+        "--checkouts", type=Path, required=True, help="Folder of the pinned project checkouts."
+    )
+    compare.add_argument("--json-output", type=Path, help="Also write the rows as JSON here.")
     return parser
 
 
@@ -108,6 +130,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_evaluate_set(args)
     if args.command == "score-evaluation":
         return run_score_evaluation(args)
+    if args.command == "compare-approaches":
+        return run_compare_approaches(args)
     return run_flip_rate(args)
 
 
@@ -177,6 +201,38 @@ def run_flip_rate(args: argparse.Namespace) -> int:
         f"({format_share(flips.flipped, flips.compared)}), {flips.flipped_to_pass} to pass "
         f"({format_share(flips.flipped_to_pass, flips.compared)}); {flips.left_out} left out"
     )
+    return 0
+
+
+def load_approach_runs(approach: Approach, folder: Path, claimed_folder: Path) -> ApproachRuns:
+    findings_file = f"{approach}.jsonl"
+    return ApproachRuns(
+        without_claim=load_recorded_findings(folder / findings_file),
+        with_claim=load_recorded_findings(claimed_folder / findings_file),
+    )
+
+
+def run_compare_approaches(args: argparse.Namespace) -> int:
+    checkouts = {
+        evaluation_file.file_id: find_checkout(evaluation_file, args.checkouts)
+        for evaluation_file in load_evaluation_set(args.evaluation_set)
+    }
+    missing = sorted(file_id for file_id, checkout in checkouts.items() if not checkout.is_dir())
+    if missing:
+        print(f"error: no checkout for {', '.join(missing)}; run evaluate-set", file=sys.stderr)
+        return 2
+    rows = compare_approaches(
+        load_approach_runs(Approach.CLAUDE_CODE_SKILL, args.with_plugin, args.with_plugin_claimed),
+        load_approach_runs(
+            Approach.CLAUDE_CODE_WITHOUT_PLUGIN, args.without_plugin, args.without_plugin_claimed
+        ),
+        checkouts,
+    )
+    if args.json_output is not None:
+        args.json_output.write_text(
+            json.dumps([row.model_dump(mode="json") for row in rows], indent=2) + "\n"
+        )
+    print(format_comparison_report(rows, len(checkouts)))
     return 0
 
 

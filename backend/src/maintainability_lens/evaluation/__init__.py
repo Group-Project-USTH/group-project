@@ -1,3 +1,9 @@
+from maintainability_lens.evaluation.approach_comparison import (
+    ApproachRuns,
+    ComparedRow,
+    ComparisonOutcome,
+    compare_approaches,
+)
 from maintainability_lens.evaluation.approach_error import ApproachError
 from maintainability_lens.evaluation.approach_runs import RUNNABLE_APPROACHES, run_approach
 from maintainability_lens.evaluation.claude_code_skill import (
@@ -5,6 +11,7 @@ from maintainability_lens.evaluation.claude_code_skill import (
     ClaudeCodeOptions,
     decide_with_claude_code,
 )
+from maintainability_lens.evaluation.comparison_report import format_comparison_report
 from maintainability_lens.evaluation.evaluation_scores import (
     ApproachScores,
     EvaluationScores,
@@ -13,9 +20,15 @@ from maintainability_lens.evaluation.evaluation_scores import (
 from maintainability_lens.evaluation.evaluation_set import (
     EvaluationFile,
     check_out,
+    find_checkout,
     load_evaluation_set,
 )
-from maintainability_lens.evaluation.framing_flips import FramingFlips, count_framing_flips
+from maintainability_lens.evaluation.evidence_checks import does_evidence_hold
+from maintainability_lens.evaluation.framing_flips import (
+    FramingFlips,
+    count_framing_flips,
+    count_natural_flips,
+)
 from maintainability_lens.evaluation.rating_calibration import (
     calibrate_rating_limits,
     derive_band_limits,
@@ -36,8 +49,11 @@ __all__ = [
     "STATIC_ANALYSIS_CLAIM",
     "Approach",
     "ApproachError",
+    "ApproachRuns",
     "ApproachScores",
     "ClaudeCodeOptions",
+    "ComparedRow",
+    "ComparisonOutcome",
     "EvaluationFile",
     "EvaluationScores",
     "FileFindings",
@@ -46,11 +62,16 @@ __all__ = [
     "append_recorded_findings",
     "calibrate_rating_limits",
     "check_out",
+    "compare_approaches",
     "count_framing_flips",
+    "count_natural_flips",
     "decide_by_ratings",
     "decide_by_size",
     "decide_with_claude_code",
     "derive_band_limits",
+    "does_evidence_hold",
+    "find_checkout",
+    "format_comparison_report",
     "format_score_report",
     "load_evaluation_set",
     "load_recorded_findings",

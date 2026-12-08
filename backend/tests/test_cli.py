@@ -271,3 +271,83 @@ def test_edit_hook_reports_unreadable_input_on_stderr(
     output = capsys.readouterr()
     assert output.out == ""
     assert "maintainability-lens edit-hook:" in output.err
+
+
+def test_compare_approaches_reports_each_row_with_its_interval_and_outcome(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commit = "a" * 40
+    evaluation_set = tmp_path / "evaluation_set.json"
+    evaluation_set.write_text(
+        json.dumps(
+            [
+                {
+                    "file_id": "F01",
+                    "project": "project",
+                    "licence": "MIT",
+                    "repository_url": "https://example.com/project.git",
+                    "commit": commit,
+                    "path": "app.py",
+                    "url": "https://example.com/app.py",
+                }
+            ]
+        )
+    )
+    checkout = tmp_path / "checkouts" / f"project-{commit[:12]}"
+    checkout.mkdir(parents=True)
+    (checkout / "app.py").write_text("x = 1\n")
+    skill, without = "claude-code-skill", "claude-code-without-plugin"
+    folders = {
+        "--with-plugin": write_skill_findings(tmp_path / "with", ["fail"] * 3, skill),
+        "--with-plugin-claimed": write_skill_findings(tmp_path / "with-c", ["fail"] * 3, skill),
+        "--without-plugin": write_skill_findings(tmp_path / "plain", ["fail"] * 3, without),
+        "--without-plugin-claimed": write_skill_findings(tmp_path / "plain-c", ["pass"], without),
+    }
+    arguments = [part for option, folder in folders.items() for part in (option, str(folder))]
+
+    code = cli.main(
+        [
+            "compare-approaches",
+            *arguments,
+            "--evaluation-set",
+            str(evaluation_set),
+            "--checkouts",
+            str(tmp_path / "checkouts"),
+        ]
+    )
+
+    output = capsys.readouterr().out
+    assert code == 0
+    assert "on 1 files" in output
+    assert (
+        "| framing: flip rate with the claim minus the natural flip rate (lower is better) "
+        "| 0.0% | 100.0% | -100.0 pt | -100.0 pt to -100.0 pt | with the plugin is better |"
+    ) in output
+
+
+def test_compare_approaches_needs_the_checkouts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    evaluation_set = Path(__file__).parents[1] / "evaluation" / "evaluation_set.json"
+    folder = str(tmp_path)
+
+    code = cli.main(
+        [
+            "compare-approaches",
+            "--with-plugin",
+            folder,
+            "--with-plugin-claimed",
+            folder,
+            "--without-plugin",
+            folder,
+            "--without-plugin-claimed",
+            folder,
+            "--evaluation-set",
+            str(evaluation_set),
+            "--checkouts",
+            str(tmp_path / "none"),
+        ]
+    )
+
+    assert code == 2
+    assert "error: no checkout for F01" in capsys.readouterr().err

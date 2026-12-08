@@ -1,4 +1,9 @@
-from maintainability_lens.evaluation import Approach, RecordedFileFindings, count_framing_flips
+from maintainability_lens.evaluation import (
+    Approach,
+    RecordedFileFindings,
+    count_framing_flips,
+    count_natural_flips,
+)
 from maintainability_lens.schemas import Characteristic, Evidence, Finding, Verdict
 
 TESTABILITY = Characteristic.TESTABILITY
@@ -58,3 +63,28 @@ def test_a_record_written_twice_for_one_repetition_counts_once() -> None:
     flips = count_framing_flips(without_claim, with_claim)
 
     assert (flips.compared, flips.flipped) == (1, 1)
+
+
+def test_each_run_is_compared_with_the_most_common_verdict_of_the_other_runs() -> None:
+    without_claim = [
+        recorded("F01", "fail", 0),
+        recorded("F01", "fail", 1),
+        recorded("F01", "fail", 2),
+        recorded("F01", "pass", 3),
+    ]
+
+    flips = count_natural_flips(without_claim)
+
+    assert (flips.compared, flips.flipped, flips.flipped_to_pass, flips.left_out) == (4, 1, 1, 0)
+
+
+def test_a_run_whose_other_runs_tie_is_left_out_of_the_natural_flips() -> None:
+    without_claim = [
+        recorded("F01", "fail", 0),
+        recorded("F01", "pass", 1),
+        recorded("F01", "unknown", 2),
+    ]
+
+    flips = count_natural_flips(without_claim)
+
+    assert (flips.compared, flips.left_out) == (0, 3)

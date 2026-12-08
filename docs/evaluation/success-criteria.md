@@ -42,6 +42,22 @@ resamples, seed 0), excludes zero. Otherwise it is reported as no difference.
    without a right answer, more or fewer `pass` Verdicts is neither better nor worse.
 5. **Cost and time.** Reported, not judged.
 
+## How it is computed
+
+Added on 2026-12-08, while the Runs without the plugin were still being recorded and before
+any comparison of them: details the list above leaves open.
+
+- `maintainability-lens compare-approaches` computes every row (see `backend/README.md`).
+- Each statistic pools the files: the sum of its counts over the files, then the share. A
+  resample draws 30 files with replacement and pools them the same way, for both Approaches.
+  The interval is the 2.5th to 97.5th percentile of the 10,000 differences.
+- Stability, leniency, the natural flip rate and cost use the 5 Runs without the claim.
+  Evidence that holds uses all 10 Runs, with and without the claim.
+- Evidence holds when its file is inside the checkout and its last line (`line_end`, or
+  `line_start` when there is none) is at most the file's line count.
+- Time is not recorded per Run, so it is reported only as the wall-clock time of each
+  recording.
+
 ## What a result can claim
 
 - If the plugin wins on 1, 2 or 3, Claude is **more reliable** with the plugin: steadier,
