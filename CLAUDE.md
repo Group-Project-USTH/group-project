@@ -5,8 +5,8 @@
 USTH group project: **maintainability-lens**, a Claude Code plugin that evaluates the
 maintainability of Python code (ISO/IEC 25010). An MCP server computes Measures and Ratings
 from the code; a skill has Claude read the code and give a pass/fail/unknown Verdict per
-Characteristic, citing file and line Evidence. An evaluation harness scores it against
-Raters. Decisions: `docs/adr/0001-deliver-as-claude-code-plugin.md`.
+Characteristic, citing file and line Evidence. An evaluation harness compares it with
+other Approaches on the same files. Decisions: `docs/adr/0001-deliver-as-claude-code-plugin.md`.
 
 ## Commands
 
@@ -22,7 +22,7 @@ uv run maintainability-lens measure --target tests/fixtures/sample_project # Mea
 uv run maintainability-lens mcp                    # Measures and Ratings as an MCP server (stdio)
 uv run maintainability-lens edit-hook < input.json # the plugin's PostToolUse hook on one edit
 uv run maintainability-lens evaluate-set --approach size-only --checkouts DIR --output DIR  # phase 4 Findings
-uv run maintainability-lens score-evaluation --rater-verdicts FILE --findings DIR   # phase 4 scores
+uv run maintainability-lens score-evaluation --findings DIR       # phase 4 scores
 uv run maintainability-lens flip-rate --findings DIR --claimed-findings DIR     # framing flip rate
 ```
 
@@ -67,8 +67,6 @@ there, not here.
 - The plugin starts the MCP server with `uvx --from ${CLAUDE_PLUGIN_ROOT}/backend`, so the
   server runs from the installed plugin copy, not from your checkout. Test local changes with
   `claude --plugin-dir .` from the repo root.
-- Tool Findings stay out of the repo until every Rater has submitted
-  (`docs/evaluation/rating-protocol.md`).
 
 ## Rules and skills
 

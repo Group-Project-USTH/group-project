@@ -253,15 +253,11 @@ aside a.lang::before{content:none}
     <dd>Một Verdict cho một Characteristic, kèm Evidence và rationale. Một <code>pass</code> hoặc
       <code>fail</code> bắt buộc phải trích Evidence.</dd>
     <dt>Evaluation set<small>tập đánh giá</small></dt>
-    <dd>30 file Python, mỗi file ở một commit cố định, được cả con người lẫn tool đánh giá để có
-      thể so sánh hai bên.</dd>
+    <dd>30 file Python, mỗi file ở một commit cố định, được mọi Approach đánh giá để có thể so
+      sánh các Approach với nhau.</dd>
     <dt>Calibration set<small>tập hiệu chỉnh</small></dt>
     <dd>100 dự án Python mà Risk profile của chúng đặt ra các ngưỡng Rating cho những System
       property không có bảng đã công bố. Không dự án nào nằm trong cả hai tập.</dd>
-    <dt>Rater<small>người chấm</small></dt>
-    <dd>Một thành viên trong nhóm tự tay đưa ra Verdict cho Evaluation set, không được xem output
-      của tool và của các Rater khác. Sự đồng thuận (consensus) của họ là thước đo để chấm điểm
-      tool.</dd>
     <dt>Approach<small>cách tiếp cận</small></dt>
     <dd>Một cách tạo ra Verdict trên Evaluation set: chỉ dựa vào kích thước (size only), chỉ dựa
       vào Rating (Ratings only), skill của Claude Code, hoặc agent DeepAgents (đã bị gỡ bỏ).</dd>
@@ -402,7 +398,7 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <text x="110" y="296" text-anchor="middle" font-size="12">harness offline (chỉ CLI)</text>
     <text x="110" y="326" text-anchor="middle" font-size="12">checkout Evaluation set</text>
     <text x="110" y="344" text-anchor="middle" font-size="12">Approach → Finding</text>
-    <text x="110" y="362" text-anchor="middle" font-size="12">Verdict của Rater, điểm</text>
+    <text x="110" y="362" text-anchor="middle" font-size="12">điểm, flip rate</text>
     <text x="110" y="380" text-anchor="middle" font-size="12">hiệu chỉnh Rating</text>
     <text x="110" y="410" text-anchor="middle" font-size="11" class="muted">chạy `claude -p` cho</text>
     <text x="110" y="424" text-anchor="middle" font-size="11" class="muted">Approach skill</text>
@@ -696,8 +692,9 @@ def process_order(order):
 <!-- 10 -->
 <section id="evaluation">
   <h2>Nó có tốt không? Harness đánh giá</h2>
-  <p class="kicker">Xây một plugin nghe có vẻ tự tin thì dễ. Phần này kiểm tra xem Verdict của nó
-  có khớp với con người hay không. Nằm trong <code>backend/src/maintainability_lens/evaluation/</code>;
+  <p class="kicker">Xây một plugin nghe có vẻ tự tin thì dễ. Phần này so sánh các
+  Approach trên cùng các file; bước tiếp theo là so Claude có plugin với Claude không có
+  plugin. Nằm trong <code>backend/src/maintainability_lens/evaluation/</code>;
   chạy từ CLI, không bao giờ do plugin chạy.</p>
 
   <div class="grid g2">
@@ -707,19 +704,17 @@ def process_order(order):
       các band độ phức tạp; tối đa sáu file mỗi dự án. Được chọn bởi
       <code>scripts/select_evaluation_set.py</code> với một seed cố định. Chỉ lưu tham chiếu,
       không bao giờ lưu bản sao.</p></div>
-    <div class="card"><h4>Các Rater</h4>
-      <p>Mỗi thành viên trong nhóm đưa ra một Verdict cho từng cặp file × Characteristic: 150
-      Verdict, khoảng sáu giờ. Họ phải "mù": không dùng plugin, không linter, không LLM, không trao
-      đổi với nhau cho đến khi tất cả đã xong. Câu hỏi là: <i>"nếu file này được đưa vào codebase
-      của nhóm bạn, bạn có chấp nhận nó nguyên trạng về Characteristic này không?"</i> Các quy
-      tắc nằm trong <code>docs/evaluation/rating-protocol.md</code>, được cố định trước khi ai bắt
-      đầu chấm.</p></div>
+    <div class="card"><h4>Không có người chấm</h4>
+      <p>Ban đầu tập này cũng được định để con người chấm tay, nhưng không có người chấm nào. Vì vậy
+      các Approach được so sánh với nhau trên cùng 150 cặp file × Characteristic, bằng những
+      thước đo không cần câu trả lời của con người. Cách chọn file:
+      <code>docs/evaluation/evaluation-set.md</code>.</p></div>
   </div>
 
   <h3>Các Approach được so sánh</h3>
   <table>
     <tr><th>Approach</th><th>Cách nó quyết định</th><th>Vì sao có nó</th></tr>
-    <tr><td><code>size-only</code></td><td><code>pass</code> mọi thứ nếu file có ≤ 275 dòng code, ngược lại <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>Một baseline ngây ngô nhưng mạnh đến bất ngờ: trong nghiên cứu đó nó khớp với đồng thuận của chuyên gia 91% số lần. Chúng tôi phải vượt qua nó.</td></tr>
+    <tr><td><code>size-only</code></td><td><code>pass</code> mọi thứ nếu file có ≤ 275 dòng code, ngược lại <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>Một baseline ngây ngô nhưng mạnh đến bất ngờ: trong nghiên cứu đó nó khớp với đồng thuận của chuyên gia 91% số lần.</td></tr>
     <tr><td><code>ratings-only</code></td><td><code>pass</code> nếu Rating của Characteristic là <code>+</code> hoặc <code>++</code>, <code>fail</code> nếu thấp hơn, <code>unknown</code> nếu không có Rating</td><td>Cho thấy riêng các con số đạt được đến đâu, không cần Claude.</td></tr>
     <tr><td><code>claude-code-skill</code></td><td>Chạy <code>claude -p</code> ở chế độ headless trong checkout, chỉ với plugin này, các tool chỉ đọc và output có cấu trúc. Tốn tiền (có giới hạn chi phí cho mỗi file).</td><td>Chính là sản phẩm.</td></tr>
     <tr><td><code>deepagents-agent</code></td><td>Agent ban đầu, chỉ dùng LLM; bị gỡ bỏ ở phase 6, nhưng các Finding đã ghi lại của nó vẫn được chấm điểm</td><td>Cho thấy đánh giá thuần LLM đạt được đến đâu.</td></tr>
@@ -727,27 +722,21 @@ def process_order(order):
 
   <h3>Những gì được chấm điểm</h3>
   <ul>
-    <li><b>Mức đồng thuận giữa các Rater</b>: Krippendorff's alpha, cho từng Characteristic và tổng thể. Nếu chính con người không đồng ý với nhau, thì không tool nào có thể "đúng".</li>
-    <li><b>Consensus (đồng thuận)</b>: Verdict mà đa số tuyệt đối (hơn một nửa) các Rater đưa ra, với ít nhất ba Rater. Các cặp không có consensus bị loại khỏi phép tính accuracy.</li>
-    <li><b>Accuracy (độ chính xác)</b> của mỗi Approach so với consensus đó, gộp tất cả các lần lặp. <code>unknown</code> chỉ khớp với consensus là <code>unknown</code>, nên việc né không trả lời sẽ làm giảm accuracy.</li>
-    <li><b>Baseline con người</b>: accuracy của mỗi Rater so với consensus của những Rater còn lại.</li>
-    <li><b>Leniency (độ dễ dãi)</b>: tỷ lệ <code>pass</code>, của các Rater và của từng Approach.</li>
-    <li><b>Stability (độ ổn định)</b>: một Run lặp lại có cho cùng Verdict không?</li>
+    <li><b>Leniency (độ dễ dãi)</b>: tỷ lệ <code>pass</code> của từng Approach, cho từng Characteristic và tổng thể (lệnh <code>score-evaluation</code>).</li>
+    <li><b>Stability (độ ổn định)</b>: một Run lặp lại có cho cùng Verdict không? Tỷ lệ các cặp có cùng một Verdict ở mọi lần lặp, và Krippendorff's alpha giữa các lần lặp.</li>
     <li><b>Framing flip rate (tỷ lệ lật do cách đặt vấn đề)</b>: chạy lại skill với một prompt khẳng định "code đã qua phân tích tĩnh" và đếm số Verdict bị thay đổi (lệnh <code>flip-rate</code>).</li>
   </ul>
 
   <div class="note"><b>Tiêu chuẩn thành công (ADR 0001):</b>
     <ul style="margin:6px 0 0">
-      <li>accuracy vượt size-only;</li>
       <li>≥ 90% Characteristic có cùng Verdict qua năm Run;</li>
-      <li>tỷ lệ pass gần với tỷ lệ pass của các Rater;</li>
       <li>flip rate được báo cáo;</li>
       <li>100% Evidence được trích là có thật;</li>
       <li>mọi pass hoặc fail đều trích một Measure.</li>
     </ul>
   </div>
-  <div class="note warn"><b>Quy tắc "mù":</b> các Finding của tool phải nằm ngoài repo, và ngoài
-  GitHub, cho đến khi mọi Rater đã nộp. Đừng commit chúng, và đừng cho Rater xem.</div>
+  <p>Những phần của tiêu chuẩn cần đến người chấm (accuracy so với consensus của họ, tỷ lệ pass gần
+  với tỷ lệ của họ) đã bị bỏ vào ngày 2026-12-07.</p>
 </section>
 
 <!-- 11 -->
@@ -808,13 +797,13 @@ backend/                 <span class="c">dự án uv độc lập, Python 3.12</
       size_only.py · ratings_only.py · claude_code_skill.py   <span class="c">mỗi Approach một module</span>
       approach_runs.py      <span class="c">chạy một Approach trên cả tập, tiếp tục từ chỗ đã dừng</span>
       recorded_findings.py  <span class="c">ghi thêm/đọc JSONL, an toàn khi crash</span>
-      rater_verdicts.py · agreement.py · evaluation_scores.py · score_report.py
+      agreement.py · evaluation_scores.py · score_report.py
       framing_flips.py · rating_calibration.py
   evaluation/              <span class="c">evaluation_set.json, calibration_set.json, calibration_risk_profiles.json</span>
   tests/                   <span class="c">phản chiếu src/; fixtures/sample_project là mục tiêu demo lộn xộn</span>
 docs/
   adr/0001-deliver-as-claude-code-plugin.md   <span class="c">bản ghi quyết định QUAN TRỌNG NHẤT, hãy đọc</span>
-  evaluation/rating-protocol.md · rating-calibration.md
+  evaluation/evaluation-set.md · rating-calibration.md
   research/                <span class="c">nghiên cứu pivot, ngưỡng SIG, ghi chú về SonarQube</span>
 scripts/                   <span class="c">select_*_set.py, calibrate_rating_thresholds.py, apply_branch_protection.sh</span>
 .github/                   <span class="c">CI (lint-typecheck-test), Dependabot, mẫu PR, CODEOWNERS, ruleset của main</span>
@@ -878,7 +867,7 @@ claude plugin validate .</code></pre>
     <tr><td>1</td><td>Đổi tên; walking skeleton (bộ khung tối thiểu chạy được từ đầu đến cuối): MCP server + plugin</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>2</td><td>Lấp các khoảng trống về Measure: Measure cấp file/dự án, interfacing, volume, trùng lặp, coupling, tách production/test</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>3</td><td>Risk profile, Rating cho System property, ánh xạ sang Characteristic</td><td><span class="tag ok">xong</span></td></tr>
-    <tr><td>4</td><td>Harness đánh giá, các baseline, ngưỡng hiệu chỉnh</td><td><span class="tag ok">xong</span> (đang chờ Verdict của các Rater)</td></tr>
+    <tr><td>4</td><td>Harness đánh giá, các baseline, ngưỡng hiệu chỉnh</td><td><span class="tag ok">xong</span> (không có người chấm: các Approach được so sánh với nhau)</td></tr>
     <tr><td>5</td><td>Đánh giá cho tốt: Evidence trước, bỏ qua lời tự nhận của người dùng; rubric cho từng Characteristic</td><td><span class="tag todo">đang làm</span></td></tr>
     <tr><td>6</td><td>Gỡ bỏ agent, API và Langfuse; viết lại tài liệu</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>7</td><td>Phát hành: phiên bản, icon, tài liệu cài đặt</td><td><span class="tag ok">xong</span> (0.2.0, #80)</td></tr>
@@ -906,8 +895,9 @@ claude plugin validate .</code></pre>
       từ benchmark của SIG. Rating không bao giờ tự nhận là chứng nhận của SIG hay TÜV NORD.</li>
     <li><b>Hook dựa vào một trường không có trong tài liệu chính thức</b> (<code>originalFile</code>).
       Nếu thiếu, nó quay về cách dựng lại file cũ, hoặc im lặng.</li>
-    <li><b>Chưa được kiểm chứng.</b> Cho đến khi các Rater nộp bài, chưa có bằng chứng nào cho thấy
-      Verdict của skill khớp với con người tốt hơn baseline size-only.</li>
+    <li><b>Chưa được kiểm chứng với con người.</b> Không có người chấm, nên không có gì cho thấy
+      Verdict của skill là đúng, chỉ cho thấy chúng dễ dãi, ổn định và chống lại cách đặt vấn đề
+      đến mức nào.</li>
     <li><b>Một vài lỗi nhỏ đã biết</b>: lizard cắt cụt một số ít hàm ngay tại chữ ký hàm (5 trên
       14.258 hàm trong Calibration set); sửa <code>.gitignore</code> không làm mới cache của
       working tree.</li>

@@ -9,11 +9,11 @@ Goal: a layout that is easy to navigate, scale and maintain.
 | `backend/` | the Python project (own `pyproject.toml`, `uv.lock`) |
 | `backend/src/maintainability_lens/` | the only Python package (src layout) |
 | `backend/tests/` | mirrors `backend/src/maintainability_lens/` |
-| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, later Raters' and the tool's Verdicts |
+| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, later the tool's Verdicts |
 | `.claude-plugin/` | `marketplace.json`, `plugin.json` and `icon.png`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
 | `plugin/` | the plugin's own skills and hooks (later agents); `.claude/skills/` stays for third-party skills |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
-| `docs/` | the newcomer's guide (`maintainability-lens-explained.html`, Vietnamese `-vi.html`); skill config in `docs/agents/`; later `architecture.md`, ADRs in `docs/adr/`, research notes in `docs/research/`, the Raters' protocol and the Rating calibration in `docs/evaluation/` |
+| `docs/` | the newcomer's guide (`maintainability-lens-explained.html`, Vietnamese `-vi.html`); skill config in `docs/agents/`; later `architecture.md`, ADRs in `docs/adr/`, research notes in `docs/research/`, the Evaluation set and the Rating calibration in `docs/evaluation/` |
 | `.github/` | CI, Dependabot, PR template, rulesets |
 
 Domain terms live in `GLOSSARY.md` at the root. Create a doc file or folder only when it
@@ -51,8 +51,8 @@ in `plugin/`; Python goes in `backend/`.
   `recorded_findings.py` appends them to JSONL and loads them back, including the removed
   DeepAgents agent's;
   `approach_runs.py` runs an Approach over the set and skips what is already recorded;
-  `rater_verdicts.py` loads the Raters' Verdicts, `agreement.py` holds Krippendorff's alpha and
-  the consensus rule, `evaluation_scores.py` scores every Approach, `score_report.py` prints it,
+  `agreement.py` holds Krippendorff's alpha, `evaluation_scores.py` scores every Approach
+  (leniency, stability, cost), `score_report.py` prints it,
   `framing_flips.py` counts Verdicts that flip when the prompt claims the code passed static
   analysis.
   `rating_calibration.py` derives five-level Rating limits from the Calibration set's Risk

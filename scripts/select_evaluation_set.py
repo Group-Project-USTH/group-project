@@ -61,8 +61,8 @@ RANDOM_SEED = 20261117
 FILES_PER_SIZE_BAND = 10
 MAXIMUM_FILES_PER_PROJECT = 6
 MINIMUM_UNITS_PER_FILE = 2
-# Why: a rater needs about 10-15 minutes per file (Borg et al. 2024); larger files would
-# not fit that budget, smaller ones give too little to judge.
+# Why: sized for rating by hand, about 10-15 minutes per file (Borg et al. 2024); larger
+# files would not fit that budget, smaller ones give too little to judge.
 SIZE_BANDS = [(30, 149), (150, 349), (350, 600)]
 # Why: SIG 2007 cyclomatic complexity risk bands (Heitlager, Kuipers and Visser, QUATIC 2007).
 COMPLEXITY_BANDS = [(1, 10), (11, 20), (21, None)]

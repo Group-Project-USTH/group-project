@@ -51,8 +51,8 @@ finding must cite evidence.
 _Avoid_: result, assessment, issue, report
 
 **Evaluation set**:
-The Python files, each at a pinned commit, on which Raters and the tool both give Verdicts so
-that the two can be compared.
+The Python files, each at a pinned commit, on which every Approach gives Verdicts so that the
+Approaches can be compared.
 _Avoid_: dataset, benchmark, rated set
 
 **Calibration set**:
@@ -61,15 +61,9 @@ the System properties that have no published five-level table. No project is in 
 Calibration set and the Evaluation set.
 _Avoid_: benchmark, corpus, training set
 
-**Rater**:
-A team member who gives Verdicts on the Evaluation set by hand, blind to the tool's output and
-to other Raters. The Raters' consensus is what the tool is scored against.
-_Avoid_: expert, labeller, annotator
-
 **Approach**:
-One way of giving Verdicts on the Evaluation set, scored against the Raters' consensus: size
-only, Ratings only, the Claude Code skill, or the DeepAgents agent (removed, but its recorded
-Findings are still scored).
+One way of giving Verdicts on the Evaluation set: size only, Ratings only, the Claude Code
+skill, or the DeepAgents agent (removed, but its recorded Findings are still scored).
 _Avoid_: baseline, executor, method, strategy
 
 **Run**:

@@ -15,7 +15,6 @@ from maintainability_lens.evaluation import (
     count_framing_flips,
     format_score_report,
     load_evaluation_set,
-    load_rater_verdicts,
     load_recorded_findings,
     run_approach,
     score_evaluation,
@@ -66,9 +65,9 @@ def _parser() -> argparse.ArgumentParser:
         help="Tell the claude-code-skill the code passed static analysis (for flip-rate).",
     )
     score = sub.add_parser(
-        "score-evaluation", help="Score every Approach's Findings against the Raters' Verdicts."
+        "score-evaluation",
+        help="Score every Approach's Findings: pass share, stability across repetitions, cost.",
     )
-    score.add_argument("--rater-verdicts", type=Path, required=True)
     score.add_argument(
         "--findings", type=Path, required=True, help="Folder of <approach>.jsonl Findings."
     )
@@ -147,7 +146,7 @@ def run_score_evaluation(args: argparse.Namespace) -> int:
         for approach in Approach
         if (args.findings / f"{approach}.jsonl").exists()
     }
-    scores = score_evaluation(load_rater_verdicts(args.rater_verdicts), recorded_per_approach)
+    scores = score_evaluation(recorded_per_approach)
     if args.json_output is not None:
         args.json_output.write_text(scores.model_dump_json(indent=2) + "\n")
     print(format_score_report(scores))
