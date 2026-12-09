@@ -19,8 +19,10 @@ from maintainability_lens.evaluation.evaluation_scores import (
 )
 from maintainability_lens.evaluation.evaluation_set import (
     EvaluationFile,
+    PatchError,
     check_out,
     find_checkout,
+    list_changed_files,
     load_evaluation_set,
 )
 from maintainability_lens.evaluation.evidence_checks import does_evidence_hold
@@ -28,6 +30,15 @@ from maintainability_lens.evaluation.framing_flips import (
     FramingFlips,
     count_framing_flips,
     count_natural_flips,
+)
+from maintainability_lens.evaluation.planted_defect_checks import check_planted_defect
+from maintainability_lens.evaluation.planted_defect_set import (
+    PLANTED_DEFECT_KINDS,
+    PlantedDefect,
+    PlantedDefectKind,
+    PlantedLines,
+    load_planted_defect_set,
+    plant_defects,
 )
 from maintainability_lens.evaluation.rating_calibration import (
     calibrate_rating_limits,
@@ -45,6 +56,7 @@ from maintainability_lens.evaluation.score_report import format_score_report
 from maintainability_lens.evaluation.size_only import decide_by_size
 
 __all__ = [
+    "PLANTED_DEFECT_KINDS",
     "RUNNABLE_APPROACHES",
     "STATIC_ANALYSIS_CLAIM",
     "Approach",
@@ -58,10 +70,15 @@ __all__ = [
     "EvaluationScores",
     "FileFindings",
     "FramingFlips",
+    "PatchError",
+    "PlantedDefect",
+    "PlantedDefectKind",
+    "PlantedLines",
     "RecordedFileFindings",
     "append_recorded_findings",
     "calibrate_rating_limits",
     "check_out",
+    "check_planted_defect",
     "compare_approaches",
     "count_framing_flips",
     "count_natural_flips",
@@ -73,8 +90,11 @@ __all__ = [
     "find_checkout",
     "format_comparison_report",
     "format_score_report",
+    "list_changed_files",
     "load_evaluation_set",
+    "load_planted_defect_set",
     "load_recorded_findings",
+    "plant_defects",
     "run_approach",
     "score_evaluation",
 ]

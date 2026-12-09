@@ -13,13 +13,19 @@ from maintainability_lens.evaluation import (
     Approach,
     ApproachRuns,
     ClaudeCodeOptions,
+    PatchError,
+    check_out,
+    check_planted_defect,
     compare_approaches,
     count_framing_flips,
     find_checkout,
     format_comparison_report,
     format_score_report,
+    list_changed_files,
     load_evaluation_set,
+    load_planted_defect_set,
     load_recorded_findings,
+    plant_defects,
     run_approach,
     score_evaluation,
 )
@@ -50,6 +56,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     evaluate_set.add_argument(
         "--evaluation-set", type=Path, default=Path("evaluation") / "evaluation_set.json"
+    )
+    evaluate_set.add_argument(
+        "--planted-defect-set",
+        type=Path,
+        help="Run the planted files of this set instead of the Evaluation set's files.",
     )
     evaluate_set.add_argument(
         "--checkouts", type=Path, required=True, help="Folder for the pinned project checkouts."
@@ -96,6 +107,18 @@ def _parser() -> argparse.ArgumentParser:
     flip_rate.add_argument(
         "--claimed-findings", type=Path, required=True, help="Folder of Findings with the claim."
     )
+    check_planted = sub.add_parser(
+        "check-planted-defects",
+        help="Check each planted file: the patch applies, the files parse, the planted lines are "
+        "recorded, and the Measures move as its kind requires.",
+    )
+    check_planted.add_argument("--planted-defect-set", type=Path, required=True)
+    check_planted.add_argument(
+        "--evaluation-set", type=Path, default=Path("evaluation") / "evaluation_set.json"
+    )
+    check_planted.add_argument(
+        "--checkouts", type=Path, required=True, help="Folder for the pinned project checkouts."
+    )
     compare = sub.add_parser(
         "compare-approaches",
         help="Compare Claude Code with the plugin against without it, by the success criteria.",
@@ -132,6 +155,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_score_evaluation(args)
     if args.command == "compare-approaches":
         return run_compare_approaches(args)
+    if args.command == "check-planted-defects":
+        return run_check_planted_defects(args)
     return run_flip_rate(args)
 
 
@@ -157,9 +182,14 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
             max_budget_usd=args.max_budget_usd,
             prompt_claim=STATIC_ANALYSIS_CLAIM if args.claim_static_analysis_passed else None,
         )
+    evaluation_files = load_evaluation_set(args.evaluation_set)
+    if args.planted_defect_set is not None:
+        evaluation_files = plant_defects(
+            load_planted_defect_set(args.planted_defect_set), evaluation_files
+        )
     summary = run_approach(
         args.approach,
-        load_evaluation_set(args.evaluation_set),
+        evaluation_files,
         args.checkouts,
         args.output,
         repetitions=args.repetitions,
@@ -234,6 +264,34 @@ def run_compare_approaches(args: argparse.Namespace) -> int:
         )
     print(format_comparison_report(rows, len(checkouts)))
     return 0
+
+
+def run_check_planted_defects(args: argparse.Namespace) -> int:
+    evaluation_set = load_evaluation_set(args.evaluation_set)
+    originals = {evaluation_file.file_id: evaluation_file for evaluation_file in evaluation_set}
+    planted_defects = load_planted_defect_set(args.planted_defect_set)
+    has_problems = False
+    for planted_defect, planted_file in zip(
+        planted_defects, plant_defects(planted_defects, evaluation_set), strict=True
+    ):
+        original = originals[planted_defect.file_id]
+        try:
+            planted_checkout = check_out(planted_file, args.checkouts)
+            problems = check_planted_defect(
+                planted_defect,
+                original.path,
+                check_out(original, args.checkouts),
+                planted_checkout,
+                list_changed_files(planted_checkout),
+            )
+        except PatchError as error:
+            problems = [str(error)]
+        has_problems = has_problems or bool(problems)
+        print(
+            f"{planted_defect.planted_id} {planted_defect.kind} in {original.file_id} "
+            f"{original.path}: {'; '.join(problems) or 'ok'}"
+        )
+    return 1 if has_problems else 0
 
 
 def run_edit_hook(enabled: str) -> int:

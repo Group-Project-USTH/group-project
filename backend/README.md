@@ -210,6 +210,26 @@ difference over 10,000 resamples of the files, and the outcome: better with or w
 plugin when the interval excludes zero, otherwise no difference. Leniency and cost are not
 judged. `--json-output FILE` also writes the rows as JSON.
 
+## Run the Approaches on planted defects
+
+The planted-defect set (`docs/evaluation/planted-defects.md`) lists copies of Evaluation set
+files with one deliberate defect each, as patches in `evaluation/planted_defects/`. Each
+planted file gets its own checkout: a git worktree of its project at the pinned commit with
+the patch applied, next to the project's checkout.
+
+```bash
+uv run maintainability-lens check-planted-defects --planted-defect-set evaluation/planted_defect_set.json --checkouts DIR
+uv run maintainability-lens evaluate-set --planted-defect-set evaluation/planted_defect_set.json --approach claude-code-skill --model claude-opus-5-5 --max-budget-usd 10 --repetitions 5 --checkouts DIR --output DIR
+```
+
+`check-planted-defects` prints `ok` or the problems for each planted file: the patch does
+not apply, a changed file does not parse, the planted lines are not recorded or not in the
+file, or the Measures do not move as the kind requires (a measured kind must take a unit or
+the file into the high or very high risk band, or add a duplicated block; any other kind
+must change no risk band). It exits 1 on any problem. `evaluate-set` records the planted
+files under their `planted_id`. The originals were drawn with
+`../scripts/select_planted_defect_originals.py` from the Runs of both Approaches.
+
 ## Layout
 
 ```
@@ -222,7 +242,9 @@ src/maintainability_lens/
   measures/             per-function and per-file Measures, no LLM
   ratings/              Risk profiles and Ratings from the Measures, no LLM
   evaluation/           harness: Evaluation set checkouts, Approaches, recorded Findings, scores,
-                        the comparison with and without the plugin, Rating calibration
-evaluation/             the Evaluation set and the Calibration set with its Risk profiles
+                        the comparison with and without the plugin, planted defects,
+                        Rating calibration
+evaluation/             the Evaluation set, the planted-defect set with its patches, and the
+                        Calibration set with its Risk profiles
 tests/                  unit tests; fixtures/sample_project is a small, deliberately messy target
 ```

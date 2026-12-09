@@ -134,12 +134,30 @@ within the not-measured kinds.
 - Every number is reported, including those where the plugin loses or there is no
   difference.
 
-## Still to decide
+## Added on 2026-12-09, before any planted defect was written
 
-- **Storing the patches.** The repo stores references to the Evaluation set, never copies.
-  A patch holds a few lines of each original file as context, so storing patches is an
-  exception to that rule. The projects are under the Unlicense, MIT, Apache-2.0,
-  BSD-3-Clause and MPL-2.0, which all allow redistributing modified excerpts with their
-  notice. The proposal is to store each patch in `backend/evaluation/planted_defects/`,
-  with its project's licence recorded, and to note the exception in
-  `.claude/rules/repo-structure.md`.
+Details the sections above leave open, settled while building the harness.
+
+- **The patches are stored in the repo**, in `backend/evaluation/planted_defects/`, listed in
+  `backend/evaluation/planted_defect_set.json`. A patch holds a few lines of its original
+  file as context, so this is the one exception to storing references only, never copies
+  (`.claude/rules/repo-structure.md`). The projects are under the Unlicense, MIT,
+  Apache-2.0, BSD-3-Clause and MPL-2.0, which all allow redistributing modified excerpts;
+  each original's licence is in `evaluation_set.json`.
+- **Hard-coded specialisation may improve unit interfacing.** "No Risk profile band of the
+  file may change" ignores unit interfacing for this kind, since removing a parameter is
+  expected to improve it.
+- **The shuffle:** for each Characteristic, the eligible file ids are sorted and then
+  shuffled with Python's `random.Random(0)`, a fresh one per Characteristic
+  (`scripts/select_planted_defect_originals.py`).
+- **`maintainability-lens check-planted-defects` checks each planted file before any Run.**
+  It checks that the patch applies and that every changed Python file parses. Every changed
+  file must have planted lines recorded, and every planted line range must lie within its
+  file. Then, in the profile of the original file (the one the skill's `profile_file`
+  returns), compared before and after the patch:
+  - long function, tangled branching and long parameter list: more units in the high or
+    very high band of their System property;
+  - copied block: at least 6 more duplicated lines;
+  - hub: the file's fan-in moves into the high or very high band;
+  - every not-measured kind: the same number of units in each System property and band
+    above low risk, the same fan-in band and the same duplicated lines.
