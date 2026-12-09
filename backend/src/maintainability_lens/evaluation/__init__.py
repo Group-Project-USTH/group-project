@@ -11,7 +11,10 @@ from maintainability_lens.evaluation.claude_code_skill import (
     ClaudeCodeOptions,
     decide_with_claude_code,
 )
-from maintainability_lens.evaluation.comparison_report import format_comparison_report
+from maintainability_lens.evaluation.comparison_report import (
+    format_comparison_report,
+    format_planted_defect_report,
+)
 from maintainability_lens.evaluation.evaluation_scores import (
     ApproachScores,
     EvaluationScores,
@@ -32,6 +35,10 @@ from maintainability_lens.evaluation.framing_flips import (
     count_natural_flips,
 )
 from maintainability_lens.evaluation.planted_defect_checks import check_planted_defect
+from maintainability_lens.evaluation.planted_defect_scores import (
+    PlantedDefectRuns,
+    score_planted_defects,
+)
 from maintainability_lens.evaluation.planted_defect_set import (
     PLANTED_DEFECT_KINDS,
     PlantedDefect,
@@ -73,6 +80,7 @@ __all__ = [
     "PatchError",
     "PlantedDefect",
     "PlantedDefectKind",
+    "PlantedDefectRuns",
     "PlantedLines",
     "RecordedFileFindings",
     "append_recorded_findings",
@@ -89,6 +97,7 @@ __all__ = [
     "does_evidence_hold",
     "find_checkout",
     "format_comparison_report",
+    "format_planted_defect_report",
     "format_score_report",
     "list_changed_files",
     "load_evaluation_set",
@@ -97,4 +106,5 @@ __all__ = [
     "plant_defects",
     "run_approach",
     "score_evaluation",
+    "score_planted_defects",
 ]

@@ -230,6 +230,17 @@ must change no risk band). It exits 1 on any problem. `evaluate-set` records the
 files under their `planted_id`. The originals were drawn with
 `../scripts/select_planted_defect_originals.py` from the Runs of both Approaches.
 
+```bash
+uv run maintainability-lens score-planted-defects --planted-defect-set evaluation/planted_defect_set.json --with-plugin DIR --without-plugin DIR --with-plugin-originals DIR --without-plugin-originals DIR
+```
+
+`score-planted-defects` prints the rows of the planted-defect criteria: detection (the fail
+share on each planted file's primary Characteristic, minus that of its original's Runs 3 and
+4) and detection that cites the planted lines, judged overall and per group of kinds, then
+the rest (collateral fails, per Characteristic, per kind, cost) reported only. Intervals
+resample the originals. The `--…-originals` folders are the Runs without the claim on the
+Evaluation set.
+
 ## Layout
 
 ```

@@ -150,6 +150,10 @@ Details the sections above leave open, settled while building the harness.
 - **The shuffle:** for each Characteristic, the eligible file ids are sorted and then
   shuffled with Python's `random.Random(0)`, a fresh one per Characteristic
   (`scripts/select_planted_defect_originals.py`).
+- **`maintainability-lens score-planted-defects` computes the rows.** A planted file's
+  Runs are those with repetitions 0 to 4; a missing one counts as not failing. Evidence
+  points at a planted line range when its file is the planted file's path, or an absolute
+  path ending in it, and its lines intersect the range.
 - **`maintainability-lens check-planted-defects` checks each planted file before any Run.**
   It checks that the patch applies and that every changed Python file parses. Every changed
   file must have planted lines recorded, and every planted line range must lie within its
