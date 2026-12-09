@@ -1,0 +1,26 @@
+diff --git a/httpx/_exceptions.py b/httpx/_exceptions.py
+index dd7fb6c..cb06272 100644
+--- a/httpx/_exceptions.py
++++ b/httpx/_exceptions.py
+@@ -100,8 +100,8 @@ class HTTPError(Exception):
+         return self._request
+ 
+     @request.setter
+-    def request(self, request: Request) -> None:
+-        self._request = request
++    def request(self, val: Request) -> None:
++        self._request = val
+ 
+ 
+ class RequestError(HTTPError):
+@@ -371,7 +371,7 @@ def request_context(
+     """
+     try:
+         yield
+-    except RequestError as exc:
++    except RequestError as x1:
+         if request is not None:
+-            exc.request = request
+-        raise exc
++            x1.request = request
++        raise x1

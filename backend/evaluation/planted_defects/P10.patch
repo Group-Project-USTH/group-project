@@ -1,0 +1,30 @@
+diff --git a/beetsplug/bucket.py b/beetsplug/bucket.py
+index 225c93a..635cb74 100644
+--- a/beetsplug/bucket.py
++++ b/beetsplug/bucket.py
+@@ -83,10 +83,8 @@ def complete_year_spans(spans: list[YearSpan]) -> None:
+         spans[-1]["to"] = datetime.now().year
+ 
+ 
+-def extend_year_spans(
+-    spans: list[YearSpan], spanlen: int, start: int = 1900, end: int = 2014
+-) -> list[YearSpan]:
+-    """Add new spans to given spans list so that every year of [start,end]
++def extend_year_spans(spans: list[YearSpan], spanlen: int) -> list[YearSpan]:
++    """Add new spans to given spans list so that every year of [1900,2014]
+     belongs to a span.
+     """
+     extended_spans = spans[:]
+@@ -96,10 +94,10 @@ def extend_year_spans(
+         for span_from in range(x["to"] + 1, y["from"], spanlen):
+             extended_spans.append({"from": span_from})
+     # Create spans prior to declared ones
+-    for span_from in range(spans[0]["from"] - spanlen, start, -spanlen):
++    for span_from in range(spans[0]["from"] - spanlen, 1900, -spanlen):
+         extended_spans.append({"from": span_from})
+     # Create spans after the declared ones
+-    for span_from in range(spans[-1]["to"] + 1, end, spanlen):
++    for span_from in range(spans[-1]["to"] + 1, 2014, spanlen):
+         extended_spans.append({"from": span_from})
+ 
+     complete_year_spans(extended_spans)

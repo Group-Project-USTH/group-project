@@ -1,0 +1,72 @@
+diff --git a/httpx/_urls.py b/httpx/_urls.py
+index 301d087..f7f0fd4 100644
+--- a/httpx/_urls.py
++++ b/httpx/_urls.py
+@@ -376,28 +376,7 @@ class URL:
+ 
+     def __repr__(self) -> str:
+         scheme, userinfo, host, port, path, query, fragment = self._uri_reference
+-
+-        if ":" in userinfo:
+-            # Mask any password component.
+-            userinfo = f"{userinfo.split(':')[0]}:[secure]"
+-
+-        authority = "".join(
+-            [
+-                f"{userinfo}@" if userinfo else "",
+-                f"[{host}]" if ":" in host else host,
+-                f":{port}" if port is not None else "",
+-            ]
+-        )
+-        url = "".join(
+-            [
+-                f"{self.scheme}:" if scheme else "",
+-                f"//{authority}" if authority else "",
+-                path,
+-                f"?{query}" if query is not None else "",
+-                f"#{fragment}" if fragment is not None else "",
+-            ]
+-        )
+-
++        url = _masked_url(scheme, userinfo, host, port, path, query, fragment)
+         return f"{self.__class__.__name__}({url!r})"
+ 
+     @property
+@@ -417,6 +396,37 @@ class URL:
+         )
+ 
+ 
++def _masked_url(
++    scheme: str,
++    userinfo: str,
++    host: str,
++    port: int | None,
++    path: str,
++    query: str | None,
++    fragment: str | None,
++) -> str:
++    if ":" in userinfo:
++        # Mask any password component.
++        userinfo = f"{userinfo.split(':')[0]}:[secure]"
++
++    authority = "".join(
++        [
++            f"{userinfo}@" if userinfo else "",
++            f"[{host}]" if ":" in host else host,
++            f":{port}" if port is not None else "",
++        ]
++    )
++    return "".join(
++        [
++            f"{scheme}:" if scheme else "",
++            f"//{authority}" if authority else "",
++            path,
++            f"?{query}" if query is not None else "",
++            f"#{fragment}" if fragment is not None else "",
++        ]
++    )
++
++
+ class QueryParams(typing.Mapping[str, str]):
+     """
+     URL query parameters, as a multi-dict.

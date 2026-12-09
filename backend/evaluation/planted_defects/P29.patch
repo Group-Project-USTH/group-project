@@ -1,0 +1,30 @@
+diff --git a/tqdm/std.py b/tqdm/std.py
+index a3a11dd..778ed71 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -971,8 +971,7 @@ class tqdm(Comparable):
+         if write_bytes:
+             # Despite coercing unicode into bytes, py2 sys.std* streams
+             # should have bytes written to them.
+-            file = SimpleTextIOWrapper(
+-                file, encoding=getattr(file, 'encoding', None) or 'utf-8')
++            file = SimpleTextIOWrapper(file)
+ 
+         file = DisableOnWriteError(file, tqdm_instance=self)
+ 
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+index 329c064..baba74a 100644
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -149,9 +149,9 @@ class SimpleTextIOWrapper(ObjectWrapper):
+     value and passing the result to the wrapped object's `.write()` method.
+     """
+     # pylint: disable=too-few-public-methods
+-    def __init__(self, wrapped, encoding):
++    def __init__(self, wrapped):
+         super().__init__(wrapped)
+-        self.wrapper_setattr('encoding', encoding)
++        self.wrapper_setattr('encoding', getattr(wrapped, 'encoding', None) or 'utf-8')
+ 
+     def write(self, s):
+         """

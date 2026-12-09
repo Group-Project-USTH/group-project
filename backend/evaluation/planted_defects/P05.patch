@@ -1,0 +1,17 @@
+diff --git a/youtube_dl/extractor/rai.py b/youtube_dl/extractor/rai.py
+index 563d340..56370b2 100644
+--- a/youtube_dl/extractor/rai.py
++++ b/youtube_dl/extractor/rai.py
+@@ -384,9 +384,11 @@ class RaiPlayPlaylistIE(InfoExtractor):
+                     if not path_id:
+                         continue
+                     video_url = urljoin(url, path_id)
++                    mobj = RaiPlayIE._InfoExtractor__match_valid_url(video_url)
++                    assert mobj
+                     entries.append(self.url_result(
+                         video_url, ie=RaiPlayIE.ie_key(),
+-                        video_id=RaiPlayIE._match_id(video_url)))
++                        video_id=mobj.group('id')))
+ 
+         return self.playlist_result(
+             entries, playlist_id, program.get('name'),

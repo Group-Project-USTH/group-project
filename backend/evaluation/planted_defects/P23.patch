@@ -1,0 +1,40 @@
+diff --git a/beetsplug/bucket.py b/beetsplug/bucket.py
+index 225c93a..7224be7 100644
+--- a/beetsplug/bucket.py
++++ b/beetsplug/bucket.py
+@@ -3,7 +3,6 @@
+ from __future__ import annotations
+ 
+ import re
+-import string
+ from datetime import datetime
+ from itertools import tee
+ from typing import TYPE_CHECKING, TypedDict, TypeVar
+@@ -14,7 +13,6 @@ from beets.exceptions import UserError
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterable, Iterator
+ 
+-ASCII_DIGITS = string.digits + string.ascii_lowercase
+ T = TypeVar("T")
+ YearSpan = TypedDict(
+     "YearSpan", {"from": int, "to": int, "str": str}, total=False
+@@ -170,8 +168,8 @@ def build_alpha_spans(
+         else:
+             bucket = sorted([x for x in elem.lower() if x.isalnum()])
+             if bucket:
+-                begin_index = ASCII_DIGITS.index(bucket[0])
+-                end_index = ASCII_DIGITS.index(bucket[-1])
++                begin_index = "0123456789abcdefghijklmnopqrstuvwxyz".index(bucket[0])
++                end_index = "0123456789abcdefghijklmnopqrstuvwxyz".index(bucket[-1])
+             else:
+                 raise UserError(
+                     "invalid range defined for alpha bucket "
+@@ -179,7 +177,7 @@ def build_alpha_spans(
+                 )
+             spans.append(
+                 re.compile(
+-                    rf"^[{ASCII_DIGITS[begin_index : end_index + 1]}]",
++                    rf"^[{'0123456789abcdefghijklmnopqrstuvwxyz'[begin_index : end_index + 1]}]",
+                     re.IGNORECASE,
+                 )
+             )

@@ -165,3 +165,14 @@ Details the sections above leave open, settled while building the harness.
   - hub: the file's fan-in moves into the high or very high band;
   - every not-measured kind: the same number of units in each System property and band
     above low risk, the same fan-in band and the same duplicated lines.
+
+## Added on 2026-12-09, after the patches were written and before any Run
+
+The walk and the reuse step left two Characteristics short: analysability had 1 long
+function and 2 meaningless names, and reusability had 2 of each kind. The user approved one
+more fallback. **If a kind still has fewer than 3 after the reuse step, it is offered the
+originals that were skipped for the other kind, in list order.** It applies only to those
+two Characteristics, since the others already had 3 of each, so their planted defects
+are unchanged. It added 1 meaningless-names defect (F27) and 1 long parameter list (F21). No
+eligible original fits a long function or a hard-coded specialisation, so the set has 27
+planted files: about 270 Runs. No Findings were read while writing or choosing the patches.

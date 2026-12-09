@@ -1,0 +1,101 @@
+diff --git a/httpx/_urls.py b/httpx/_urls.py
+index 301d087..63dde7c 100644
+--- a/httpx/_urls.py
++++ b/httpx/_urls.py
+@@ -375,30 +375,30 @@ class URL:
+         return str(self._uri_reference)
+ 
+     def __repr__(self) -> str:
+-        scheme, userinfo, host, port, path, query, fragment = self._uri_reference
++        x0, s2, h1, p1, s3, q1, f1 = self._uri_reference
+ 
+-        if ":" in userinfo:
++        if ":" in s2:
+             # Mask any password component.
+-            userinfo = f"{userinfo.split(':')[0]}:[secure]"
++            s2 = f"{s2.split(':')[0]}:[secure]"
+ 
+-        authority = "".join(
++        tmp = "".join(
+             [
+-                f"{userinfo}@" if userinfo else "",
+-                f"[{host}]" if ":" in host else host,
+-                f":{port}" if port is not None else "",
++                f"{s2}@" if s2 else "",
++                f"[{h1}]" if ":" in h1 else h1,
++                f":{p1}" if p1 is not None else "",
+             ]
+         )
+-        url = "".join(
++        val = "".join(
+             [
+-                f"{self.scheme}:" if scheme else "",
+-                f"//{authority}" if authority else "",
+-                path,
+-                f"?{query}" if query is not None else "",
+-                f"#{fragment}" if fragment is not None else "",
++                f"{self.scheme}:" if x0 else "",
++                f"//{tmp}" if tmp else "",
++                s3,
++                f"?{q1}" if q1 is not None else "",
++                f"#{f1}" if f1 is not None else "",
+             ]
+         )
+ 
+-        return f"{self.__class__.__name__}({url!r})"
++        return f"{self.__class__.__name__}({val!r})"
+ 
+     @property
+     def raw(self) -> tuple[bytes, bytes, int, bytes]:  # pragma: nocover
+@@ -426,30 +426,30 @@ class QueryParams(typing.Mapping[str, str]):
+         assert len(args) < 2, "Too many arguments."
+         assert not (args and kwargs), "Cannot mix named and unnamed arguments."
+ 
+-        value = args[0] if args else kwargs
++        data2 = args[0] if args else kwargs
+ 
+-        if value is None or isinstance(value, (str, bytes)):
+-            value = value.decode("ascii") if isinstance(value, bytes) else value
+-            self._dict = parse_qs(value, keep_blank_values=True)
+-        elif isinstance(value, QueryParams):
+-            self._dict = {k: list(v) for k, v in value._dict.items()}
++        if data2 is None or isinstance(data2, (str, bytes)):
++            data2 = data2.decode("ascii") if isinstance(data2, bytes) else data2
++            self._dict = parse_qs(data2, keep_blank_values=True)
++        elif isinstance(data2, QueryParams):
++            self._dict = {k: list(v) for k, v in data2._dict.items()}
+         else:
+-            dict_value: dict[typing.Any, list[typing.Any]] = {}
+-            if isinstance(value, (list, tuple)):
++            tmp: dict[typing.Any, list[typing.Any]] = {}
++            if isinstance(data2, (list, tuple)):
+                 # Convert list inputs like:
+                 #     [("a", "123"), ("a", "456"), ("b", "789")]
+                 # To a dict representation, like:
+                 #     {"a": ["123", "456"], "b": ["789"]}
+-                for item in value:
+-                    dict_value.setdefault(item[0], []).append(item[1])
++                for x1 in data2:
++                    tmp.setdefault(x1[0], []).append(x1[1])
+             else:
+                 # Convert dict inputs like:
+                 #    {"a": "123", "b": ["456", "789"]}
+                 # To dict inputs where values are always lists, like:
+                 #    {"a": ["123"], "b": ["456", "789"]}
+-                dict_value = {
++                tmp = {
+                     k: list(v) if isinstance(v, (list, tuple)) else [v]
+-                    for k, v in value.items()
++                    for k, v in data2.items()
+                 }
+ 
+             # Ensure that keys and values are neatly coerced to strings.
+@@ -457,7 +457,7 @@ class QueryParams(typing.Mapping[str, str]):
+             # representations, and coerce `None` values to the empty string.
+             self._dict = {
+                 str(k): [primitive_value_to_str(item) for item in v]
+-                for k, v in dict_value.items()
++                for k, v in tmp.items()
+             }
+ 
+     def keys(self) -> typing.KeysView[str]:

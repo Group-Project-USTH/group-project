@@ -1,0 +1,44 @@
+diff --git a/src/requests/sessions.py b/src/requests/sessions.py
+index d11355b..9ff5f68 100644
+--- a/src/requests/sessions.py
++++ b/src/requests/sessions.py
+@@ -43,7 +43,6 @@ from .models import (  # noqa: F401
+     Request,
+     Response,
+ )
+-from .status_codes import codes
+ from .structures import CaseInsensitiveDict
+ from .utils import (  # noqa: F401
+     DEFAULT_PORTS,
+@@ -248,8 +247,8 @@ class SessionRedirectMixin:
+ 
+             # https://github.com/psf/requests/issues/1084
+             if resp.status_code not in (
+-                codes.temporary_redirect,
+-                codes.permanent_redirect,
++                307,
++                308,
+             ):
+                 # https://github.com/psf/requests/issues/3490
+                 purged_headers = ("Content-Length", "Content-Type", "Transfer-Encoding")
+@@ -376,17 +375,17 @@ class SessionRedirectMixin:
+         method = prepared_request.method
+ 
+         # https://tools.ietf.org/html/rfc7231#section-6.4.4
+-        if response.status_code == codes.see_other and method != "HEAD":
++        if response.status_code == 303 and method != "HEAD":
+             method = "GET"
+ 
+         # Do what the browsers do, despite standards...
+         # First, turn 302s into GETs.
+-        if response.status_code == codes.found and method != "HEAD":
++        if response.status_code == 302 and method != "HEAD":
+             method = "GET"
+ 
+         # Second, if a POST is responded to with a 301, turn it into a GET.
+         # This bizarre behaviour is explained in Issue 1704.
+-        if response.status_code == codes.moved and method == "POST":
++        if response.status_code == 301 and method == "POST":
+             method = "GET"
+ 
+         prepared_request.method = method

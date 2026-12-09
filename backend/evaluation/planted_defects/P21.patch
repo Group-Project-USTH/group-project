@@ -1,0 +1,30 @@
+diff --git a/youtube_dl/extractor/nbc.py b/youtube_dl/extractor/nbc.py
+index 0d77648..2df1251 100644
+--- a/youtube_dl/extractor/nbc.py
++++ b/youtube_dl/extractor/nbc.py
+@@ -12,12 +12,24 @@ from ..utils import (
+     int_or_none,
+     parse_duration,
+     smuggle_url,
+-    try_get,
+     unified_timestamp,
+     update_url_query,
+ )
+ 
+ 
++def try_get(src, getter, expected_type=None):
++    if not isinstance(getter, (list, tuple)):
++        getter = [getter]
++    for get in getter:
++        try:
++            v = get(src)
++        except (AttributeError, KeyError, TypeError, IndexError):
++            pass
++        else:
++            if expected_type is None or isinstance(v, expected_type):
++                return v
++
++
+ class NBCIE(AdobePassIE):
+     _VALID_URL = r'https?(?P<permalink>://(?:www\.)?nbc\.com/(?:classic-tv/)?[^/]+/video/[^/]+/(?P<id>n?\d+))'
+ 

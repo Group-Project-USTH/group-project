@@ -1,0 +1,544 @@
+diff --git a/beets/ui/__init__.py b/beets/ui/__init__.py
+index b879760..a2a2f01 100644
+--- a/beets/ui/__init__.py
++++ b/beets/ui/__init__.py
+@@ -119,42 +119,6 @@ def print_(*strings: str, end: str = "\n") -> None:
+         sys.stdout.write(txt)
+ 
+ 
+-# Configuration wrappers.
+-
+-
+-def _bool_fallback(a: bool | None, b: bool) -> bool:
+-    """Given a boolean or None, return the original value or a fallback."""
+-    if a is None:
+-        assert isinstance(b, bool)
+-        return b
+-    assert isinstance(a, bool)
+-    return a
+-
+-
+-def should_write(write_opt: bool | None = None) -> bool:
+-    """Decide whether a command that updates metadata should also write
+-    tags, using the importer configuration as the default.
+-    """
+-    return _bool_fallback(write_opt, config["import"]["write"].get(bool))
+-
+-
+-def should_move(move_opt: bool | None = None) -> bool:
+-    """Decide whether a command that updates metadata should also move
+-    files when they're inside the library, using the importer
+-    configuration as the default.
+-
+-    Specifically, commands should move files after metadata updates only
+-    when the importer is configured *either* to move *or* to copy files.
+-    They should avoid moving files when the importer is configured not
+-    to touch any filenames.
+-    """
+-    return _bool_fallback(
+-        move_opt,
+-        config["import"]["move"].get(bool)
+-        or config["import"]["copy"].get(bool),
+-    )
+-
+-
+ # Input prompts.
+ 
+ 
+diff --git a/beets/ui/commands/modify.py b/beets/ui/commands/modify.py
+index a3dec7c..bf95f79 100644
+--- a/beets/ui/commands/modify.py
++++ b/beets/ui/commands/modify.py
+@@ -10,6 +10,7 @@ from beets.dbcore import types
+ from beets.exceptions import UserError
+ from beets.library import Album, Item
+ from beets.util.deprecation import maybe_replace_legacy_field
++from beetsplug.edit import should_move, should_write
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Sequence
+@@ -211,8 +212,8 @@ def modify_func(lib: Library, opts: ModifyCLIOpts, args: list[str]) -> None:
+         opts.limit,
+         mods=mods,
+         dels=dels,
+-        write=ui.should_write(opts.write),
+-        move=ui.should_move(opts.move),
++        write=should_write(opts.write),
++        move=should_move(opts.move),
+         confirm=not opts.yes,
+         inherit=opts.inherit,
+     )
+diff --git a/beets/ui/commands/update.py b/beets/ui/commands/update.py
+index eeaebfc..b2e97e3 100644
+--- a/beets/ui/commands/update.py
++++ b/beets/ui/commands/update.py
+@@ -9,6 +9,7 @@ from beets import library, logging, ui
+ from beets.exceptions import UserError
+ from beets.util import FilesystemError, syspath
+ from beets.util.color import colorize
++from beetsplug.edit import should_move
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Collection, Sequence
+@@ -188,7 +189,7 @@ def update_func(lib: Library, opts: UpdateCLIOpts, args: list[str]) -> None:
+     update_items(
+         lib,
+         items,
+-        ui.should_move(opts.move),
++        should_move(opts.move),
+         opts.pretend,
+         opts.fields,
+         opts.exclude_fields,
+diff --git a/beetsplug/acousticbrainz.py b/beetsplug/acousticbrainz.py
+index 9e862c1..f80ded6 100644
+--- a/beetsplug/acousticbrainz.py
++++ b/beetsplug/acousticbrainz.py
+@@ -10,6 +10,7 @@ import requests
+ from beets import plugins, ui
+ from beets.dbcore import types
+ from beets.exceptions import UserError
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterator, Sequence
+@@ -125,7 +126,7 @@ class AcousticPlugin(plugins.BeetsPlugin):
+             items = lib.items(args, limit=opts.limit)
+             self._fetch_info(
+                 items,
+-                ui.should_write(),
++                should_write(),
+                 opts.force_refetch or self.config["force"].get(bool),
+             )
+ 
+diff --git a/beetsplug/autobpm.py b/beetsplug/autobpm.py
+index 7915fd0..b535302 100644
+--- a/beetsplug/autobpm.py
++++ b/beetsplug/autobpm.py
+@@ -8,8 +8,9 @@ import librosa
+ import numpy as np
+ 
+ from beets.plugins import BeetsPlugin
+-from beets.ui import Subcommand, should_write
++from beets.ui import Subcommand
+ from beets.util.deprecation import deprecate_for_user
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterable
+diff --git a/beetsplug/bpm.py b/beetsplug/bpm.py
+index da7f8dc..12da18b 100644
+--- a/beetsplug/bpm.py
++++ b/beetsplug/bpm.py
+@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
+ 
+ from beets import ui
+ from beets.plugins import BeetsPlugin
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     import optparse
+@@ -54,7 +55,7 @@ class BPMPlugin(BeetsPlugin):
+     def command(
+         self, lib: Library, opts: optparse.Values, args: list[str]
+     ) -> None:
+-        write = ui.should_write()
++        write = should_write()
+         self.get_bpm(lib.items(args, limit=opts.limit), write)
+ 
+     def get_bpm(self, items: Sequence[Item], write: bool = False) -> None:
+diff --git a/beetsplug/bpsync.py b/beetsplug/bpsync.py
+index 0589c1a..9eaa16b 100644
+--- a/beetsplug/bpsync.py
++++ b/beetsplug/bpsync.py
+@@ -8,6 +8,7 @@ from beets import library, ui
+ from beets.autotag import AlbumMatch, Distance, TrackMatch
+ from beets.plugins import BeetsPlugin, apply_item_changes
+ from beets.util.deprecation import deprecate_for_user
++from beetsplug.edit import should_move, should_write
+ 
+ from .beatport import BeatportPlugin
+ 
+@@ -70,9 +71,9 @@ class BPSyncPlugin(BeetsPlugin):
+ 
+     def func(self, lib: Library, opts: BPSyncCLIOpts, args: list[str]) -> None:
+         """Command handler for the bpsync function."""
+-        move = ui.should_move(opts.move)
++        move = should_move(opts.move)
+         pretend = opts.pretend
+-        write = ui.should_write(opts.write)
++        write = should_write(opts.write)
+ 
+         self.singletons(lib, args, move, pretend, write, opts.limit)
+         self.albums(lib, args, move, pretend, write, opts.limit)
+diff --git a/beetsplug/chroma.py b/beetsplug/chroma.py
+index b39eec2..a1a89fb 100644
+--- a/beetsplug/chroma.py
++++ b/beetsplug/chroma.py
+@@ -18,6 +18,7 @@ from beets.autotag import Distance
+ from beets.exceptions import UserError
+ from beets.metadata_plugins import MetadataSourcePlugin, get_metadata_source
+ from beets.util.color import colorize
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     import optparse
+@@ -304,7 +305,7 @@ class AcoustidPlugin(MetadataSourcePlugin):
+             lib: Library, opts: optparse.Values, args: list[str]
+         ) -> None:
+             for item in lib.items(args, limit=opts.limit):
+-                fingerprint_item(self._log, item, write=ui.should_write())
++                fingerprint_item(self._log, item, write=should_write())
+ 
+         fingerprint_cmd.parser.add_limit_option()
+         fingerprint_cmd.func = fingerprint_cmd_func
+@@ -363,7 +364,7 @@ class AcoustidPlugin(MetadataSourcePlugin):
+                 fp = fingerprint_item(
+                     self._log,
+                     item,
+-                    write=ui.should_write(opts.write),
++                    write=should_write(opts.write),
+                     quiet=True,
+                 )
+                 if fp is None:
+@@ -433,7 +434,7 @@ def submit_items(
+         del data[:]
+ 
+     for item in items:
+-        fp = fingerprint_item(log, item, write=ui.should_write())
++        fp = fingerprint_item(log, item, write=should_write())
+ 
+         # Construct a submission dictionary for this item.
+         item_data = {"duration": int(item.length), "fingerprint": fp}
+diff --git a/beetsplug/deezer.py b/beetsplug/deezer.py
+index 8a10a32..3580911 100644
+--- a/beetsplug/deezer.py
++++ b/beetsplug/deezer.py
+@@ -14,6 +14,7 @@ from beets.dbcore import types
+ from beets.exceptions import UserError
+ from beets.importer.tasks import SINGLE_ARTIST_THRESH
+ from beets.metadata_plugins import IDResponse, SearchApiMetadataSourcePlugin
++from beetsplug.edit import should_write
+ 
+ VARIOUS_ARTISTS_ID = 5080
+ 
+@@ -50,7 +51,7 @@ class DeezerPlugin(SearchApiMetadataSourcePlugin[IDResponse]):
+ 
+         def func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
+             items = lib.items(args, limit=opts.limit)
+-            self.deezerupdate(list(items), ui.should_write())
++            self.deezerupdate(list(items), should_write())
+ 
+         deezer_update_cmd.parser.add_limit_option()
+         deezer_update_cmd.func = func
+diff --git a/beetsplug/edit.py b/beetsplug/edit.py
+index e881b98..179dd39 100644
+--- a/beetsplug/edit.py
++++ b/beetsplug/edit.py
+@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Protocol, cast
+ 
+ import yaml
+ 
+-from beets import plugins, ui, util
++from beets import config, plugins, ui, util
+ from beets.dbcore import types
+ from beets.exceptions import UserError
+ from beets.importer import Action
+@@ -55,6 +55,42 @@ class ParseError(Exception):
+     """
+ 
+ 
++# Configuration wrappers.
++
++
++def _bool_fallback(a: bool | None, b: bool) -> bool:
++    """Given a boolean or None, return the original value or a fallback."""
++    if a is None:
++        assert isinstance(b, bool)
++        return b
++    assert isinstance(a, bool)
++    return a
++
++
++def should_write(write_opt: bool | None = None) -> bool:
++    """Decide whether a command that updates metadata should also write
++    tags, using the importer configuration as the default.
++    """
++    return _bool_fallback(write_opt, config["import"]["write"].get(bool))
++
++
++def should_move(move_opt: bool | None = None) -> bool:
++    """Decide whether a command that updates metadata should also move
++    files when they're inside the library, using the importer
++    configuration as the default.
++
++    Specifically, commands should move files after metadata updates only
++    when the importer is configured *either* to move *or* to copy files.
++    They should avoid moving files when the importer is configured not
++    to touch any filenames.
++    """
++    return _bool_fallback(
++        move_opt,
++        config["import"]["move"].get(bool)
++        or config["import"]["copy"].get(bool),
++    )
++
++
+ def edit(filename: str, log: Logger) -> None:
+     """Open `filename` in a text editor."""
+     cmd = shlex.split(util.editor_command())
+@@ -346,7 +382,7 @@ class EditPlugin(plugins.BeetsPlugin):
+         for ob in objs:
+             if ob._dirty:
+                 self._log.debug("saving changes to {}", ob)
+-                ob.try_sync(ui.should_write(), ui.should_move())
++                ob.try_sync(should_write(), should_move())
+ 
+     # Methods for interactive importer execution.
+ 
+diff --git a/beetsplug/embedart.py b/beetsplug/embedart.py
+index 32041eb..10ad1d0 100644
+--- a/beetsplug/embedart.py
++++ b/beetsplug/embedart.py
+@@ -17,6 +17,7 @@ from beets.ui import print_
+ from beets.util import normpath, syspath
+ from beets.util.artresizer import ArtResizer
+ from beetsplug._utils import art
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Sequence
+@@ -279,7 +280,7 @@ class EmbedCoverArtPlugin(BeetsPlugin):
+ 
+     def process_album(self, album: Album) -> None:
+         """Automatically embed art after art has been set"""
+-        if self.config["auto"] and ui.should_write():
++        if self.config["auto"] and should_write():
+             max_width = self.config["maxwidth"].get(int)
+             art.embed_album(
+                 self._log,
+diff --git a/beetsplug/ftintitle.py b/beetsplug/ftintitle.py
+index f4c21a1..3485377 100644
+--- a/beetsplug/ftintitle.py
++++ b/beetsplug/ftintitle.py
+@@ -7,6 +7,7 @@ from functools import cached_property, lru_cache
+ from typing import TYPE_CHECKING
+ 
+ from beets import config, plugins, ui
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     import optparse
+@@ -261,7 +262,7 @@ class FtInTitlePlugin(plugins.BeetsPlugin):
+     def commands(self) -> list[ui.Subcommand]:
+         def func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
+             self.config.set_args(opts)
+-            write = ui.should_write()
++            write = should_write()
+ 
+             for item in lib.items(args, limit=opts.limit):
+                 if self.ft_in_title(item, item.get("albumartist") or ""):
+diff --git a/beetsplug/keyfinder.py b/beetsplug/keyfinder.py
+index c953047..a024236 100644
+--- a/beetsplug/keyfinder.py
++++ b/beetsplug/keyfinder.py
+@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
+ 
+ from beets import ui, util
+ from beets.plugins import BeetsPlugin
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     import optparse
+@@ -37,7 +38,7 @@ class KeyFinderPlugin(BeetsPlugin):
+         self, lib: Library, opts: optparse.Values, args: list[str]
+     ) -> None:
+         self.find_key(
+-            lib.items(args, limit=opts.limit), write=ui.should_write()
++            lib.items(args, limit=opts.limit), write=should_write()
+         )
+ 
+     def imported(self, session: ImportSession, task: ImportTask) -> None:
+diff --git a/beetsplug/lastgenre/__init__.py b/beetsplug/lastgenre/__init__.py
+index 9ddadf6..ae4da02 100644
+--- a/beetsplug/lastgenre/__init__.py
++++ b/beetsplug/lastgenre/__init__.py
+@@ -23,6 +23,7 @@ import yaml
+ from beets import config, library, plugins, ui
+ from beets.library import Album, Item
+ from beets.util import plurality, unique_list
++from beetsplug.edit import should_write
+ from beetsplug.lastgenre.utils import is_ignored, normalize_genre
+ 
+ from .client import LastFmClient
+@@ -820,7 +821,7 @@ class LastGenrePlugin(plugins.BeetsPlugin):
+ 
+             method = lib.albums if opts.album else lib.items
+             for obj in method(args):
+-                self._process(obj, write=ui.should_write())
++                self._process(obj, write=should_write())
+ 
+         lastgenre_cmd.func = lastgenre_func
+         return [lastgenre_cmd]
+diff --git a/beetsplug/lyrics.py b/beetsplug/lyrics.py
+index e17bba6..79e1ffd 100644
+--- a/beetsplug/lyrics.py
++++ b/beetsplug/lyrics.py
+@@ -28,6 +28,7 @@ from beets.dbcore.query import FalseQuery
+ from beets.library import Item, parse_query_string
+ from beets.util.config import sanitize_choices
+ from beets.util.lyrics import INSTRUMENTAL_LYRICS, Lyrics
++from beetsplug.edit import should_write
+ 
+ from ._utils.requests import (
+     BeetsHTTPError,
+@@ -1245,7 +1246,7 @@ class LyricsPlugin(LyricsRequestHandler, plugins.BeetsPlugin):
+             self.config.set(vars(opts))
+             items = list(lib.items(args, limit=opts.limit))
+             for item in items:
+-                self.add_item_lyrics(item, ui.should_write())
++                self.add_item_lyrics(item, should_write())
+                 if item.lyrics and opts.print:
+                     ui.print_(item.lyrics)
+ 
+diff --git a/beetsplug/mbsync.py b/beetsplug/mbsync.py
+index 4dda6f9..3815771 100644
+--- a/beetsplug/mbsync.py
++++ b/beetsplug/mbsync.py
+@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Protocol
+ from beets import library, metadata_plugins, ui
+ from beets.autotag import AlbumMatch, Distance, TrackMatch
+ from beets.plugins import BeetsPlugin, apply_item_changes
++from beetsplug.edit import should_move, should_write
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Sequence
+@@ -64,9 +65,9 @@ class MBSyncPlugin(BeetsPlugin):
+ 
+     def func(self, lib: Library, opts: MBSyncCLIOpts, args: list[str]) -> None:
+         """Command handler for the mbsync function."""
+-        move = ui.should_move(opts.move)
++        move = should_move(opts.move)
+         pretend = opts.pretend
+-        write = ui.should_write(opts.write)
++        write = should_write(opts.write)
+ 
+         self.singletons(lib, args, move, pretend, write, opts.limit)
+         self.albums(lib, args, move, pretend, write, opts.limit)
+diff --git a/beetsplug/parentwork.py b/beetsplug/parentwork.py
+index ce488ff..1cb8f8c 100644
+--- a/beetsplug/parentwork.py
++++ b/beetsplug/parentwork.py
+@@ -10,6 +10,7 @@ import requests
+ 
+ from beets import ui
+ from beets.plugins import BeetsPlugin
++from beetsplug.edit import should_write
+ 
+ from ._utils.musicbrainz import MusicBrainzAPIMixin
+ 
+@@ -36,7 +37,7 @@ class ParentWorkPlugin(MusicBrainzAPIMixin, BeetsPlugin):
+         def func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
+             self.config.set_args(opts)
+             force_parent = self.config["force"].get(bool)
+-            write = ui.should_write()
++            write = should_write()
+ 
+             for item in lib.items(args, limit=opts.limit):
+                 changed = self.find_work(item, force_parent, verbose=True)
+diff --git a/beetsplug/replaygain.py b/beetsplug/replaygain.py
+index 527b0ee..220cda5 100644
+--- a/beetsplug/replaygain.py
++++ b/beetsplug/replaygain.py
+@@ -22,6 +22,7 @@ from beets import ui
+ from beets.exceptions import UserError
+ from beets.plugins import BeetsPlugin
+ from beets.util import command_output, syspath
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator, Sequence
+@@ -1599,7 +1600,7 @@ class ReplayGainPlugin(BeetsPlugin):
+         self, lib: Library, opts: ReplayGainCLIOpts, args: list[str]
+     ) -> None:
+         try:
+-            write = ui.should_write(opts.write)
++            write = should_write(opts.write)
+             force = opts.force
+ 
+             # Bypass self.open_pool() if called with  `--threads 0`
+diff --git a/beetsplug/scrub.py b/beetsplug/scrub.py
+index bed4610..58d8a87 100644
+--- a/beetsplug/scrub.py
++++ b/beetsplug/scrub.py
+@@ -11,6 +11,7 @@ import mutagen
+ 
+ from beets import config, ui, util
+ from beets.plugins import BeetsPlugin
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     from beets.importer import ImportSession, ImportTask
+@@ -147,7 +148,7 @@ class ScrubPlugin(BeetsPlugin):
+         self, session: ImportSession, task: ImportTask
+     ) -> None:
+         """Automatically scrub imported files."""
+-        if not ui.should_write():
++        if not should_write():
+             return
+         for item in task.imported_items():
+             self._log.debug("auto-scrubbing {.filepath}", item)
+diff --git a/beetsplug/spotify.py b/beetsplug/spotify.py
+index 1ef85ba..32ec2b1 100644
+--- a/beetsplug/spotify.py
++++ b/beetsplug/spotify.py
+@@ -25,6 +25,7 @@ from beets.exceptions import UserError
+ from beets.library import Library
+ from beets.metadata_plugins import IDResponse, SearchApiMetadataSourcePlugin
+ from beets.util import chunks
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterable, Mapping, Sequence
+@@ -587,7 +588,7 @@ class SpotifyPlugin(
+             lib: Library, opts: SpotifySyncCLIOpts, args: list[str]
+         ) -> None:
+             items = lib.items(args, limit=opts.limit)
+-            self._fetch_info(lib, items, ui.should_write(), opts.force_refetch)
++            self._fetch_info(lib, items, should_write(), opts.force_refetch)
+ 
+         sync_cmd.func = func
+         return [spotify_cmd, sync_cmd]
+diff --git a/beetsplug/titlecase.py b/beetsplug/titlecase.py
+index a4f241e..ffb52bb 100644
+--- a/beetsplug/titlecase.py
++++ b/beetsplug/titlecase.py
+@@ -13,6 +13,7 @@ from titlecase import titlecase
+ from beets import ui
+ from beets.autotag import AlbumInfo
+ from beets.plugins import BeetsPlugin
++from beetsplug.edit import should_write
+ 
+ if TYPE_CHECKING:
+     import optparse
+@@ -158,7 +159,7 @@ class TitlecasePlugin(BeetsPlugin):
+ 
+     def commands(self) -> list[ui.Subcommand]:
+         def func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
+-            write = ui.should_write()
++            write = should_write()
+             for item in lib.items(args, limit=opts.limit):
+                 self._log.info(f"titlecasing {item.title}:")
+                 self.titlecase_fields(item)
+diff --git a/test/plugins/test_lastgenre.py b/test/plugins/test_lastgenre.py
+index e27bade..0a604ac 100644
+--- a/test/plugins/test_lastgenre.py
++++ b/test/plugins/test_lastgenre.py
+@@ -133,7 +133,7 @@ class LastGenrePluginTest(IOMixin, PluginTestCase):
+             "math rock",
+         ]
+ 
+-    @patch("beets.ui.should_write", Mock(return_value=True))
++    @patch("beetsplug.lastgenre.should_write", Mock(return_value=True))
+     @patch(
+         "beetsplug.lastgenre.LastGenrePlugin._get_genre",
+         Mock(return_value=("Mock Genre", "mock stage")),

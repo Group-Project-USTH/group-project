@@ -1,0 +1,21 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+index 329c064..dd33944 100644
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -84,12 +84,12 @@ except ModuleNotFoundError:
+ 
+ class FormatReplace:
+     """
+-    >>> a = FormatReplace('something')
++    >>> a = FormatReplace()
+     >>> f"{a:5d}"
+-    'something'
++    ''
+     """  # NOQA: P102
+-    def __init__(self, replace=''):
+-        self.replace = replace
++    def __init__(self):
++        self.replace = ''
+         self.format_called = 0
+ 
+     def __format__(self, _):

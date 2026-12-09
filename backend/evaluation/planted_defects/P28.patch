@@ -1,0 +1,41 @@
+diff --git a/beetsplug/bucket.py b/beetsplug/bucket.py
+index 225c93a..93b2585 100644
+--- a/beetsplug/bucket.py
++++ b/beetsplug/bucket.py
+@@ -8,7 +8,7 @@ from datetime import datetime
+ from itertools import tee
+ from typing import TYPE_CHECKING, TypedDict, TypeVar
+ 
+-from beets import plugins
++from beets import config, plugins
+ from beets.exceptions import UserError
+ 
+ if TYPE_CHECKING:
+@@ -156,12 +156,12 @@ def extract_modes(spans: Iterable[YearSpan]) -> tuple[int, SpanFormat]:
+     return deflen, deffmt
+ 
+ 
+-def build_alpha_spans(
+-    alpha_spans_str: Iterable[str], alpha_regexs: dict[str, str]
+-) -> list[re.Pattern[str]]:
++def build_alpha_spans() -> list[re.Pattern[str]]:
+     """Extract alphanumerics from string and return sorted list of chars
+     [from...to]
+     """
++    alpha_spans_str = config["bucket"]["bucket_alpha"].get()
++    alpha_regexs = config["bucket"]["bucket_alpha_regex"].get()
+     spans = []
+ 
+     for elem in alpha_spans_str:
+@@ -212,10 +212,7 @@ class BucketPlugin(plugins.BeetsPlugin):
+                 self.year_spans, self.ys_len_mode
+             )
+ 
+-        self.alpha_spans = build_alpha_spans(
+-            self.config["bucket_alpha"].get(),
+-            self.config["bucket_alpha_regex"].get(),
+-        )
++        self.alpha_spans = build_alpha_spans()
+ 
+     def find_bucket_year(self, year: str) -> str:
+         """Return  bucket that matches given year or return the year
