@@ -25,10 +25,22 @@ def format_interval(interval: tuple[float, float] | None, is_usd: bool) -> str:
 
 
 def format_comparison_report(rows: list[ComparedRow], file_count: int) -> str:
+    return format_report(rows, f"on {file_count} files", "the files")
+
+
+def format_planted_defect_report(
+    rows: list[ComparedRow], planted_count: int, original_count: int
+) -> str:
+    return format_report(
+        rows, f"on {planted_count} planted files from {original_count} originals", "the originals"
+    )
+
+
+def format_report(rows: list[ComparedRow], compared_on: str, resampled: str) -> str:
     lines = [
-        f"Claude Code with the plugin against without it, on {file_count} files. Difference: "
+        f"Claude Code with the plugin against without it, {compared_on}. Difference: "
         f"with minus without; {100 * CONFIDENCE:.0f}% bootstrap interval over {RESAMPLES:,} "
-        f"resamples of the files, seed {SEED}.",
+        f"resamples of {resampled}, seed {SEED}.",
         "",
         "| | with the plugin | without the plugin | difference | interval | outcome |",
         "|---|---|---|---|---|---|",

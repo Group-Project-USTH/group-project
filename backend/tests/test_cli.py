@@ -262,13 +262,13 @@ def test_score_evaluation_prints_each_approachs_pass_share(
 
 
 def write_skill_findings(
-    folder: Path, verdicts: list[str], approach: str = "claude-code-skill"
+    folder: Path, verdicts: list[str], approach: str = "claude-code-skill", file_id: str = "F01"
 ) -> Path:
     folder.mkdir()
     lines = [
         json.dumps(
             {
-                "file_id": "F01",
+                "file_id": file_id,
                 "approach": approach,
                 "repetition": repetition,
                 "findings": [
@@ -455,3 +455,45 @@ def test_compare_approaches_needs_the_checkouts(
 
     assert code == 2
     assert "error: no checkout for F01" in capsys.readouterr().err
+
+
+def test_score_planted_defects_judges_detection_with_and_without_the_plugin(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    planted_defect_set = tmp_path / "planted_defect_set.json"
+    planted_defect_set.write_text(
+        json.dumps(
+            [
+                {
+                    "planted_id": "P01",
+                    "file_id": "F01",
+                    "kind": "tangled_branching",
+                    "patch": "P01.patch",
+                    "planted_lines": [{"file": "app.py", "line_start": 1, "line_end": 5}],
+                }
+            ]
+        )
+    )
+    skill, without = "claude-code-skill", "claude-code-without-plugin"
+    folders = {
+        "--with-plugin": write_skill_findings(tmp_path / "with", ["fail"] * 5, skill, "P01"),
+        "--without-plugin": write_skill_findings(tmp_path / "plain", ["pass"] * 5, without, "P01"),
+        "--with-plugin-originals": write_skill_findings(tmp_path / "with-o", ["pass"] * 5, skill),
+        "--without-plugin-originals": write_skill_findings(
+            tmp_path / "plain-o", ["pass"] * 5, without
+        ),
+    }
+    arguments = [part for option, folder in folders.items() for part in (option, str(folder))]
+
+    code = cli.main(
+        ["score-planted-defects", "--planted-defect-set", str(planted_defect_set), *arguments]
+    )
+
+    output = capsys.readouterr().out
+    assert code == 0
+    assert "on 1 planted files from 1 originals" in output
+    assert (
+        "| detection: fail share on the primary Characteristic, planted minus baseline "
+        "(higher is better) | 100.0% | 0.0% | +100.0 pt | +100.0 pt to +100.0 pt "
+        "| with the plugin is better |"
+    ) in output
