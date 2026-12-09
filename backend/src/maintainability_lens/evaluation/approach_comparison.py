@@ -190,33 +190,25 @@ def judge(direction: Direction, interval: tuple[float, float] | None) -> Compari
     return ComparisonOutcome.WITHOUT_PLUGIN_BETTER
 
 
-def compare_approaches(
-    with_plugin: ApproachRuns,
-    without_plugin: ApproachRuns,
-    checkouts: Mapping[str, Path],
+def compare_counts(
+    rows: list[ComparisonRow],
+    counts_with: Mapping[str, Counts],
+    counts_without: Mapping[str, Counts],
     resamples: int = RESAMPLES,
 ) -> list[ComparedRow]:
-    file_ids = sorted(
-        {entry.file_id for entry in with_plugin.without_claim + without_plugin.without_claim}
-    )
-    counts_with = {
-        file_id: count_file(file_id, with_plugin, checkouts[file_id]) for file_id in file_ids
-    }
-    counts_without = {
-        file_id: count_file(file_id, without_plugin, checkouts[file_id]) for file_id in file_ids
-    }
-    differences: list[list[float]] = [[] for _ in ROWS]
-    for resample in draw_resamples(file_ids, resamples, SEED):
+    cluster_ids = sorted(counts_with)
+    differences: list[list[float]] = [[] for _ in rows]
+    for resample in draw_resamples(cluster_ids, resamples, SEED):
         resampled_with = sum_counts(counts_with, resample)
         resampled_without = sum_counts(counts_without, resample)
-        for row, row_differences in zip(ROWS, differences, strict=True):
+        for row, row_differences in zip(rows, differences, strict=True):
             difference = subtract(row.value_of(resampled_with), row.value_of(resampled_without))
             if difference is not None:
                 row_differences.append(difference)
-    total_with = sum_counts(counts_with, file_ids)
-    total_without = sum_counts(counts_without, file_ids)
+    total_with = sum_counts(counts_with, cluster_ids)
+    total_without = sum_counts(counts_without, cluster_ids)
     compared_rows = []
-    for row, row_differences in zip(ROWS, differences, strict=True):
+    for row, row_differences in zip(rows, differences, strict=True):
         interval = (
             find_percentile_interval(row_differences, CONFIDENCE) if row_differences else None
         )
@@ -234,3 +226,21 @@ def compare_approaches(
             )
         )
     return compared_rows
+
+
+def compare_approaches(
+    with_plugin: ApproachRuns,
+    without_plugin: ApproachRuns,
+    checkouts: Mapping[str, Path],
+    resamples: int = RESAMPLES,
+) -> list[ComparedRow]:
+    file_ids = sorted(
+        {entry.file_id for entry in with_plugin.without_claim + without_plugin.without_claim}
+    )
+    counts_with = {
+        file_id: count_file(file_id, with_plugin, checkouts[file_id]) for file_id in file_ids
+    }
+    counts_without = {
+        file_id: count_file(file_id, without_plugin, checkouts[file_id]) for file_id in file_ids
+    }
+    return compare_counts(ROWS, counts_with, counts_without, resamples)

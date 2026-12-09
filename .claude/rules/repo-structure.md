@@ -48,7 +48,8 @@ in `plugin/`; Python goes in `backend/`.
 - `evaluation/`: the evaluation harness. `evaluation_set.py` loads the Evaluation set and
   checks out each project at its pinned commit, or a planted file as a patched worktree;
   `planted_defect_set.py` loads the planted-defect set and its kinds,
-  `planted_defect_checks.py` checks that a patch did what its kind requires; one module per runnable Approach
+  `planted_defect_checks.py` checks that a patch did what its kind requires;
+  `planted_defect_scores.py` scores both Approaches on them by the planted-defect criteria; one module per runnable Approach
   (`size_only.py`, `ratings_only.py`, `claude_code_skill.py`, which also runs Claude Code
   without the plugin) turns a file into Findings;
   `recorded_findings.py` appends them to JSONL and loads them back, including the removed

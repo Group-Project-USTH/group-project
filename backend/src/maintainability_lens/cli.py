@@ -14,12 +14,14 @@ from maintainability_lens.evaluation import (
     ApproachRuns,
     ClaudeCodeOptions,
     PatchError,
+    PlantedDefectRuns,
     check_out,
     check_planted_defect,
     compare_approaches,
     count_framing_flips,
     find_checkout,
     format_comparison_report,
+    format_planted_defect_report,
     format_score_report,
     list_changed_files,
     load_evaluation_set,
@@ -28,6 +30,7 @@ from maintainability_lens.evaluation import (
     plant_defects,
     run_approach,
     score_evaluation,
+    score_planted_defects,
 )
 from maintainability_lens.measures import measure_project
 
@@ -119,6 +122,19 @@ def _parser() -> argparse.ArgumentParser:
     check_planted.add_argument(
         "--checkouts", type=Path, required=True, help="Folder for the pinned project checkouts."
     )
+    score_planted = sub.add_parser(
+        "score-planted-defects",
+        help="Score both Approaches on the planted-defect set, by its success criteria.",
+    )
+    score_planted.add_argument("--planted-defect-set", type=Path, required=True)
+    for option, holds in (
+        ("--with-plugin", "claude-code-skill.jsonl on the planted files"),
+        ("--without-plugin", "claude-code-without-plugin.jsonl on the planted files"),
+        ("--with-plugin-originals", "claude-code-skill.jsonl on the originals, no claim"),
+        ("--without-plugin-originals", "claude-code-without-plugin.jsonl on the originals"),
+    ):
+        score_planted.add_argument(option, type=Path, required=True, help=f"Folder of {holds}.")
+    score_planted.add_argument("--json-output", type=Path, help="Also write the rows as JSON.")
     compare = sub.add_parser(
         "compare-approaches",
         help="Compare Claude Code with the plugin against without it, by the success criteria.",
@@ -155,6 +171,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_score_evaluation(args)
     if args.command == "compare-approaches":
         return run_compare_approaches(args)
+    if args.command == "score-planted-defects":
+        return run_score_planted_defects(args)
     if args.command == "check-planted-defects":
         return run_check_planted_defects(args)
     return run_flip_rate(args)
@@ -263,6 +281,36 @@ def run_compare_approaches(args: argparse.Namespace) -> int:
             json.dumps([row.model_dump(mode="json") for row in rows], indent=2) + "\n"
         )
     print(format_comparison_report(rows, len(checkouts)))
+    return 0
+
+
+def load_planted_defect_runs(
+    approach: Approach, planted_folder: Path, originals_folder: Path
+) -> PlantedDefectRuns:
+    findings_file = f"{approach}.jsonl"
+    return PlantedDefectRuns(
+        planted=load_recorded_findings(planted_folder / findings_file),
+        originals=load_recorded_findings(originals_folder / findings_file),
+    )
+
+
+def run_score_planted_defects(args: argparse.Namespace) -> int:
+    planted_defects = load_planted_defect_set(args.planted_defect_set)
+    rows = score_planted_defects(
+        planted_defects,
+        load_planted_defect_runs(
+            Approach.CLAUDE_CODE_SKILL, args.with_plugin, args.with_plugin_originals
+        ),
+        load_planted_defect_runs(
+            Approach.CLAUDE_CODE_WITHOUT_PLUGIN, args.without_plugin, args.without_plugin_originals
+        ),
+    )
+    if args.json_output is not None:
+        args.json_output.write_text(
+            json.dumps([row.model_dump(mode="json") for row in rows], indent=2) + "\n"
+        )
+    original_count = len({planted_defect.file_id for planted_defect in planted_defects})
+    print(format_planted_defect_report(rows, len(planted_defects), original_count))
     return 0
 
 
