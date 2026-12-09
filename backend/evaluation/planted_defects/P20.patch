@@ -1,0 +1,52 @@
+diff --git a/src/requests/sessions.py b/src/requests/sessions.py
+index d11355b..54ec83b 100644
+--- a/src/requests/sessions.py
++++ b/src/requests/sessions.py
+@@ -20,7 +20,7 @@ from ._internal_utils import to_native_string
+ from ._types import is_prepared as _is_prepared
+ from .adapters import HTTPAdapter
+ from .auth import _basic_auth_str
+-from .compat import cookielib, urljoin, urlparse
++from .compat import cookielib, integer_types, urljoin, urlparse
+ from .cookies import (
+     RequestsCookieJar,
+     cookiejar_from_dict,
+@@ -32,6 +32,7 @@ from .exceptions import (
+     ContentDecodingError,
+     InvalidSchema,
+     TooManyRedirects,
++    UnrewindableBodyError,
+ )
+ from .hooks import default_hooks, dispatch_hook
+ 
+@@ -53,7 +54,6 @@ from .utils import (  # noqa: F401
+     get_netrc_auth,
+     requote_uri,
+     resolve_proxies,
+-    rewind_body,
+     should_bypass_proxies,  # re-export for external consumers
+     to_key_val_list,
+ )
+@@ -281,7 +281,21 @@ class SessionRedirectMixin:
+ 
+             # Attempt to rewind consumed file-like object.
+             if rewindable:
+-                rewind_body(prepared_request)
++                body_seek = getattr(prepared_request.body, "seek", None)
++                if body_seek is not None and isinstance(
++                    prepared_request._body_position,
++                    integer_types,
++                ):
++                    try:
++                        body_seek(prepared_request._body_position)
++                    except OSError:
++                        raise UnrewindableBodyError(
++                            "An error occurred when rewinding request body for redirect."
++                        )
++                else:
++                    raise UnrewindableBodyError(
++                        "Unable to rewind request body for redirect."
++                    )
+ 
+             # Override the original request.
+             req = prepared_request

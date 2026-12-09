@@ -1,0 +1,1192 @@
+[
+  {
+    "planted_id": "P01",
+    "file_id": "F17",
+    "kind": "hub",
+    "patch": "planted_defects/P01.patch",
+    "planted_lines": [
+      {
+        "file": "beets/ui/__init__.py",
+        "line_start": 121,
+        "line_end": 121
+      },
+      {
+        "file": "beets/ui/commands/modify.py",
+        "line_start": 13,
+        "line_end": 13
+      },
+      {
+        "file": "beets/ui/commands/modify.py",
+        "line_start": 215,
+        "line_end": 216
+      },
+      {
+        "file": "beets/ui/commands/update.py",
+        "line_start": 12,
+        "line_end": 12
+      },
+      {
+        "file": "beets/ui/commands/update.py",
+        "line_start": 192,
+        "line_end": 192
+      },
+      {
+        "file": "beetsplug/acousticbrainz.py",
+        "line_start": 13,
+        "line_end": 13
+      },
+      {
+        "file": "beetsplug/acousticbrainz.py",
+        "line_start": 129,
+        "line_end": 129
+      },
+      {
+        "file": "beetsplug/autobpm.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "beetsplug/autobpm.py",
+        "line_start": 13,
+        "line_end": 13
+      },
+      {
+        "file": "beetsplug/bpm.py",
+        "line_start": 10,
+        "line_end": 10
+      },
+      {
+        "file": "beetsplug/bpm.py",
+        "line_start": 58,
+        "line_end": 58
+      },
+      {
+        "file": "beetsplug/bpsync.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "beetsplug/bpsync.py",
+        "line_start": 74,
+        "line_end": 74
+      },
+      {
+        "file": "beetsplug/bpsync.py",
+        "line_start": 76,
+        "line_end": 76
+      },
+      {
+        "file": "beetsplug/chroma.py",
+        "line_start": 21,
+        "line_end": 21
+      },
+      {
+        "file": "beetsplug/chroma.py",
+        "line_start": 308,
+        "line_end": 308
+      },
+      {
+        "file": "beetsplug/chroma.py",
+        "line_start": 367,
+        "line_end": 367
+      },
+      {
+        "file": "beetsplug/chroma.py",
+        "line_start": 437,
+        "line_end": 437
+      },
+      {
+        "file": "beetsplug/deezer.py",
+        "line_start": 17,
+        "line_end": 17
+      },
+      {
+        "file": "beetsplug/deezer.py",
+        "line_start": 54,
+        "line_end": 54
+      },
+      {
+        "file": "beetsplug/edit.py",
+        "line_start": 14,
+        "line_end": 14
+      },
+      {
+        "file": "beetsplug/edit.py",
+        "line_start": 58,
+        "line_end": 93
+      },
+      {
+        "file": "beetsplug/edit.py",
+        "line_start": 385,
+        "line_end": 385
+      },
+      {
+        "file": "beetsplug/embedart.py",
+        "line_start": 20,
+        "line_end": 20
+      },
+      {
+        "file": "beetsplug/embedart.py",
+        "line_start": 283,
+        "line_end": 283
+      },
+      {
+        "file": "beetsplug/ftintitle.py",
+        "line_start": 10,
+        "line_end": 10
+      },
+      {
+        "file": "beetsplug/ftintitle.py",
+        "line_start": 265,
+        "line_end": 265
+      },
+      {
+        "file": "beetsplug/keyfinder.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "beetsplug/keyfinder.py",
+        "line_start": 41,
+        "line_end": 41
+      },
+      {
+        "file": "beetsplug/lastgenre/__init__.py",
+        "line_start": 26,
+        "line_end": 26
+      },
+      {
+        "file": "beetsplug/lastgenre/__init__.py",
+        "line_start": 824,
+        "line_end": 824
+      },
+      {
+        "file": "beetsplug/lyrics.py",
+        "line_start": 31,
+        "line_end": 31
+      },
+      {
+        "file": "beetsplug/lyrics.py",
+        "line_start": 1249,
+        "line_end": 1249
+      },
+      {
+        "file": "beetsplug/mbsync.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "beetsplug/mbsync.py",
+        "line_start": 68,
+        "line_end": 68
+      },
+      {
+        "file": "beetsplug/mbsync.py",
+        "line_start": 70,
+        "line_end": 70
+      },
+      {
+        "file": "beetsplug/parentwork.py",
+        "line_start": 13,
+        "line_end": 13
+      },
+      {
+        "file": "beetsplug/parentwork.py",
+        "line_start": 40,
+        "line_end": 40
+      },
+      {
+        "file": "beetsplug/replaygain.py",
+        "line_start": 25,
+        "line_end": 25
+      },
+      {
+        "file": "beetsplug/replaygain.py",
+        "line_start": 1603,
+        "line_end": 1603
+      },
+      {
+        "file": "beetsplug/scrub.py",
+        "line_start": 14,
+        "line_end": 14
+      },
+      {
+        "file": "beetsplug/scrub.py",
+        "line_start": 151,
+        "line_end": 151
+      },
+      {
+        "file": "beetsplug/spotify.py",
+        "line_start": 28,
+        "line_end": 28
+      },
+      {
+        "file": "beetsplug/spotify.py",
+        "line_start": 591,
+        "line_end": 591
+      },
+      {
+        "file": "beetsplug/titlecase.py",
+        "line_start": 16,
+        "line_end": 16
+      },
+      {
+        "file": "beetsplug/titlecase.py",
+        "line_start": 162,
+        "line_end": 162
+      },
+      {
+        "file": "test/plugins/test_lastgenre.py",
+        "line_start": 136,
+        "line_end": 136
+      }
+    ]
+  },
+  {
+    "planted_id": "P02",
+    "file_id": "F20",
+    "kind": "hub",
+    "patch": "planted_defects/P02.patch",
+    "planted_lines": [
+      {
+        "file": "rich/_loop.py",
+        "line_start": 17,
+        "line_end": 17
+      },
+      {
+        "file": "rich/_wrap.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "rich/_wrap.py",
+        "line_start": 38,
+        "line_end": 39
+      },
+      {
+        "file": "rich/ansi.py",
+        "line_start": 4,
+        "line_end": 4
+      },
+      {
+        "file": "rich/ansi.py",
+        "line_start": 10,
+        "line_end": 11
+      },
+      {
+        "file": "rich/ansi.py",
+        "line_start": 122,
+        "line_end": 134
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 3,
+        "line_end": 3
+      },
+      {
+        "file": "rich/live_render.py",
+        "line_start": 3,
+        "line_end": 3
+      },
+      {
+        "file": "rich/pretty.py",
+        "line_start": 25,
+        "line_end": 25
+      },
+      {
+        "file": "rich/pretty.py",
+        "line_start": 28,
+        "line_end": 28
+      },
+      {
+        "file": "rich/screen.py",
+        "line_start": 3,
+        "line_end": 3
+      },
+      {
+        "file": "rich/table.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "rich/table.py",
+        "line_start": 9,
+        "line_end": 9
+      },
+      {
+        "file": "rich/text.py",
+        "line_start": 6,
+        "line_end": 6
+      },
+      {
+        "file": "rich/text.py",
+        "line_start": 775,
+        "line_end": 776
+      },
+      {
+        "file": "rich/traceback.py",
+        "line_start": 18,
+        "line_end": 19
+      },
+      {
+        "file": "rich/tree.py",
+        "line_start": 3,
+        "line_end": 4
+      },
+      {
+        "file": "tests/test_tools.py",
+        "line_start": 1,
+        "line_end": 2
+      }
+    ]
+  },
+  {
+    "planted_id": "P03",
+    "file_id": "F26",
+    "kind": "hub",
+    "patch": "planted_defects/P03.patch",
+    "planted_lines": [
+      {
+        "file": "test/test_utils.py",
+        "line_start": 26,
+        "line_end": 26
+      },
+      {
+        "file": "test/test_utils.py",
+        "line_start": 127,
+        "line_end": 127
+      },
+      {
+        "file": "youtube_dl/extractor/acast.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "youtube_dl/extractor/acast.py",
+        "line_start": 9,
+        "line_end": 9
+      },
+      {
+        "file": "youtube_dl/extractor/applepodcasts.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "youtube_dl/extractor/applepodcasts.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "youtube_dl/extractor/googlepodcasts.py",
+        "line_start": 8,
+        "line_end": 8
+      },
+      {
+        "file": "youtube_dl/extractor/googlepodcasts.py",
+        "line_start": 9,
+        "line_end": 9
+      },
+      {
+        "file": "youtube_dl/extractor/iheart.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "youtube_dl/extractor/iheart.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "youtube_dl/extractor/nbc.py",
+        "line_start": 21,
+        "line_end": 37
+      },
+      {
+        "file": "youtube_dl/extractor/simplecast.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "youtube_dl/extractor/simplecast.py",
+        "line_start": 8,
+        "line_end": 8
+      },
+      {
+        "file": "youtube_dl/extractor/spotify.py",
+        "line_start": 8,
+        "line_end": 8
+      },
+      {
+        "file": "youtube_dl/extractor/spotify.py",
+        "line_start": 9,
+        "line_end": 9
+      },
+      {
+        "file": "youtube_dl/extractor/stitcher.py",
+        "line_start": 4,
+        "line_end": 4
+      },
+      {
+        "file": "youtube_dl/extractor/stitcher.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "youtube_dl/utils.py",
+        "line_start": 6261,
+        "line_end": 6261
+      }
+    ]
+  },
+  {
+    "planted_id": "P04",
+    "file_id": "F01",
+    "kind": "private_reach_in",
+    "patch": "planted_defects/P04.patch",
+    "planted_lines": [
+      {
+        "file": "youtube_dl/extractor/yandexdisk.py",
+        "line_start": 73,
+        "line_end": 75
+      }
+    ]
+  },
+  {
+    "planted_id": "P05",
+    "file_id": "F09",
+    "kind": "private_reach_in",
+    "patch": "planted_defects/P05.patch",
+    "planted_lines": [
+      {
+        "file": "youtube_dl/extractor/rai.py",
+        "line_start": 387,
+        "line_end": 388
+      },
+      {
+        "file": "youtube_dl/extractor/rai.py",
+        "line_start": 391,
+        "line_end": 391
+      }
+    ]
+  },
+  {
+    "planted_id": "P06",
+    "file_id": "F12",
+    "kind": "private_reach_in",
+    "patch": "planted_defects/P06.patch",
+    "planted_lines": [
+      {
+        "file": "rich/_win32_console.py",
+        "line_start": 412,
+        "line_end": 413
+      }
+    ]
+  },
+  {
+    "planted_id": "P07",
+    "file_id": "F27",
+    "kind": "long_parameter_list",
+    "patch": "planted_defects/P07.patch",
+    "planted_lines": [
+      {
+        "file": "httpx/_urls.py",
+        "line_start": 379,
+        "line_end": 379
+      },
+      {
+        "file": "httpx/_urls.py",
+        "line_start": 399,
+        "line_end": 429
+      }
+    ]
+  },
+  {
+    "planted_id": "P08",
+    "file_id": "F28",
+    "kind": "long_parameter_list",
+    "patch": "planted_defects/P08.patch",
+    "planted_lines": [
+      {
+        "file": "rich/box.py",
+        "line_start": 22,
+        "line_end": 22
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 26,
+        "line_end": 42
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 43,
+        "line_end": 43
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 45,
+        "line_end": 45
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 47,
+        "line_end": 47
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 54,
+        "line_end": 54
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 57,
+        "line_end": 57
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 59,
+        "line_end": 59
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 66,
+        "line_end": 66
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 68,
+        "line_end": 68
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 71,
+        "line_end": 71
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 200,
+        "line_end": 207
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 212,
+        "line_end": 219
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 224,
+        "line_end": 231
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 236,
+        "line_end": 243
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 247,
+        "line_end": 254
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 258,
+        "line_end": 265
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 270,
+        "line_end": 277
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 281,
+        "line_end": 288
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 293,
+        "line_end": 300
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 304,
+        "line_end": 311
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 316,
+        "line_end": 323
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 328,
+        "line_end": 335
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 339,
+        "line_end": 346
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 350,
+        "line_end": 357
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 361,
+        "line_end": 368
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 372,
+        "line_end": 379
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 383,
+        "line_end": 390
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 394,
+        "line_end": 401
+      },
+      {
+        "file": "rich/box.py",
+        "line_start": 405,
+        "line_end": 412
+      }
+    ]
+  },
+  {
+    "planted_id": "P10",
+    "file_id": "F07",
+    "kind": "hard_coded_specialisation",
+    "patch": "planted_defects/P10.patch",
+    "planted_lines": [
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 86,
+        "line_end": 87
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 97,
+        "line_end": 97
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 100,
+        "line_end": 100
+      }
+    ]
+  },
+  {
+    "planted_id": "P11",
+    "file_id": "F23",
+    "kind": "hard_coded_specialisation",
+    "patch": "planted_defects/P11.patch",
+    "planted_lines": [
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 87,
+        "line_end": 87
+      },
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 89,
+        "line_end": 89
+      },
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 91,
+        "line_end": 92
+      }
+    ]
+  },
+  {
+    "planted_id": "P13",
+    "file_id": "F08",
+    "kind": "long_function",
+    "patch": "planted_defects/P13.patch",
+    "planted_lines": [
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 91,
+        "line_end": 92
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 94,
+        "line_end": 94
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 96,
+        "line_end": 98
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 104,
+        "line_end": 104
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 106,
+        "line_end": 127
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 130,
+        "line_end": 130
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 140,
+        "line_end": 140
+      },
+      {
+        "file": "test/plugins/test_lastgenre.py",
+        "line_start": 1365,
+        "line_end": 1365
+      }
+    ]
+  },
+  {
+    "planted_id": "P16",
+    "file_id": "F30",
+    "kind": "meaningless_names",
+    "patch": "planted_defects/P16.patch",
+    "planted_lines": [
+      {
+        "file": "httpx/_exceptions.py",
+        "line_start": 103,
+        "line_end": 104
+      },
+      {
+        "file": "httpx/_exceptions.py",
+        "line_start": 374,
+        "line_end": 374
+      },
+      {
+        "file": "httpx/_exceptions.py",
+        "line_start": 376,
+        "line_end": 377
+      }
+    ]
+  },
+  {
+    "planted_id": "P17",
+    "file_id": "F08",
+    "kind": "meaningless_names",
+    "patch": "planted_defects/P17.patch",
+    "planted_lines": [
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 70,
+        "line_end": 70
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 74,
+        "line_end": 76
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 78,
+        "line_end": 78
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 81,
+        "line_end": 81
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 85,
+        "line_end": 86
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 89,
+        "line_end": 89
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 92,
+        "line_end": 92
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 106,
+        "line_end": 109
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 111,
+        "line_end": 112
+      },
+      {
+        "file": "beetsplug/lastgenre/client.py",
+        "line_start": 118,
+        "line_end": 121
+      }
+    ]
+  },
+  {
+    "planted_id": "P19",
+    "file_id": "F27",
+    "kind": "copied_block",
+    "patch": "planted_defects/P19.patch",
+    "planted_lines": [
+      {
+        "file": "httpx/_urls.py",
+        "line_start": 8,
+        "line_end": 8
+      },
+      {
+        "file": "httpx/_urls.py",
+        "line_start": 9,
+        "line_end": 9
+      },
+      {
+        "file": "httpx/_urls.py",
+        "line_start": 14,
+        "line_end": 28
+      }
+    ]
+  },
+  {
+    "planted_id": "P20",
+    "file_id": "F22",
+    "kind": "copied_block",
+    "patch": "planted_defects/P20.patch",
+    "planted_lines": [
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 23,
+        "line_end": 23
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 35,
+        "line_end": 35
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 56,
+        "line_end": 56
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 284,
+        "line_end": 298
+      }
+    ]
+  },
+  {
+    "planted_id": "P21",
+    "file_id": "F26",
+    "kind": "copied_block",
+    "patch": "planted_defects/P21.patch",
+    "planted_lines": [
+      {
+        "file": "youtube_dl/extractor/nbc.py",
+        "line_start": 14,
+        "line_end": 14
+      },
+      {
+        "file": "youtube_dl/extractor/nbc.py",
+        "line_start": 20,
+        "line_end": 32
+      }
+    ]
+  },
+  {
+    "planted_id": "P22",
+    "file_id": "F23",
+    "kind": "scattered_literals",
+    "patch": "planted_defects/P22.patch",
+    "planted_lines": [
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 312,
+        "line_end": 312
+      },
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 322,
+        "line_end": 322
+      },
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 325,
+        "line_end": 325
+      }
+    ]
+  },
+  {
+    "planted_id": "P23",
+    "file_id": "F07",
+    "kind": "scattered_literals",
+    "patch": "planted_defects/P23.patch",
+    "planted_lines": [
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 15,
+        "line_end": 15
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 171,
+        "line_end": 172
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 180,
+        "line_end": 180
+      }
+    ]
+  },
+  {
+    "planted_id": "P24",
+    "file_id": "F22",
+    "kind": "scattered_literals",
+    "patch": "planted_defects/P24.patch",
+    "planted_lines": [
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 45,
+        "line_end": 45
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 250,
+        "line_end": 251
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 378,
+        "line_end": 378
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 383,
+        "line_end": 383
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 388,
+        "line_end": 388
+      }
+    ]
+  },
+  {
+    "planted_id": "P25",
+    "file_id": "F05",
+    "kind": "tangled_branching",
+    "patch": "planted_defects/P25.patch",
+    "planted_lines": [
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 56,
+        "line_end": 56
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 59,
+        "line_end": 59
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 61,
+        "line_end": 64
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 74,
+        "line_end": 74
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 76,
+        "line_end": 76
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 80,
+        "line_end": 80
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 83,
+        "line_end": 89
+      }
+    ]
+  },
+  {
+    "planted_id": "P26",
+    "file_id": "F22",
+    "kind": "tangled_branching",
+    "patch": "planted_defects/P26.patch",
+    "planted_lines": [
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 160,
+        "line_end": 161
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 166,
+        "line_end": 170
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 173,
+        "line_end": 185
+      },
+      {
+        "file": "src/requests/sessions.py",
+        "line_start": 188,
+        "line_end": 190
+      }
+    ]
+  },
+  {
+    "planted_id": "P27",
+    "file_id": "F29",
+    "kind": "tangled_branching",
+    "patch": "planted_defects/P27.patch",
+    "planted_lines": [
+      {
+        "file": "src/requests/adapters.py",
+        "line_start": 321,
+        "line_end": 321
+      },
+      {
+        "file": "src/requests/adapters.py",
+        "line_start": 323,
+        "line_end": 339
+      },
+      {
+        "file": "src/requests/adapters.py",
+        "line_start": 342,
+        "line_end": 342
+      },
+      {
+        "file": "src/requests/adapters.py",
+        "line_start": 343,
+        "line_end": 343
+      },
+      {
+        "file": "src/requests/adapters.py",
+        "line_start": 345,
+        "line_end": 348
+      },
+      {
+        "file": "src/requests/adapters.py",
+        "line_start": 354,
+        "line_end": 356
+      },
+      {
+        "file": "src/requests/adapters.py",
+        "line_start": 366,
+        "line_end": 373
+      }
+    ]
+  },
+  {
+    "planted_id": "P28",
+    "file_id": "F07",
+    "kind": "hard_wired_dependency",
+    "patch": "planted_defects/P28.patch",
+    "planted_lines": [
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 159,
+        "line_end": 159
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 163,
+        "line_end": 164
+      },
+      {
+        "file": "beetsplug/bucket.py",
+        "line_start": 215,
+        "line_end": 215
+      }
+    ]
+  },
+  {
+    "planted_id": "P29",
+    "file_id": "F23",
+    "kind": "hard_wired_dependency",
+    "patch": "planted_defects/P29.patch",
+    "planted_lines": [
+      {
+        "file": "tqdm/std.py",
+        "line_start": 974,
+        "line_end": 974
+      },
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 152,
+        "line_end": 152
+      },
+      {
+        "file": "tqdm/utils.py",
+        "line_start": 154,
+        "line_end": 154
+      }
+    ]
+  },
+  {
+    "planted_id": "P30",
+    "file_id": "F05",
+    "kind": "hard_wired_dependency",
+    "patch": "planted_defects/P30.patch",
+    "planted_lines": [
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 32,
+        "line_end": 32
+      },
+      {
+        "file": "rich/_log_render.py",
+        "line_start": 55,
+        "line_end": 55
+      },
+      {
+        "file": "rich/console.py",
+        "line_start": 2001,
+        "line_end": 2001
+      },
+      {
+        "file": "rich/console.py",
+        "line_start": 2002,
+        "line_end": 2002
+      },
+      {
+        "file": "rich/logging.py",
+        "line_start": 237,
+        "line_end": 237
+      }
+    ]
+  }
+]

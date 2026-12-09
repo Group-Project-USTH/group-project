@@ -1,0 +1,56 @@
+diff --git a/rich/_log_render.py b/rich/_log_render.py
+index 69b3080..a531942 100644
+--- a/rich/_log_render.py
++++ b/rich/_log_render.py
+@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Callable, Iterable
+ from .text import Text, TextType
+ 
+ if TYPE_CHECKING:
+-    from .console import Console, ConsoleRenderable, RenderableType
++    from .console import ConsoleRenderable, RenderableType
+     from .table import Table
+ 
+ FormatTimeCallable = Callable[[datetime], Text]
+@@ -30,7 +30,6 @@ class LogRender:
+ 
+     def __call__(
+         self,
+-        console: "Console",
+         renderables: Iterable["ConsoleRenderable"],
+         log_time: datetime | None = None,
+         time_format: str | FormatTimeCallable | None = None,
+@@ -53,7 +52,7 @@ class LogRender:
+             output.add_column(style="log.path")
+         row: list["RenderableType"] = []
+         if self.show_time:
+-            log_time = log_time or console.get_datetime()
++            log_time = log_time or datetime.now()
+             time_format = time_format or self.time_format
+             if callable(time_format):
+                 log_time_display = time_format(log_time)
+diff --git a/rich/console.py b/rich/console.py
+index c0d522b..31abce3 100644
+--- a/rich/console.py
++++ b/rich/console.py
+@@ -1999,9 +1999,7 @@ class Console:
+ 
+             renderables = [
+                 self._log_render(
+-                    self,
+                     renderables,
+-                    log_time=self.get_datetime(),
+                     path=path,
+                     line_no=line_no,
+                     link_path=link_path,
+diff --git a/rich/logging.py b/rich/logging.py
+index f1b16bd..2bfbdde 100644
+--- a/rich/logging.py
++++ b/rich/logging.py
+@@ -235,7 +235,6 @@ class RichHandler(Handler):
+         log_time = datetime.fromtimestamp(record.created)
+ 
+         log_renderable = self._log_render(
+-            self.console,
+             [message_renderable] if not traceback else [message_renderable, traceback],
+             log_time=log_time,
+             time_format=time_format,

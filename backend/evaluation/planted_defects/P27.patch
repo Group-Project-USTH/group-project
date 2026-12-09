@@ -1,0 +1,84 @@
+diff --git a/src/requests/adapters.py b/src/requests/adapters.py
+index 79ed426..fec4873 100644
+--- a/src/requests/adapters.py
++++ b/src/requests/adapters.py
+@@ -319,39 +319,41 @@ class HTTPAdapter(BaseAdapter):
+         :param cert: The SSL certificate to verify.
+         """
+         if url.lower().startswith("https") and verify:
+-            cert_loc = None
+-
+             # Allow self-specified cert location.
+-            if verify is not True:
+-                cert_loc = verify
+-
+-            if not cert_loc:
+-                cert_loc = DEFAULT_CA_BUNDLE_PATH
+-
+-            if not cert_loc or not os.path.exists(cert_loc):
++            if verify is not True and os.path.exists(verify):
++                conn.cert_reqs = "CERT_REQUIRED"
++                if os.path.isdir(verify):
++                    conn.ca_cert_dir = verify
++                else:
++                    conn.ca_certs = verify
++            elif (
++                verify is True
++                and DEFAULT_CA_BUNDLE_PATH
++                and os.path.exists(DEFAULT_CA_BUNDLE_PATH)
++            ):
++                conn.cert_reqs = "CERT_REQUIRED"
++                if os.path.isdir(DEFAULT_CA_BUNDLE_PATH):
++                    conn.ca_cert_dir = DEFAULT_CA_BUNDLE_PATH
++                else:
++                    conn.ca_certs = DEFAULT_CA_BUNDLE_PATH
++            elif verify is not True:
+                 raise OSError(
+                     f"Could not find a suitable TLS CA certificate bundle, "
+-                    f"invalid path: {cert_loc}"
++                    f"invalid path: {verify}"
+                 )
+-
+-            conn.cert_reqs = "CERT_REQUIRED"
+-
+-            if not os.path.isdir(cert_loc):
+-                conn.ca_certs = cert_loc
+             else:
+-                conn.ca_cert_dir = cert_loc
++                raise OSError(
++                    f"Could not find a suitable TLS CA certificate bundle, "
++                    f"invalid path: {DEFAULT_CA_BUNDLE_PATH}"
++                )
+         else:
+             conn.cert_reqs = "CERT_NONE"
+             conn.ca_certs = None
+             conn.ca_cert_dir = None
+ 
+-        if cert:
+-            if not isinstance(cert, basestring):
+-                conn.cert_file = cert[0]
+-                conn.key_file = cert[1]
+-            else:
+-                conn.cert_file = cert
+-                conn.key_file = None
++        if cert and not isinstance(cert, basestring):
++            conn.cert_file = cert[0]
++            conn.key_file = cert[1]
+             if conn.cert_file and not os.path.exists(conn.cert_file):
+                 raise OSError(
+                     f"Could not find the TLS certificate file, "
+@@ -361,6 +363,14 @@ class HTTPAdapter(BaseAdapter):
+                 raise OSError(
+                     f"Could not find the TLS key file, invalid path: {conn.key_file}"
+                 )
++        elif cert and isinstance(cert, basestring):
++            conn.cert_file = cert
++            conn.key_file = None
++            if conn.cert_file and not os.path.exists(conn.cert_file):
++                raise OSError(
++                    f"Could not find the TLS certificate file, "
++                    f"invalid path: {conn.cert_file}"
++                )
+ 
+     def build_response(self, req: PreparedRequest, resp: Any) -> Response:
+         """Builds a :class:`Response <requests.Response>` object from a urllib3

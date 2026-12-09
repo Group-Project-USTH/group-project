@@ -1,0 +1,212 @@
+diff --git a/rich/_loop.py b/rich/_loop.py
+index 2a75637..efda8aa 100644
+--- a/rich/_loop.py
++++ b/rich/_loop.py
+@@ -15,19 +15,6 @@ def loop_first(values: Iterable[T]) -> Iterable[tuple[bool, T]]:
+         yield False, value
+ 
+ 
+-def loop_last(values: Iterable[T]) -> Iterable[tuple[bool, T]]:
+-    """Iterate and generate a tuple with a flag for last value."""
+-    iter_values = iter(values)
+-    try:
+-        previous_value = next(iter_values)
+-    except StopIteration:
+-        return
+-    for value in iter_values:
+-        yield False, previous_value
+-        previous_value = value
+-    yield True, previous_value
+-
+-
+ def loop_first_last(values: Iterable[T]) -> Iterable[tuple[bool, bool, T]]:
+     """Iterate and generate a tuple with a flag for first and last value."""
+     iter_values = iter(values)
+diff --git a/rich/_wrap.py b/rich/_wrap.py
+index 2e94ff6..80845a3 100644
+--- a/rich/_wrap.py
++++ b/rich/_wrap.py
+@@ -3,7 +3,6 @@ from __future__ import annotations
+ import re
+ from typing import Iterable
+ 
+-from ._loop import loop_last
+ from .cells import cell_len, chop_cells
+ 
+ re_word = re.compile(r"\s*\S+\s*")
+@@ -36,6 +35,8 @@ def divide_line(text: str, width: int, fold: bool = True) -> list[int]:
+     Returns:
+         A list of indices to break the line at.
+     """
++    from .ansi import loop_last
++
+     break_positions: list[int] = []  # offsets to insert the breaks at
+     append = break_positions.append
+     cell_offset = 0
+diff --git a/rich/ansi.py b/rich/ansi.py
+index 484702c..5b17639 100644
+--- a/rich/ansi.py
++++ b/rich/ansi.py
+@@ -1,12 +1,14 @@
+ import re
+ import sys
+ from contextlib import suppress
+-from typing import Iterable, NamedTuple
++from typing import Iterable, NamedTuple, TypeVar
+ 
+ from .color import Color
+ from .style import Style
+ from .text import Text
+ 
++T = TypeVar("T")
++
+ re_ansi = re.compile(
+     r"""
+ (?:\x1b[0-?])|
+@@ -117,6 +119,19 @@ SGR_STYLE_MAP = {
+ }
+ 
+ 
++def loop_last(values: Iterable[T]) -> Iterable[tuple[bool, T]]:
++    """Iterate and generate a tuple with a flag for last value."""
++    iter_values = iter(values)
++    try:
++        previous_value = next(iter_values)
++    except StopIteration:
++        return
++    for value in iter_values:
++        yield False, previous_value
++        previous_value = value
++    yield True, previous_value
++
++
+ class AnsiDecoder:
+     """Translate ANSI code in to styled Text."""
+ 
+diff --git a/rich/box.py b/rich/box.py
+index 3f81e64..59a89e6 100644
+--- a/rich/box.py
++++ b/rich/box.py
+@@ -1,6 +1,6 @@
+ from typing import TYPE_CHECKING, Iterable, Literal
+ 
+-from ._loop import loop_last
++from .ansi import loop_last
+ 
+ if TYPE_CHECKING:
+     from rich.console import ConsoleOptions
+diff --git a/rich/live_render.py b/rich/live_render.py
+index 8b53cde..854ef8f 100644
+--- a/rich/live_render.py
++++ b/rich/live_render.py
+@@ -1,6 +1,6 @@
+ from typing import Literal
+ 
+-from ._loop import loop_last
++from .ansi import loop_last
+ from .console import Console, ConsoleOptions, RenderableType, RenderResult
+ from .control import Control
+ from .segment import ControlType, Segment
+diff --git a/rich/pretty.py b/rich/pretty.py
+index 0cdbd16..862ba26 100644
+--- a/rich/pretty.py
++++ b/rich/pretty.py
+@@ -23,9 +23,9 @@ except ImportError:  # pragma: no cover
+     _has_attrs = False
+ 
+ from . import get_console
+-from ._loop import loop_last
+ from ._pick import pick_bool
+ from .abc import RichRenderable
++from .ansi import loop_last
+ from .cells import cell_len
+ from .highlighter import ReprHighlighter
+ from .jupyter import JupyterMixin, JupyterRenderable
+diff --git a/rich/screen.py b/rich/screen.py
+index 87e1341..94b3784 100644
+--- a/rich/screen.py
++++ b/rich/screen.py
+@@ -1,6 +1,6 @@
+ from typing import TYPE_CHECKING
+ 
+-from ._loop import loop_last
++from .ansi import loop_last
+ from .segment import Segment
+ from .style import StyleType
+ 
+diff --git a/rich/table.py b/rich/table.py
+index 696bfcd..1065cfe 100644
+--- a/rich/table.py
++++ b/rich/table.py
+@@ -2,10 +2,11 @@ from dataclasses import dataclass, field, replace
+ from typing import TYPE_CHECKING, Iterable, NamedTuple, Sequence
+ 
+ from . import box, errors
+-from ._loop import loop_first_last, loop_last
++from ._loop import loop_first_last
+ from ._pick import pick_bool
+ from ._ratio import ratio_distribute, ratio_reduce
+ from .align import VerticalAlignMethod
++from .ansi import loop_last
+ from .jupyter import JupyterMixin
+ from .measure import Measurement
+ from .padding import Padding, PaddingDimensions
+diff --git a/rich/text.py b/rich/text.py
+index 02575df..262112b 100644
+--- a/rich/text.py
++++ b/rich/text.py
+@@ -4,7 +4,6 @@ from math import gcd
+ from operator import itemgetter
+ from typing import TYPE_CHECKING, Any, Callable, Iterable, NamedTuple, Pattern, Union
+ 
+-from ._loop import loop_last
+ from ._pick import pick_bool
+ from ._wrap import divide_line
+ from .align import AlignMethod
+@@ -773,6 +772,8 @@ class Text(JupyterMixin):
+             Text: A new text instance containing join text.
+         """
+ 
++        from .ansi import loop_last
++
+         new_text = self.blank_copy()
+ 
+         def iter_text() -> Iterable["Text"]:
+diff --git a/rich/traceback.py b/rich/traceback.py
+index aea63d8..311b3cb 100644
+--- a/rich/traceback.py
++++ b/rich/traceback.py
+@@ -15,7 +15,8 @@ from pygments.token import Token
+ from pygments.util import ClassNotFound
+ 
+ from . import pretty
+-from ._loop import loop_first_last, loop_last
++from ._loop import loop_first_last
++from .ansi import loop_last
+ from .columns import Columns
+ from .console import (
+     Console,
+diff --git a/rich/tree.py b/rich/tree.py
+index bc3a26b..f13ba80 100644
+--- a/rich/tree.py
++++ b/rich/tree.py
+@@ -1,6 +1,7 @@
+ from typing import Iterator
+ 
+-from ._loop import loop_first, loop_last
++from ._loop import loop_first
++from .ansi import loop_last
+ from .console import Console, ConsoleOptions, RenderableType, RenderResult
+ from .jupyter import JupyterMixin
+ from .measure import Measurement
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 2e6fef7..d1aa2a0 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -1,4 +1,5 @@
+-from rich._loop import loop_first, loop_last, loop_first_last
++from rich._loop import loop_first, loop_first_last
++from rich.ansi import loop_last
+ from rich._ratio import ratio_distribute
+ 
+ 

@@ -1,0 +1,15 @@
+diff --git a/youtube_dl/extractor/yandexdisk.py b/youtube_dl/extractor/yandexdisk.py
+index 6fcd8ee..c82a125 100644
+--- a/youtube_dl/extractor/yandexdisk.py
++++ b/youtube_dl/extractor/yandexdisk.py
+@@ -70,7 +70,9 @@ class YandexDiskIE(InfoExtractor):
+ 
+         public_url = meta.get('short_url')
+         if public_url:
+-            video_id = self._match_id(public_url)
++            mobj = self._InfoExtractor__match_valid_url(public_url)
++            assert mobj
++            video_id = mobj.group('id')
+ 
+         source_url = (self._download_json(
+             'https://cloud-api.yandex.net/v1/disk/public/resources/download',

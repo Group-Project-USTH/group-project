@@ -1,0 +1,34 @@
+diff --git a/httpx/_urls.py b/httpx/_urls.py
+index 301d087..d2866c9 100644
+--- a/httpx/_urls.py
++++ b/httpx/_urls.py
+@@ -5,13 +5,27 @@ from urllib.parse import parse_qs, unquote, urlencode
+ 
+ import idna
+ 
+-from ._types import QueryParamTypes
++from ._types import PrimitiveData, QueryParamTypes
+ from ._urlparse import urlparse
+-from ._utils import primitive_value_to_str
+ 
+ __all__ = ["URL", "QueryParams"]
+ 
+ 
++def primitive_value_to_str(value: PrimitiveData) -> str:
++    """
++    Coerce a primitive data type into a string value.
++
++    Note that we prefer JSON-style 'true'/'false' for boolean values here.
++    """
++    if value is True:
++        return "true"
++    elif value is False:
++        return "false"
++    elif value is None:
++        return ""
++    return str(value)
++
++
+ class URL:
+     """
+     url = httpx.URL("HTTPS://jo%40email.com:a%20secret@müller.de:1234/pa%20th?search=ab#anchorlink")

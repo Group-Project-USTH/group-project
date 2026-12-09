@@ -1,0 +1,88 @@
+diff --git a/beetsplug/lastgenre/client.py b/beetsplug/lastgenre/client.py
+index 9206167..01f93df 100644
+--- a/beetsplug/lastgenre/client.py
++++ b/beetsplug/lastgenre/client.py
+@@ -88,28 +88,46 @@ class LastFmClient:
+         # Get strings from tags.
+         return [el.item.get_name().lower() for el in res]
+ 
+-    def _last_lookup(
+-        self, entity: str, method: Callable[..., Any], *args: str
+-    ) -> list[str]:
+-        """Get genres based on the named entity using the callable `method`
+-        whose arguments are given in the sequence `args`. The genre lookup
+-        is cached based on the entity name and the arguments.
++    def fetch(self, kind: str, obj: LibModel, *args: str) -> list[str]:
++        """Fetch Last.fm genres for the specified kind and entity.
+ 
+-        Before the lookup, each argument has the "-" Unicode character replaced
+-        with its rough ASCII equivalents in order to return better results from
+-        the Last.fm database.
++        Use ``args`` if provided, otherwise derive arguments from the object.
+         """
++        method, arg_fn = self.FETCH_METHODS[kind]
++        args = args or arg_fn(obj)
++
+         # Shortcut if we're missing metadata.
+         if any(not s for s in args):
+             return []
+ 
+         args_replaced = [a.replace("\u2010", "-") for a in args]
+-        key = f"{entity}.{'-'.join(str(a) for a in args_replaced)}"
++        key = f"{kind}.{'-'.join(str(a) for a in args_replaced)}"
+         if key not in self.genre_cache:
+-            self.genre_cache[key] = self.fetch_genres(method(*args_replaced))
++            lastfm_entity = method(*args_replaced)
++            try:
++                res = lastfm_entity.get_top_tags()
++            except PYLAST_EXCEPTIONS as exc:
++                self.log.debug("last.fm error: {}", exc)
++                self.genre_cache[key] = []
++            except Exception as exc:
++                # Isolate bugs in pylast.
++                self.log.debug("{}", traceback.format_exc())
++                self.log.error("error in pylast library: {}", exc)
++                self.genre_cache[key] = []
++            else:
++                # Filter by weight (optionally).
++                if min_weight := self.min_weight:
++                    res = [
++                        el for el in res if (int(el.weight or 0)) >= min_weight
++                    ]
++
++                # Get strings from tags.
++                self.genre_cache[key] = [
++                    el.item.get_name().lower() for el in res
++                ]
+ 
+         genres = self.genre_cache[key]
+-        self.log.extra_debug("last.fm (unfiltered) {} tags: {}", entity, genres)
++        self.log.extra_debug("last.fm (unfiltered) {} tags: {}", kind, genres)
+ 
+         # Apply aliases and log each change.
+         # Filter forbidden genres on every call so ignorelist hits are logged.
+@@ -120,11 +138,3 @@ class LastFmClient:
+             if (normal := normalize_genre(self.log, self.alias_patterns, g))
+             and not is_ignored(self.log, self.ignore_patterns, normal, args[0])
+         ]
+-
+-    def fetch(self, kind: str, obj: LibModel, *args: str) -> list[str]:
+-        """Fetch Last.fm genres for the specified kind and entity.
+-
+-        Use ``args`` if provided, otherwise derive arguments from the object.
+-        """
+-        method, arg_fn = self.FETCH_METHODS[kind]
+-        return self._last_lookup(kind, method, *(args or arg_fn(obj)))
+diff --git a/test/plugins/test_lastgenre.py b/test/plugins/test_lastgenre.py
+index e27bade..c5b691d 100644
+--- a/test/plugins/test_lastgenre.py
++++ b/test/plugins/test_lastgenre.py
+@@ -1362,7 +1362,7 @@ class TestAliases(PluginTestHelper):
+         # Seed the cache directly to avoid a real network call.
+         client.genre_cache["track.artist-title"] = ["hip-hop"]
+ 
+-        result = client._last_lookup("track", Mock(), "artist", "title")
++        result = client.fetch("track", Mock(), "artist", "title")
+         assert result == [], (
+             "'hip-hop' must be normalized to 'hip hop' then filtered by ignorelist"
+         )

@@ -1,0 +1,50 @@
+diff --git a/rich/_log_render.py b/rich/_log_render.py
+index 69b3080..f50a8b5 100644
+--- a/rich/_log_render.py
++++ b/rich/_log_render.py
+@@ -54,11 +54,14 @@ class LogRender:
+         row: list["RenderableType"] = []
+         if self.show_time:
+             log_time = log_time or console.get_datetime()
+-            time_format = time_format or self.time_format
+             if callable(time_format):
+                 log_time_display = time_format(log_time)
+-            else:
++            elif time_format:
+                 log_time_display = Text(log_time.strftime(time_format))
++            elif callable(self.time_format):
++                log_time_display = self.time_format(log_time)
++            else:
++                log_time_display = Text(log_time.strftime(self.time_format))
+             if log_time_display == self._last_time and self.omit_repeated_times:
+                 row.append(Text(" " * len(log_time_display)))
+             else:
+@@ -68,18 +71,22 @@ class LogRender:
+             row.append(level)
+ 
+         row.append(Renderables(renderables))
+-        if self.show_path and path:
++        if self.show_path and path and link_path:
+             path_text = Text()
+-            path_text.append(
+-                path, style=f"link file://{link_path}" if link_path else ""
+-            )
++            path_text.append(path, style=f"link file://{link_path}")
+             if line_no:
+                 path_text.append(":")
+                 path_text.append(
+-                    f"{line_no}",
+-                    style=f"link file://{link_path}#{line_no}" if link_path else "",
++                    f"{line_no}", style=f"link file://{link_path}#{line_no}"
+                 )
+             row.append(path_text)
++        elif self.show_path and path and not link_path:
++            path_text = Text()
++            path_text.append(path, style="")
++            if line_no:
++                path_text.append(":")
++                path_text.append(f"{line_no}", style="")
++            row.append(path_text)
+ 
+         output.add_row(*row)
+         return output

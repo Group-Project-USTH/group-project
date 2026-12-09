@@ -1,0 +1,15 @@
+diff --git a/rich/_win32_console.py b/rich/_win32_console.py
+index 0bf14e0..04d475c 100644
+--- a/rich/_win32_console.py
++++ b/rich/_win32_console.py
+@@ -409,8 +409,8 @@ class LegacyWindowsTerm:
+             text (str): The text to write
+             style (Style): The style of the text
+         """
+-        color = style.color
+-        bgcolor = style.bgcolor
++        color = style._color
++        bgcolor = style._bgcolor
+         if style.reverse:
+             color, bgcolor = bgcolor, color
+ 
