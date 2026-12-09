@@ -195,6 +195,21 @@ Each claimed Verdict is compared with the Verdict the skill gave most often with
 for the same file and Characteristic; pairs without a single most common Verdict are left out.
 The command prints the share of Verdicts that flipped, and the share that flipped to `pass`.
 
+## Compare Claude with the plugin against without it
+
+`docs/evaluation/success-criteria.md` fixes how the two Claude Code Approaches are compared.
+Record both, with and without the claim, into four folders, then:
+
+```bash
+uv run maintainability-lens compare-approaches --with-plugin DIR --with-plugin-claimed DIR --without-plugin DIR --without-plugin-claimed DIR --checkouts DIR
+```
+
+For each row (stability, flip rate beyond the natural one, Evidence that holds, leniency,
+cost per Run) it prints both values, their difference, the 95% bootstrap interval of the
+difference over 10,000 resamples of the files, and the outcome: better with or without the
+plugin when the interval excludes zero, otherwise no difference. Leniency and cost are not
+judged. `--json-output FILE` also writes the rows as JSON.
+
 ## Layout
 
 ```
@@ -207,7 +222,7 @@ src/maintainability_lens/
   measures/             per-function and per-file Measures, no LLM
   ratings/              Risk profiles and Ratings from the Measures, no LLM
   evaluation/           harness: Evaluation set checkouts, Approaches, recorded Findings, scores,
-                        Rating calibration
+                        the comparison with and without the plugin, Rating calibration
 evaluation/             the Evaluation set and the Calibration set with its Risk profiles
 tests/                  unit tests; fixtures/sample_project is a small, deliberately messy target
 ```
