@@ -27,10 +27,12 @@ def run_git(checkout: Path, *arguments: str) -> str:
     return completed.stdout.strip()
 
 
+def find_checkout(evaluation_file: EvaluationFile, checkouts: Path) -> Path:
+    return checkouts / f"{evaluation_file.project}-{evaluation_file.commit[:SHORT_COMMIT_LENGTH]}"
+
+
 def check_out(evaluation_file: EvaluationFile, checkouts: Path) -> Path:
-    checkout = (
-        checkouts / f"{evaluation_file.project}-{evaluation_file.commit[:SHORT_COMMIT_LENGTH]}"
-    )
+    checkout = find_checkout(evaluation_file, checkouts)
     if not checkout.exists():
         checkout.mkdir(parents=True)
         run_git(checkout, "init", "-q")

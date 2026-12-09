@@ -24,6 +24,7 @@ uv run maintainability-lens edit-hook < input.json # the plugin's PostToolUse ho
 uv run maintainability-lens evaluate-set --approach size-only --checkouts DIR --output DIR  # phase 4 Findings
 uv run maintainability-lens score-evaluation --findings DIR       # phase 4 scores
 uv run maintainability-lens flip-rate --findings DIR --claimed-findings DIR     # framing flip rate
+uv run maintainability-lens compare-approaches --with-plugin DIR --with-plugin-claimed DIR --without-plugin DIR --without-plugin-claimed DIR --checkouts DIR  # with vs without the plugin
 ```
 
 CI runs the first five. `evaluate-set --approach claude-code-skill` runs `claude -p` and
