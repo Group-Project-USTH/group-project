@@ -33,9 +33,7 @@ def test_measure_missing_target_fails_clearly(
     assert "error:" in capsys.readouterr().err
 
 
-def test_evaluate_set_records_the_findings_of_an_approach(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def write_evaluation_set(tmp_path: Path) -> Path:
     upstream = tmp_path / "upstream"
     git = ["git", "-C", str(upstream), "-c", "user.name=test", "-c", "user.email=test@example.com"]
     subprocess.run(["git", "init", "-q", str(upstream)], check=True)
@@ -61,6 +59,13 @@ def test_evaluate_set_records_the_findings_of_an_approach(
             ]
         )
     )
+    return evaluation_set_file
+
+
+def test_evaluate_set_records_the_findings_of_an_approach(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    evaluation_set_file = write_evaluation_set(tmp_path)
 
     code = cli.main(
         [
@@ -79,6 +84,105 @@ def test_evaluate_set_records_the_findings_of_an_approach(
     assert code == 0
     assert len((tmp_path / "out" / "size-only.jsonl").read_text().splitlines()) == 1
     assert "5 new Findings" in capsys.readouterr().out
+
+
+def write_planted_defect_set(tmp_path: Path) -> Path:
+    (tmp_path / "P01.patch").write_text(
+        "--- a/app.py\n+++ b/app.py\n@@ -1,2 +1,2 @@\n-def f(x):\n-    return x\n"
+        "+def f(tmp):\n+    return tmp\n"
+    )
+    planted_defect_set_file = tmp_path / "planted_defect_set.json"
+    planted_defect_set_file.write_text(
+        json.dumps(
+            [
+                {
+                    "planted_id": "P01",
+                    "file_id": "F01",
+                    "kind": "meaningless_names",
+                    "patch": "P01.patch",
+                    "planted_lines": [{"file": "app.py", "line_start": 1, "line_end": 2}],
+                }
+            ]
+        )
+    )
+    return planted_defect_set_file
+
+
+def test_evaluate_set_runs_the_planted_files_instead_of_their_originals(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    evaluation_set_file = write_evaluation_set(tmp_path)
+    planted_defect_set_file = write_planted_defect_set(tmp_path)
+
+    code = cli.main(
+        [
+            "evaluate-set",
+            "--approach",
+            "size-only",
+            "--evaluation-set",
+            str(evaluation_set_file),
+            "--planted-defect-set",
+            str(planted_defect_set_file),
+            "--checkouts",
+            str(tmp_path / "checkouts"),
+            "--output",
+            str(tmp_path / "out"),
+        ]
+    )
+
+    assert code == 0
+    [record] = (tmp_path / "out" / "size-only.jsonl").read_text().splitlines()
+    assert json.loads(record)["file_id"] == "P01"
+    [planted_checkout] = (tmp_path / "checkouts").glob("*-P01")
+    assert (planted_checkout / "app.py").read_text() == "def f(tmp):\n    return tmp\n"
+
+
+def test_check_planted_defects_reports_each_planted_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    evaluation_set_file = write_evaluation_set(tmp_path)
+    planted_defect_set_file = write_planted_defect_set(tmp_path)
+
+    code = cli.main(
+        [
+            "check-planted-defects",
+            "--planted-defect-set",
+            str(planted_defect_set_file),
+            "--evaluation-set",
+            str(evaluation_set_file),
+            "--checkouts",
+            str(tmp_path / "checkouts"),
+        ]
+    )
+
+    assert code == 0
+    assert "P01 meaningless_names in F01 app.py: ok" in capsys.readouterr().out
+
+
+def test_check_planted_defects_fails_on_a_patch_that_does_not_apply(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    evaluation_set_file = write_evaluation_set(tmp_path)
+    planted_defect_set_file = write_planted_defect_set(tmp_path)
+    (tmp_path / "P01.patch").write_text(
+        "--- a/app.py\n+++ b/app.py\n@@ -1 +1 @@\n-def g(x):\n+def g(tmp):\n"
+    )
+
+    code = cli.main(
+        [
+            "check-planted-defects",
+            "--planted-defect-set",
+            str(planted_defect_set_file),
+            "--evaluation-set",
+            str(evaluation_set_file),
+            "--checkouts",
+            str(tmp_path / "checkouts"),
+        ]
+    )
+
+    assert code == 1
+    assert "does not apply" in capsys.readouterr().out
+    assert not list((tmp_path / "checkouts").glob("*-P01"))
 
 
 @pytest.mark.parametrize("approach", ["claude-code-skill", "claude-code-without-plugin"])

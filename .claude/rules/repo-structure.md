@@ -9,7 +9,7 @@ Goal: a layout that is easy to navigate, scale and maintain.
 | `backend/` | the Python project (own `pyproject.toml`, `uv.lock`) |
 | `backend/src/maintainability_lens/` | the only Python package (src layout) |
 | `backend/tests/` | mirrors `backend/src/maintainability_lens/` |
-| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, later the tool's Verdicts |
+| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, and the planted-defect set. Its patches in `planted_defects/` are the one exception to "never copies": each holds a few lines of a permissively licensed original as context |
 | `.claude-plugin/` | `marketplace.json`, `plugin.json` and `icon.png`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
 | `plugin/` | the plugin's own skills and hooks (later agents); `.claude/skills/` stays for third-party skills |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
@@ -46,7 +46,9 @@ in `plugin/`; Python goes in `backend/`.
   `rating_changes.py` compares two sets of Measures (Ratings, bands, fan-in); every
   threshold is a constant citing its source.
 - `evaluation/`: the evaluation harness. `evaluation_set.py` loads the Evaluation set and
-  checks out each project at its pinned commit; one module per runnable Approach
+  checks out each project at its pinned commit, or a planted file as a patched worktree;
+  `planted_defect_set.py` loads the planted-defect set and its kinds,
+  `planted_defect_checks.py` checks that a patch did what its kind requires; one module per runnable Approach
   (`size_only.py`, `ratings_only.py`, `claude_code_skill.py`, which also runs Claude Code
   without the plugin) turns a file into Findings;
   `recorded_findings.py` appends them to JSONL and loads them back, including the removed
@@ -86,7 +88,7 @@ cli, mcp_server, edit_hook ──> evaluation ──> measures, ratings ──> 
   `__init__.py` re-exports, it doesn't hold the implementation.
 - One thin adapter per external system: `claude` in `evaluation/claude_code_skill.py`; git in
   `measures/commit_measures.py` (history) and `evaluation/evaluation_set.py` (checkouts of
-  the Evaluation set). Nothing else talks to these systems directly.
+  the Evaluation set and of planted files). Nothing else talks to these systems directly.
 - No settings or `os.environ` in `backend/src/` for now: inputs come as CLI flags or MCP tool
   arguments. If a setting becomes necessary, add one `config.py` that reads them all.
 

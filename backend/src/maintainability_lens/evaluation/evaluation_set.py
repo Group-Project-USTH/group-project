@@ -6,6 +6,10 @@ from pydantic import BaseModel, TypeAdapter
 SHORT_COMMIT_LENGTH = 12
 
 
+class PatchError(RuntimeError):
+    pass
+
+
 class EvaluationFile(BaseModel):
     file_id: str
     project: str
@@ -14,6 +18,7 @@ class EvaluationFile(BaseModel):
     commit: str
     path: str
     url: str
+    patch: Path | None = None
 
 
 def load_evaluation_set(evaluation_set_file: Path) -> list[EvaluationFile]:
@@ -28,10 +33,15 @@ def run_git(checkout: Path, *arguments: str) -> str:
 
 
 def find_checkout(evaluation_file: EvaluationFile, checkouts: Path) -> Path:
-    return checkouts / f"{evaluation_file.project}-{evaluation_file.commit[:SHORT_COMMIT_LENGTH]}"
+    name = f"{evaluation_file.project}-{evaluation_file.commit[:SHORT_COMMIT_LENGTH]}"
+    if evaluation_file.patch is not None:
+        name += f"-{evaluation_file.file_id}"
+    return checkouts / name
 
 
 def check_out(evaluation_file: EvaluationFile, checkouts: Path) -> Path:
+    if evaluation_file.patch is not None:
+        return check_out_patched(evaluation_file, evaluation_file.patch, checkouts)
     checkout = find_checkout(evaluation_file, checkouts)
     if not checkout.exists():
         checkout.mkdir(parents=True)
@@ -50,3 +60,30 @@ def check_out(evaluation_file: EvaluationFile, checkouts: Path) -> Path:
     if head != evaluation_file.commit:
         raise RuntimeError(f"{checkout} is at {head}, not at {evaluation_file.commit}")
     return checkout
+
+
+def check_out_patched(evaluation_file: EvaluationFile, patch: Path, checkouts: Path) -> Path:
+    checkout = find_checkout(evaluation_file, checkouts)
+    if not checkout.exists():
+        original = check_out(evaluation_file.model_copy(update={"patch": None}), checkouts)
+        worktree = str(checkout.resolve())
+        run_git(original, "worktree", "add", "-q", "--detach", worktree, evaluation_file.commit)
+        try:
+            run_git(checkout, "apply", str(patch.resolve()))
+        except subprocess.CalledProcessError as error:
+            run_git(original, "worktree", "remove", "--force", worktree)
+            raise PatchError(f"{patch} does not apply to {original}: {error.stderr}") from error
+    head = run_git(checkout, "rev-parse", "HEAD")
+    if head != evaluation_file.commit:
+        raise RuntimeError(f"{checkout} is at {head}, not at {evaluation_file.commit}")
+    try:
+        run_git(checkout, "apply", "--check", "--reverse", str(patch.resolve()))
+    except subprocess.CalledProcessError as error:
+        raise PatchError(f"{checkout} does not hold the patch {patch}: remove it") from error
+    return checkout
+
+
+def list_changed_files(checkout: Path) -> list[str]:
+    tracked = run_git(checkout, "diff", "--name-only", "HEAD").splitlines()
+    untracked = run_git(checkout, "ls-files", "--others", "--exclude-standard").splitlines()
+    return sorted(tracked + untracked)
