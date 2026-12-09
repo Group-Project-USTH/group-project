@@ -68,6 +68,12 @@ Findings are still scored).
 _Avoid_: baseline, executor, method, strategy
 
 **Run**:
-One evaluation of one file of the Evaluation set by one Approach, giving a Finding per
-Characteristic. Repeating it on the same file measures stability.
+One evaluation of one file of the Evaluation set, or of a copy with a Planted defect, by one
+Approach, giving a Finding per Characteristic. Repeating it on the same file measures stability.
 _Avoid_: job, execution, trial
+
+**Planted defect**:
+One deliberate maintainability defect added to a copy of an Evaluation set file, behaviour
+preserved, with the Characteristic it is meant to worsen and the lines it occupies, so the
+right Verdict is known. The planted-defect set is all of them.
+_Avoid_: mutant, injected bug, seeded fault
