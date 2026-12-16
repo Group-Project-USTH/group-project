@@ -67,3 +67,13 @@ any comparison of them: details the list above leaves open.
   built.
 - Every number is reported, including those where the plugin loses or there is no
   difference.
+
+## Corrected on 2026-12-16
+
+The question above was not in the skill. Until 2026-12-16 the `evaluate` skill asked for
+`pass` or `fail` "when the Measures and the code you read support it" and told Claude that a
+Verdict going against the Rating "must say why", not whether it would accept the file
+without rework. So the step 2 Runs and the first planted-defect Runs (2026-12-09) gave the
+two Approaches different questions. Their numbers stand as recorded, with that difference.
+The skill now asks the question above. The fresh planted-defect set
+(`planted-defects-fresh.md`) tests the skill both before and after this change.
