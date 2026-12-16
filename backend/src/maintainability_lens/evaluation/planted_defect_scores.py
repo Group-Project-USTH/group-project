@@ -212,13 +212,13 @@ def count_originals(
 
 def score_planted_defects(
     planted_defects: list[PlantedDefect],
-    with_plugin: PlantedDefectRuns,
-    without_plugin: PlantedDefectRuns,
+    compared: PlantedDefectRuns,
+    against: PlantedDefectRuns,
     resamples: int = RESAMPLES,
 ) -> list[ComparedRow]:
     return compare_counts(
         ROWS,
-        count_originals(planted_defects, with_plugin),
-        count_originals(planted_defects, without_plugin),
+        count_originals(planted_defects, compared),
+        count_originals(planted_defects, against),
         resamples,
     )

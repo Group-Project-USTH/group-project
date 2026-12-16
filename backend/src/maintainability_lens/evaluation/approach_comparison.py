@@ -44,8 +44,8 @@ class Direction(StrEnum):
 
 
 class ComparisonOutcome(StrEnum):
-    WITH_PLUGIN_BETTER = "with the plugin is better"
-    WITHOUT_PLUGIN_BETTER = "without the plugin is better"
+    COMPARED_BETTER = "compared is better"
+    AGAINST_BETTER = "against is better"
     NO_DIFFERENCE = "no difference"
     NOT_JUDGED = "not judged"
     NOT_COMPUTED = "not computed"
@@ -55,8 +55,8 @@ class ComparedRow(BaseModel):
     name: str
     direction: Direction
     is_usd: bool
-    with_plugin: float | None
-    without_plugin: float | None
+    compared: float | None
+    against: float | None
     difference: float | None
     interval: tuple[float, float] | None
     outcome: ComparisonOutcome
@@ -184,43 +184,43 @@ def judge(direction: Direction, interval: tuple[float, float] | None) -> Compari
         return ComparisonOutcome.NOT_COMPUTED
     if interval[0] <= 0 <= interval[1]:
         return ComparisonOutcome.NO_DIFFERENCE
-    is_plugin_higher = interval[0] > 0
-    if is_plugin_higher == (direction is Direction.HIGHER_IS_BETTER):
-        return ComparisonOutcome.WITH_PLUGIN_BETTER
-    return ComparisonOutcome.WITHOUT_PLUGIN_BETTER
+    is_compared_higher = interval[0] > 0
+    if is_compared_higher == (direction is Direction.HIGHER_IS_BETTER):
+        return ComparisonOutcome.COMPARED_BETTER
+    return ComparisonOutcome.AGAINST_BETTER
 
 
 def compare_counts(
     rows: list[ComparisonRow],
-    counts_with: Mapping[str, Counts],
-    counts_without: Mapping[str, Counts],
+    counts_compared: Mapping[str, Counts],
+    counts_against: Mapping[str, Counts],
     resamples: int = RESAMPLES,
 ) -> list[ComparedRow]:
-    cluster_ids = sorted(counts_with)
+    cluster_ids = sorted(counts_compared)
     differences: list[list[float]] = [[] for _ in rows]
     for resample in draw_resamples(cluster_ids, resamples, SEED):
-        resampled_with = sum_counts(counts_with, resample)
-        resampled_without = sum_counts(counts_without, resample)
+        resampled_compared = sum_counts(counts_compared, resample)
+        resampled_against = sum_counts(counts_against, resample)
         for row, row_differences in zip(rows, differences, strict=True):
-            difference = subtract(row.value_of(resampled_with), row.value_of(resampled_without))
+            difference = subtract(row.value_of(resampled_compared), row.value_of(resampled_against))
             if difference is not None:
                 row_differences.append(difference)
-    total_with = sum_counts(counts_with, cluster_ids)
-    total_without = sum_counts(counts_without, cluster_ids)
+    total_compared = sum_counts(counts_compared, cluster_ids)
+    total_against = sum_counts(counts_against, cluster_ids)
     compared_rows = []
     for row, row_differences in zip(rows, differences, strict=True):
         interval = (
             find_percentile_interval(row_differences, CONFIDENCE) if row_differences else None
         )
-        with_value, without_value = row.value_of(total_with), row.value_of(total_without)
+        compared_value, against_value = row.value_of(total_compared), row.value_of(total_against)
         compared_rows.append(
             ComparedRow(
                 name=row.name,
                 direction=row.direction,
                 is_usd=row.is_usd,
-                with_plugin=with_value,
-                without_plugin=without_value,
-                difference=subtract(with_value, without_value),
+                compared=compared_value,
+                against=against_value,
+                difference=subtract(compared_value, against_value),
                 interval=interval,
                 outcome=judge(row.direction, interval),
             )

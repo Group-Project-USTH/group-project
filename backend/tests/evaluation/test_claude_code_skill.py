@@ -8,6 +8,7 @@ from fake_claude import FakeClaude, finding, success
 from maintainability_lens.evaluation import (
     STATIC_ANALYSIS_CLAIM,
     ApproachError,
+    SonarQubeServer,
     decide_with_claude_code,
 )
 from maintainability_lens.schemas import Characteristic, Verdict
@@ -167,3 +168,32 @@ def test_the_skill_prompt_is_the_one_the_recorded_runs_used(
         f"Evaluate the maintainability of the file app.py in the Python project at {checkout}, "
         "for all five Characteristics. Use the /maintainability-lens:evaluate skill."
     )
+
+
+def test_with_sonarqube_claude_gets_its_plugin_and_a_read_only_server_on_the_checkout(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
+    token_file = tmp_path / "token"
+    token_file.write_text("squ_secret\n")
+    options = replace(
+        fake_claude.options(tmp_path),
+        plugin_directory=None,
+        sonarqube_plugin_directory=tmp_path / "sonarqube-plugin",
+        sonarqube_server=SonarQubeServer("http://127.0.0.1:9100", token_file),
+    )
+
+    decide_with_claude_code(options, checkout, "pkg/app.py")
+
+    argv = fake_claude.call()["argv"]
+    prompt = argv[argv.index("-p") + 1]
+    servers = json.loads(fake_claude.mcp_file.read_text())["mcpServers"]
+    assert fake_claude.option("--plugin-dir") == str(tmp_path / "sonarqube-plugin")
+    assert argv.count("--plugin-dir") == 1
+    assert list(servers) == ["sonarqube"]
+    assert servers["sonarqube"]["command"] == "docker"
+    assert "squ_secret" not in json.dumps(servers) and "squ_secret" not in " ".join(argv)
+    assert "mcp__sonarqube" in fake_claude.option("--allowedTools").split(",")
+    assert all(characteristic.value in prompt for characteristic in Characteristic)
+    assert "SonarQube" in prompt
+    assert "maintainability-lens" not in prompt

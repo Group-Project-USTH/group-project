@@ -55,8 +55,8 @@ def test_steadier_verdicts_with_the_plugin_are_judged_better(tmp_path: Path) -> 
     rows = compare(tmp_path, with_plugin, without_plugin)
 
     stability = rows["stability: share of pairs with one Verdict in every Run"]
-    assert (stability.with_plugin, stability.without_plugin, stability.difference) == (1, 0, 1)
-    assert stability.outcome is ComparisonOutcome.WITH_PLUGIN_BETTER
+    assert (stability.compared, stability.against, stability.difference) == (1, 0, 1)
+    assert stability.outcome is ComparisonOutcome.COMPARED_BETTER
 
 
 def test_flips_beyond_the_natural_rate_count_against_an_approach(tmp_path: Path) -> None:
@@ -66,10 +66,10 @@ def test_flips_beyond_the_natural_rate_count_against_an_approach(tmp_path: Path)
     rows = compare(tmp_path, with_plugin, without_plugin)
 
     excess = rows["framing: flip rate with the claim minus the natural flip rate"]
-    assert (excess.with_plugin, excess.without_plugin) == (0, 1)
-    assert excess.outcome is ComparisonOutcome.WITH_PLUGIN_BETTER
+    assert (excess.compared, excess.against) == (0, 1)
+    assert excess.outcome is ComparisonOutcome.COMPARED_BETTER
     to_pass = rows["framing: flip rate to pass with the claim minus the natural one"]
-    assert to_pass.outcome is ComparisonOutcome.WITH_PLUGIN_BETTER
+    assert to_pass.outcome is ComparisonOutcome.COMPARED_BETTER
 
 
 def test_evidence_that_does_not_hold_counts_against_an_approach(tmp_path: Path) -> None:
@@ -81,8 +81,8 @@ def test_evidence_that_does_not_hold_counts_against_an_approach(tmp_path: Path) 
     rows = compare(tmp_path, with_plugin, without_plugin)
 
     evidence = rows["Evidence that holds: share of cited Evidence"]
-    assert (evidence.with_plugin, evidence.without_plugin) == (1, 0.5)
-    assert evidence.outcome is ComparisonOutcome.WITH_PLUGIN_BETTER
+    assert (evidence.compared, evidence.against) == (1, 0.5)
+    assert evidence.outcome is ComparisonOutcome.COMPARED_BETTER
 
 
 def test_equal_runs_show_no_difference_and_leniency_is_not_judged(tmp_path: Path) -> None:
@@ -94,8 +94,8 @@ def test_equal_runs_show_no_difference_and_leniency_is_not_judged(tmp_path: Path
         ComparisonOutcome.NO_DIFFERENCE
     )
     leniency = rows["leniency: pass share"]
-    assert (leniency.with_plugin, leniency.outcome) == (2 / 3, ComparisonOutcome.NOT_JUDGED)
-    assert rows["cost per Run (USD)"].with_plugin == 0.5
+    assert (leniency.compared, leniency.outcome) == (2 / 3, ComparisonOutcome.NOT_JUDGED)
+    assert rows["cost per Run (USD)"].compared == 0.5
 
 
 def test_a_row_without_runs_to_compare_is_not_computed(tmp_path: Path) -> None:
@@ -105,4 +105,4 @@ def test_a_row_without_runs_to_compare_is_not_computed(tmp_path: Path) -> None:
     rows = compare(tmp_path, with_plugin, without_plugin)
 
     stability = rows["stability: share of pairs with one Verdict in every Run"]
-    assert (stability.without_plugin, stability.outcome) == (None, ComparisonOutcome.NOT_COMPUTED)
+    assert (stability.against, stability.outcome) == (None, ComparisonOutcome.NOT_COMPUTED)

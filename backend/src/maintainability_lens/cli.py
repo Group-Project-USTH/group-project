@@ -13,8 +13,11 @@ from maintainability_lens.evaluation import (
     Approach,
     ApproachRuns,
     ClaudeCodeOptions,
+    EvaluationFile,
     PatchError,
     PlantedDefectRuns,
+    SonarQubeScanError,
+    SonarQubeServer,
     check_out,
     check_planted_defect,
     compare_approaches,
@@ -29,12 +32,27 @@ from maintainability_lens.evaluation import (
     load_recorded_findings,
     plant_defects,
     run_approach,
+    scan_checkout,
     score_evaluation,
     score_planted_defects,
 )
 from maintainability_lens.measures import measure_project
 
-CLAUDE_CODE_APPROACHES = (Approach.CLAUDE_CODE_SKILL, Approach.CLAUDE_CODE_WITHOUT_PLUGIN)
+CLAUDE_CODE_APPROACHES = (
+    Approach.CLAUDE_CODE_SKILL,
+    Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
+    Approach.CLAUDE_CODE_SONARQUBE,
+)
+DEFAULT_SONARQUBE_URL = "http://127.0.0.1:9100"
+
+
+def add_sonarqube_server_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--sonarqube-url", default=DEFAULT_SONARQUBE_URL, help="The local SonarQube server."
+    )
+    parser.add_argument(
+        "--sonarqube-token-file", type=Path, help="File holding a SonarQube user token."
+    )
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -66,6 +84,9 @@ def _parser() -> argparse.ArgumentParser:
         help="Run the planted files of this set instead of the Evaluation set's files.",
     )
     evaluate_set.add_argument(
+        "--file-ids", nargs="+", help="Run only these files of the set (file or planted ids)."
+    )
+    evaluate_set.add_argument(
         "--checkouts", type=Path, required=True, help="Folder for the pinned project checkouts."
     )
     evaluate_set.add_argument(
@@ -86,6 +107,27 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Tell Claude the code passed static analysis (for flip-rate).",
     )
+    evaluate_set.add_argument(
+        "--sonarqube-plugin-dir",
+        type=Path,
+        help="The SonarQube plugin root; required for claude-code-sonarqube.",
+    )
+    add_sonarqube_server_arguments(evaluate_set)
+    scan = sub.add_parser(
+        "scan-with-sonarqube",
+        help="Scan each checkout of the Evaluation set, or of the planted files, into SonarQube.",
+    )
+    scan.add_argument(
+        "--evaluation-set", type=Path, default=Path("evaluation") / "evaluation_set.json"
+    )
+    scan.add_argument("--planted-defect-set", type=Path, help="Scan the planted files instead.")
+    scan.add_argument(
+        "--checkouts", type=Path, required=True, help="Folder for the pinned project checkouts."
+    )
+    scan.add_argument(
+        "--scanner-cache", type=Path, required=True, help="Folder for the scanner's downloads."
+    )
+    add_sonarqube_server_arguments(scan)
     score = sub.add_parser(
         "score-evaluation",
         help="Score every Approach's Findings: pass share, stability across repetitions, cost.",
@@ -124,16 +166,28 @@ def _parser() -> argparse.ArgumentParser:
     )
     score_planted = sub.add_parser(
         "score-planted-defects",
-        help="Score both Approaches on the planted-defect set, by its success criteria.",
+        help="Score one Approach against another on the planted-defect set, by its criteria.",
     )
     score_planted.add_argument("--planted-defect-set", type=Path, required=True)
-    for option, holds in (
-        ("--with-plugin", "claude-code-skill.jsonl on the planted files"),
-        ("--without-plugin", "claude-code-without-plugin.jsonl on the planted files"),
-        ("--with-plugin-originals", "claude-code-skill.jsonl on the originals, no claim"),
-        ("--without-plugin-originals", "claude-code-without-plugin.jsonl on the originals"),
+    for option, default in (
+        ("--approach", Approach.CLAUDE_CODE_SKILL),
+        ("--against", Approach.CLAUDE_CODE_WITHOUT_PLUGIN),
     ):
-        score_planted.add_argument(option, type=Path, required=True, help=f"Folder of {holds}.")
+        score_planted.add_argument(
+            option, type=Approach, choices=CLAUDE_CODE_APPROACHES, default=default
+        )
+    for options, holds in (
+        (("--findings", "--with-plugin"), "--approach's Findings on the planted files"),
+        (("--against-findings", "--without-plugin"), "--against's Findings on the planted files"),
+        (("--originals", "--with-plugin-originals"), "--approach's Findings on the originals"),
+        (
+            ("--against-originals", "--without-plugin-originals"),
+            "--against's Findings on the originals",
+        ),
+    ):
+        score_planted.add_argument(
+            *options, type=Path, required=True, help=f"Folder of {holds}, no claim."
+        )
     score_planted.add_argument("--json-output", type=Path, help="Also write the rows as JSON.")
     compare = sub.add_parser(
         "compare-approaches",
@@ -175,6 +229,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_score_planted_defects(args)
     if args.command == "check-planted-defects":
         return run_check_planted_defects(args)
+    if args.command == "scan-with-sonarqube":
+        return run_scan_with_sonarqube(args)
     return run_flip_rate(args)
 
 
@@ -194,17 +250,39 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
         if args.model is None:
             print(f"error: {args.approach} needs --model", file=sys.stderr)
             return 2
+        sonarqube_server = None
+        if args.approach is Approach.CLAUDE_CODE_SONARQUBE:
+            if args.sonarqube_plugin_dir is None or args.sonarqube_token_file is None:
+                print(
+                    f"error: {args.approach} needs --sonarqube-plugin-dir and "
+                    "--sonarqube-token-file",
+                    file=sys.stderr,
+                )
+                return 2
+            sonarqube_server = SonarQubeServer(args.sonarqube_url, args.sonarqube_token_file)
         claude_code_options = ClaudeCodeOptions(
             plugin_directory=args.plugin_dir.resolve(),
             model=args.model,
             max_budget_usd=args.max_budget_usd,
             prompt_claim=STATIC_ANALYSIS_CLAIM if args.claim_static_analysis_passed else None,
+            sonarqube_plugin_directory=(
+                args.sonarqube_plugin_dir.resolve() if args.sonarqube_plugin_dir else None
+            ),
+            sonarqube_server=sonarqube_server,
         )
-    evaluation_files = load_evaluation_set(args.evaluation_set)
-    if args.planted_defect_set is not None:
-        evaluation_files = plant_defects(
-            load_planted_defect_set(args.planted_defect_set), evaluation_files
+    evaluation_files = load_set_files(args.evaluation_set, args.planted_defect_set)
+    if args.file_ids is not None:
+        unknown = sorted(
+            set(args.file_ids) - {evaluation_file.file_id for evaluation_file in evaluation_files}
         )
+        if unknown:
+            print(f"error: not in the set: {', '.join(unknown)}", file=sys.stderr)
+            return 2
+        evaluation_files = [
+            evaluation_file
+            for evaluation_file in evaluation_files
+            if evaluation_file.file_id in args.file_ids
+        ]
     summary = run_approach(
         args.approach,
         evaluation_files,
@@ -219,6 +297,35 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
         print(f"failed: {failed}; run again to retry them", file=sys.stderr)
         return 1
     return 0
+
+
+def load_set_files(evaluation_set: Path, planted_defect_set: Path | None) -> list[EvaluationFile]:
+    evaluation_files = load_evaluation_set(evaluation_set)
+    if planted_defect_set is None:
+        return evaluation_files
+    return plant_defects(load_planted_defect_set(planted_defect_set), evaluation_files)
+
+
+def run_scan_with_sonarqube(args: argparse.Namespace) -> int:
+    if args.sonarqube_token_file is None:
+        print("error: scan-with-sonarqube needs --sonarqube-token-file", file=sys.stderr)
+        return 2
+    server = SonarQubeServer(args.sonarqube_url, args.sonarqube_token_file)
+    args.scanner_cache.mkdir(parents=True, exist_ok=True)
+    checkouts = {
+        check_out(evaluation_file, args.checkouts)
+        for evaluation_file in load_set_files(args.evaluation_set, args.planted_defect_set)
+    }
+    has_failures = False
+    for checkout in sorted(checkouts):
+        try:
+            print(
+                f"{checkout.name}: scanned as {scan_checkout(checkout, server, args.scanner_cache)}"
+            )
+        except SonarQubeScanError as error:
+            has_failures = True
+            print(f"{checkout.name}: {error}", file=sys.stderr)
+    return 1 if has_failures else 0
 
 
 def run_score_evaluation(args: argparse.Namespace) -> int:
@@ -298,19 +405,19 @@ def run_score_planted_defects(args: argparse.Namespace) -> int:
     planted_defects = load_planted_defect_set(args.planted_defect_set)
     rows = score_planted_defects(
         planted_defects,
-        load_planted_defect_runs(
-            Approach.CLAUDE_CODE_SKILL, args.with_plugin, args.with_plugin_originals
-        ),
-        load_planted_defect_runs(
-            Approach.CLAUDE_CODE_WITHOUT_PLUGIN, args.without_plugin, args.without_plugin_originals
-        ),
+        load_planted_defect_runs(args.approach, args.findings, args.originals),
+        load_planted_defect_runs(args.against, args.against_findings, args.against_originals),
     )
     if args.json_output is not None:
         args.json_output.write_text(
             json.dumps([row.model_dump(mode="json") for row in rows], indent=2) + "\n"
         )
     original_count = len({planted_defect.file_id for planted_defect in planted_defects})
-    print(format_planted_defect_report(rows, len(planted_defects), original_count))
+    print(
+        format_planted_defect_report(
+            rows, len(planted_defects), original_count, (args.approach, args.against)
+        )
+    )
     return 0
 
 

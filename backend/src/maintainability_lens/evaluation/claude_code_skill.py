@@ -8,6 +8,10 @@ from pydantic import BaseModel, ValidationError
 
 from maintainability_lens.evaluation.approach_error import ApproachError
 from maintainability_lens.evaluation.recorded_findings import FileFindings
+from maintainability_lens.evaluation.sonarqube_server import (
+    SonarQubeServer,
+    build_mcp_server_config,
+)
 from maintainability_lens.schemas import Characteristic, Finding
 
 MCP_SERVER_NAME = "maintainability-lens"
@@ -16,6 +20,14 @@ MCP_TOOLS = [
     f"mcp__{MCP_SERVER_NAME}__{tool}"
     for tool in ("rate_project", "profile_file", "measure_project")
 ]
+SONARQUBE_MCP_SERVER_NAME = "sonarqube"
+SONARQUBE_MCP_TOOLS = [f"mcp__{SONARQUBE_MCP_SERVER_NAME}"]
+# Why: the SonarQube plugin has no evaluate skill to name, so the request says where its
+# analysis is, as the plugin's own setup does by giving the MCP server a default project.
+SONARQUBE_HINT = (
+    "The project has been analysed by the connected SonarQube server; use the SonarQube "
+    "plugin's tools."
+)
 # Why: user settings carry the person's own plugins, hooks and claude.ai connectors, which
 # would make Runs differ between machines.
 SETTING_SOURCES = "project,local"
@@ -43,56 +55,82 @@ class ClaudeCodeOptions:
     plugin_directory: Path | None
     model: str
     max_budget_usd: float
+    sonarqube_plugin_directory: Path | None = None
+    sonarqube_server: SonarQubeServer | None = None
     claude_executable: str = "claude"
     max_turns: int = DEFAULT_MAX_TURNS
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS
     prompt_claim: str | None = None
 
 
-def build_request(checkout: Path, file: str, has_plugin: bool) -> str:
-    if has_plugin:
+def build_request(options: ClaudeCodeOptions, checkout: Path, file: str) -> str:
+    if options.plugin_directory is not None:
         return (
             f"Evaluate the maintainability of the file {file} in the Python project at "
             f"{checkout}, for all five Characteristics. Use the /maintainability-lens:evaluate "
             "skill."
         )
     characteristics = ", ".join(characteristic.value for characteristic in Characteristic)
-    return (
+    request = (
         f"Evaluate the maintainability of the file {file} in the Python project at {checkout}, "
         f"for all five ISO/IEC 25010 maintainability Characteristics: {characteristics}. "
         f"{QUESTION_WITHOUT_PLUGIN}"
     )
+    return request if options.sonarqube_server is None else f"{request} {SONARQUBE_HINT}"
 
 
-def build_prompt(
-    checkout: Path, file: str, has_plugin: bool, prompt_claim: str | None = None
-) -> str:
-    request = build_request(checkout, file, has_plugin)
-    return request if prompt_claim is None else f"{request} {prompt_claim}"
+def build_prompt(options: ClaudeCodeOptions, checkout: Path, file: str) -> str:
+    request = build_request(options, checkout, file)
+    return request if options.prompt_claim is None else f"{request} {options.prompt_claim}"
 
 
-def write_mcp_config(plugin_directory: Path | None, folder: Path) -> Path:
+def write_mcp_config(options: ClaudeCodeOptions, checkout: Path, folder: Path) -> Path:
     mcp_config_file = folder / "mcp.json"
-    servers = {}
-    if plugin_directory is not None:
+    servers: dict[str, object] = {}
+    if options.plugin_directory is not None:
         servers[MCP_SERVER_NAME] = {
             "command": "uvx",
-            "args": ["--from", str(plugin_directory / "backend"), "maintainability-lens", "mcp"],
+            "args": [
+                "--from",
+                str(options.plugin_directory / "backend"),
+                "maintainability-lens",
+                "mcp",
+            ],
         }
+    if options.sonarqube_server is not None:
+        servers[SONARQUBE_MCP_SERVER_NAME] = build_mcp_server_config(
+            options.sonarqube_server, checkout, folder
+        )
     mcp_config_file.write_text(json.dumps({"mcpServers": servers}))
     return mcp_config_file
+
+
+def list_plugin_directories(options: ClaudeCodeOptions) -> list[Path]:
+    plugin_directories = [options.plugin_directory, options.sonarqube_plugin_directory]
+    return [directory for directory in plugin_directories if directory is not None]
+
+
+def list_allowed_tools(options: ClaudeCodeOptions) -> list[str]:
+    allowed_tools = list(READ_ONLY_TOOLS)
+    if options.plugin_directory is not None:
+        allowed_tools += MCP_TOOLS
+    if options.sonarqube_server is not None:
+        allowed_tools += SONARQUBE_MCP_TOOLS
+    return allowed_tools
 
 
 def build_command(
     options: ClaudeCodeOptions, checkout: Path, file: str, mcp_config_file: Path
 ) -> list[str]:
-    has_plugin = options.plugin_directory is not None
-    plugin_arguments = ["--plugin-dir", str(options.plugin_directory)] if has_plugin else []
-    allowed_tools = READ_ONLY_TOOLS + MCP_TOOLS if has_plugin else READ_ONLY_TOOLS
+    plugin_arguments = [
+        argument
+        for directory in list_plugin_directories(options)
+        for argument in ("--plugin-dir", str(directory))
+    ]
     return [
         options.claude_executable,
         "-p",
-        build_prompt(checkout, file, has_plugin, options.prompt_claim),
+        build_prompt(options, checkout, file),
         "--model",
         options.model,
         "--max-budget-usd",
@@ -108,7 +146,7 @@ def build_command(
         "--tools",
         ",".join(READ_ONLY_TOOLS),
         "--allowedTools",
-        ",".join(allowed_tools),
+        ",".join(list_allowed_tools(options)),
         "--no-session-persistence",
         "--output-format",
         "json",
@@ -120,7 +158,7 @@ def build_command(
 def run_claude(options: ClaudeCodeOptions, checkout: Path, file: str) -> dict[str, object]:
     with tempfile.TemporaryDirectory() as folder:
         command = build_command(
-            options, checkout, file, write_mcp_config(options.plugin_directory, Path(folder))
+            options, checkout, file, write_mcp_config(options, checkout, Path(folder))
         )
         try:
             completed = subprocess.run(
