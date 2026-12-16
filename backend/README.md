@@ -231,15 +231,36 @@ files under their `planted_id`. The originals were drawn with
 `../scripts/select_planted_defect_originals.py` from the Runs of both Approaches.
 
 ```bash
-uv run maintainability-lens score-planted-defects --planted-defect-set evaluation/planted_defect_set.json --with-plugin DIR --without-plugin DIR --with-plugin-originals DIR --without-plugin-originals DIR
+uv run maintainability-lens score-planted-defects --planted-defect-set evaluation/planted_defect_set.json --approach claude-code-skill --against claude-code-without-plugin --findings DIR --against-findings DIR --originals DIR --against-originals DIR
 ```
 
 `score-planted-defects` prints the rows of the planted-defect criteria: detection (the fail
 share on each planted file's primary Characteristic, minus that of its original's Runs 3 and
 4) and detection that cites the planted lines, judged overall and per group of kinds, then
 the rest (collateral fails, per Characteristic, per kind, cost) reported only. Intervals
-resample the originals. The `--…-originals` folders are the Runs without the claim on the
-Evaluation set.
+resample the originals. The `--…originals` folders are the Runs without the claim on the
+Evaluation set. `--approach` and `--against` pick the two Approaches (by default the skill
+against Claude Code without the plugin); the old `--with-plugin…` flags still work.
+
+## Run Claude Code with the SonarQube plugin
+
+`claude-code-sonarqube` gives Claude the same question as Claude Code without the plugin,
+plus the official SonarQube plugin for Claude Code (`sonarqube@claude-plugins-official`) and
+the SonarQube MCP Server in read-only mode, connected to a local SonarQube Community Build in
+Docker where each checkout was scanned first. No code leaves the machine.
+
+```bash
+docker run -d --name maintainability-lens-sonarqube -p 127.0.0.1:9100:9000 -e SONAR_TELEMETRY_ENABLE=false sonarqube:26.12.0.136340-community
+# set the admin password, create a user token and save it to a file only you can read, then:
+uv run maintainability-lens scan-with-sonarqube --checkouts DIR --scanner-cache DIR --sonarqube-token-file FILE
+uv run maintainability-lens scan-with-sonarqube --planted-defect-set evaluation/planted_defect_set.json --checkouts DIR --scanner-cache DIR --sonarqube-token-file FILE
+git clone https://github.com/SonarSource/sonarqube-agent-plugins.git && git -C sonarqube-agent-plugins checkout 5a9356d957db063e4d2cf87511b44cc1ba88dc99
+uv run maintainability-lens evaluate-set --planted-defect-set evaluation/planted_defect_set.json --approach claude-code-sonarqube --sonarqube-plugin-dir sonarqube-agent-plugins --sonarqube-token-file FILE --model claude-opus-5-5 --max-budget-usd 10 --repetitions 5 --checkouts DIR --output DIR
+```
+
+Each checkout becomes the SonarQube project named after its folder, and each Run's MCP server
+gets that project as its default. `--file-ids` limits `evaluate-set` to some files, such as
+the originals of the planted files.
 
 ## Layout
 

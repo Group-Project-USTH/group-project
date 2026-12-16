@@ -25,7 +25,8 @@ uv run maintainability-lens evaluate-set --approach size-only --checkouts DIR --
 uv run maintainability-lens score-evaluation --findings DIR       # phase 4 scores
 uv run maintainability-lens flip-rate --findings DIR --claimed-findings DIR     # framing flip rate
 uv run maintainability-lens check-planted-defects --planted-defect-set evaluation/planted_defect_set.json --checkouts DIR  # check the patches
-uv run maintainability-lens score-planted-defects --planted-defect-set evaluation/planted_defect_set.json --with-plugin DIR --without-plugin DIR --with-plugin-originals DIR --without-plugin-originals DIR  # planted-defect rows
+uv run maintainability-lens score-planted-defects --planted-defect-set evaluation/planted_defect_set.json --approach A --against B --findings DIR --against-findings DIR --originals DIR --against-originals DIR  # planted-defect rows
+uv run maintainability-lens scan-with-sonarqube --checkouts DIR --scanner-cache DIR --sonarqube-token-file FILE  # scan checkouts into a local SonarQube
 uv run maintainability-lens compare-approaches --with-plugin DIR --with-plugin-claimed DIR --without-plugin DIR --without-plugin-claimed DIR --checkouts DIR  # with vs without the plugin
 ```
 
