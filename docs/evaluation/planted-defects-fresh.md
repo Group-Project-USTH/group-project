@@ -1,0 +1,84 @@
+# Success criteria: the fresh planted-defect set
+
+Fixed on 2026-12-16, before any Run on the fresh originals and before any fresh planted
+defect is written.
+
+The first planted-defect set ([`planted-defects.md`](planted-defects.md)) found no overall
+difference between Claude Code with the plugin and without it, and found the plugin worse on
+the not-measured kinds. Its Findings showed Claude with the plugin naming a defect and then
+passing the Characteristic because its Rating was good. The `evaluate` skill was changed on
+2026-12-16 to ask the question Claude without the plugin is asked (would you accept the code
+without rework?) and to say that a good Rating never outweighs a defect read in the code
+([`success-criteria.md`](success-criteria.md), "Corrected on 2026-12-16").
+
+That change was made after reading the first set's results, so the first set can't test it.
+This set uses new original files and new planted defects.
+
+## The Approaches
+
+All three run with the settings of [`success-criteria.md`](success-criteria.md), without the
+claim, with the same Claude Code version and `claude-opus-5-5`:
+
+- **the skill after the change**: this repo with the 2026-12-16 `evaluate` skill;
+- **the skill before the change**: this repo at commit `827e25b`;
+- **Claude Code without the plugin**.
+
+## The original files
+
+1. **Drawn like the Evaluation set.** `scripts/select_evaluation_set.py` with seed 20261216,
+   the 30 Evaluation set files excluded, ids `N01` onwards, from the same six projects at the
+   same commits. The strata and per-project limit are the Evaluation set's. It found 26
+   files, because requests, httpx and tqdm have few files left once the Evaluation set's
+   are excluded. They are listed in `backend/evaluation/fresh_originals.json`.
+2. **Each Approach runs 5 times on each original.** Runs 0 to 2 select, Runs 3 and 4 are the
+   baseline, as in the first set. An original is eligible for a Characteristic when at least
+   2 of its first 3 Runs pass it, for all three Approaches
+   (`scripts/select_planted_defect_originals.py`, seed 0).
+3. **The same ten kinds, rules and walk** as [`planted-defects.md`](planted-defects.md):
+   3 planted files per kind, alternating measured and not-measured kinds, an original
+   carrying both kinds of its Characteristic only when the eligible originals run out, and
+   then the other kind's skipped originals. If a kind still has fewer than 3, it has fewer;
+   the count is reported.
+
+## The planted defects
+
+- **Written by an agent that has not seen the skill change**, its diff, this document's
+  hypothesis, or any Finding. It gets the kind table and the rules of
+  [`planted-defects.md`](planted-defects.md), and the list of eligible originals per
+  Characteristic.
+- Stored as `backend/evaluation/fresh_planted_defect_set.json` and
+  `backend/evaluation/fresh_planted_defects/`, checked with `check-planted-defects`.
+- **The user reviews every patch before any planted Run.**
+
+## What is compared
+
+The rows, pooling, bootstrap (10,000 resamples of the originals, seed 0, 95% percentile
+interval) and decision rule of [`planted-defects.md`](planted-defects.md), computed by
+`score-planted-defects`. A difference counts only if the interval excludes zero.
+
+Judged, in this order:
+
+1. **The skill after the change against Claude Code without the plugin.** This is the claim
+   the project needs: Claude is more often right with the plugin.
+2. **The skill after the change against the skill before it.** This shows whether the change,
+   rather than the new set, made any difference.
+
+Reported, not judged: the skill before the change against Claude Code without the plugin,
+which checks whether the first set's result repeats on new files.
+
+## Hypothesis, written before any Run
+
+- On the measured kinds, the skill after the change is better than without the plugin, as
+  the skill before it was on the first set.
+- On the not-measured kinds, the skill after the change ties with Claude Code without the
+  plugin and is better than the skill before it.
+- Its baseline fail share on the originals is higher than the skill before the change,
+  because it no longer leans on good Ratings. Detection subtracts the baseline, so this
+  costs it nothing it hasn't earned.
+
+## What a result can claim
+
+The limits in [`planted-defects.md`](planted-defects.md) apply: planted defects are cleaner
+than real ones, and Claude writes them. The skill change was shaped by the first set's
+Findings, but neither its wording nor any example names a planted kind. Every number is
+reported, including those where the plugin loses or there is no difference.

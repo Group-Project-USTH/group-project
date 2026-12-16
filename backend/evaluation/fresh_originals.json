@@ -1,0 +1,236 @@
+[
+  {
+    "file_id": "N01",
+    "project": "youtube-dl",
+    "licence": "Unlicense",
+    "repository_url": "https://github.com/ytdl-org/youtube-dl",
+    "commit": "bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb",
+    "path": "youtube_dl/extractor/cbc.py",
+    "url": "https://github.com/ytdl-org/youtube-dl/blob/bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb/youtube_dl/extractor/cbc.py"
+  },
+  {
+    "file_id": "N02",
+    "project": "beets",
+    "licence": "MIT",
+    "repository_url": "https://github.com/beetbox/beets",
+    "commit": "d3631b205a1bc47f62639b95b2cfcb0c124ec909",
+    "path": "beets/ui/commands/import_/__init__.py",
+    "url": "https://github.com/beetbox/beets/blob/d3631b205a1bc47f62639b95b2cfcb0c124ec909/beets/ui/commands/import_/__init__.py"
+  },
+  {
+    "file_id": "N03",
+    "project": "httpx",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/encode/httpx",
+    "commit": "7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016",
+    "path": "httpx/_content.py",
+    "url": "https://github.com/encode/httpx/blob/7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016/httpx/_content.py"
+  },
+  {
+    "file_id": "N04",
+    "project": "beets",
+    "licence": "MIT",
+    "repository_url": "https://github.com/beetbox/beets",
+    "commit": "d3631b205a1bc47f62639b95b2cfcb0c124ec909",
+    "path": "beets/dbcore/query.py",
+    "url": "https://github.com/beetbox/beets/blob/d3631b205a1bc47f62639b95b2cfcb0c124ec909/beets/dbcore/query.py"
+  },
+  {
+    "file_id": "N05",
+    "project": "tqdm",
+    "licence": "MPL-2.0 and MIT",
+    "repository_url": "https://github.com/tqdm/tqdm",
+    "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
+    "path": "tqdm/contrib/itertools.py",
+    "url": "https://github.com/tqdm/tqdm/blob/9cf5a12b1f955468a17f0ba3c59092b23e4258ac/tqdm/contrib/itertools.py"
+  },
+  {
+    "file_id": "N06",
+    "project": "httpx",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/encode/httpx",
+    "commit": "7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016",
+    "path": "httpx/_transports/default.py",
+    "url": "https://github.com/encode/httpx/blob/7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016/httpx/_transports/default.py"
+  },
+  {
+    "file_id": "N07",
+    "project": "httpx",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/encode/httpx",
+    "commit": "7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016",
+    "path": "httpx/_utils.py",
+    "url": "https://github.com/encode/httpx/blob/7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016/httpx/_utils.py"
+  },
+  {
+    "file_id": "N08",
+    "project": "requests",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/psf/requests",
+    "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+    "path": "src/requests/help.py",
+    "url": "https://github.com/psf/requests/blob/3c7baaa05ab4aa49cc819ce3a819d260de19c157/src/requests/help.py"
+  },
+  {
+    "file_id": "N09",
+    "project": "beets",
+    "licence": "MIT",
+    "repository_url": "https://github.com/beetbox/beets",
+    "commit": "d3631b205a1bc47f62639b95b2cfcb0c124ec909",
+    "path": "beets/util/layout.py",
+    "url": "https://github.com/beetbox/beets/blob/d3631b205a1bc47f62639b95b2cfcb0c124ec909/beets/util/layout.py"
+  },
+  {
+    "file_id": "N10",
+    "project": "beets",
+    "licence": "MIT",
+    "repository_url": "https://github.com/beetbox/beets",
+    "commit": "d3631b205a1bc47f62639b95b2cfcb0c124ec909",
+    "path": "beetsplug/_utils/vfs.py",
+    "url": "https://github.com/beetbox/beets/blob/d3631b205a1bc47f62639b95b2cfcb0c124ec909/beetsplug/_utils/vfs.py"
+  },
+  {
+    "file_id": "N11",
+    "project": "youtube-dl",
+    "licence": "Unlicense",
+    "repository_url": "https://github.com/ytdl-org/youtube-dl",
+    "commit": "bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb",
+    "path": "youtube_dl/extractor/manyvids.py",
+    "url": "https://github.com/ytdl-org/youtube-dl/blob/bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb/youtube_dl/extractor/manyvids.py"
+  },
+  {
+    "file_id": "N12",
+    "project": "tqdm",
+    "licence": "MPL-2.0 and MIT",
+    "repository_url": "https://github.com/tqdm/tqdm",
+    "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
+    "path": "tqdm/notebook.py",
+    "url": "https://github.com/tqdm/tqdm/blob/9cf5a12b1f955468a17f0ba3c59092b23e4258ac/tqdm/notebook.py"
+  },
+  {
+    "file_id": "N13",
+    "project": "rich",
+    "licence": "MIT",
+    "repository_url": "https://github.com/Textualize/rich",
+    "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "path": "rich/color.py",
+    "url": "https://github.com/Textualize/rich/blob/3a109ccdffe5b2d0e30684a304fbd388e99ce57b/rich/color.py"
+  },
+  {
+    "file_id": "N14",
+    "project": "rich",
+    "licence": "MIT",
+    "repository_url": "https://github.com/Textualize/rich",
+    "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "path": "rich/markup.py",
+    "url": "https://github.com/Textualize/rich/blob/3a109ccdffe5b2d0e30684a304fbd388e99ce57b/rich/markup.py"
+  },
+  {
+    "file_id": "N15",
+    "project": "youtube-dl",
+    "licence": "Unlicense",
+    "repository_url": "https://github.com/ytdl-org/youtube-dl",
+    "commit": "bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb",
+    "path": "youtube_dl/extractor/internetvideoarchive.py",
+    "url": "https://github.com/ytdl-org/youtube-dl/blob/bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb/youtube_dl/extractor/internetvideoarchive.py"
+  },
+  {
+    "file_id": "N16",
+    "project": "beets",
+    "licence": "MIT",
+    "repository_url": "https://github.com/beetbox/beets",
+    "commit": "d3631b205a1bc47f62639b95b2cfcb0c124ec909",
+    "path": "beetsplug/metasync/__init__.py",
+    "url": "https://github.com/beetbox/beets/blob/d3631b205a1bc47f62639b95b2cfcb0c124ec909/beetsplug/metasync/__init__.py"
+  },
+  {
+    "file_id": "N17",
+    "project": "rich",
+    "licence": "MIT",
+    "repository_url": "https://github.com/Textualize/rich",
+    "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "path": "rich/style.py",
+    "url": "https://github.com/Textualize/rich/blob/3a109ccdffe5b2d0e30684a304fbd388e99ce57b/rich/style.py"
+  },
+  {
+    "file_id": "N18",
+    "project": "tqdm",
+    "licence": "MPL-2.0 and MIT",
+    "repository_url": "https://github.com/tqdm/tqdm",
+    "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
+    "path": "tqdm/contrib/concurrent.py",
+    "url": "https://github.com/tqdm/tqdm/blob/9cf5a12b1f955468a17f0ba3c59092b23e4258ac/tqdm/contrib/concurrent.py"
+  },
+  {
+    "file_id": "N19",
+    "project": "rich",
+    "licence": "MIT",
+    "repository_url": "https://github.com/Textualize/rich",
+    "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "path": "rich/_wrap.py",
+    "url": "https://github.com/Textualize/rich/blob/3a109ccdffe5b2d0e30684a304fbd388e99ce57b/rich/_wrap.py"
+  },
+  {
+    "file_id": "N20",
+    "project": "httpx",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/encode/httpx",
+    "commit": "7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016",
+    "path": "httpx/_config.py",
+    "url": "https://github.com/encode/httpx/blob/7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016/httpx/_config.py"
+  },
+  {
+    "file_id": "N21",
+    "project": "youtube-dl",
+    "licence": "Unlicense",
+    "repository_url": "https://github.com/ytdl-org/youtube-dl",
+    "commit": "bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb",
+    "path": "youtube_dl/extractor/nexx.py",
+    "url": "https://github.com/ytdl-org/youtube-dl/blob/bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb/youtube_dl/extractor/nexx.py"
+  },
+  {
+    "file_id": "N22",
+    "project": "beets",
+    "licence": "MIT",
+    "repository_url": "https://github.com/beetbox/beets",
+    "commit": "d3631b205a1bc47f62639b95b2cfcb0c124ec909",
+    "path": "beets/autotag/hooks.py",
+    "url": "https://github.com/beetbox/beets/blob/d3631b205a1bc47f62639b95b2cfcb0c124ec909/beets/autotag/hooks.py"
+  },
+  {
+    "file_id": "N23",
+    "project": "rich",
+    "licence": "MIT",
+    "repository_url": "https://github.com/Textualize/rich",
+    "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "path": "rich/logging.py",
+    "url": "https://github.com/Textualize/rich/blob/3a109ccdffe5b2d0e30684a304fbd388e99ce57b/rich/logging.py"
+  },
+  {
+    "file_id": "N24",
+    "project": "youtube-dl",
+    "licence": "Unlicense",
+    "repository_url": "https://github.com/ytdl-org/youtube-dl",
+    "commit": "bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb",
+    "path": "youtube_dl/extractor/tv2.py",
+    "url": "https://github.com/ytdl-org/youtube-dl/blob/bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb/youtube_dl/extractor/tv2.py"
+  },
+  {
+    "file_id": "N25",
+    "project": "youtube-dl",
+    "licence": "Unlicense",
+    "repository_url": "https://github.com/ytdl-org/youtube-dl",
+    "commit": "bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb",
+    "path": "youtube_dl/extractor/googledrive.py",
+    "url": "https://github.com/ytdl-org/youtube-dl/blob/bc069d2bb40bcbc5bdfdf352ca15bf586c7792cb/youtube_dl/extractor/googledrive.py"
+  },
+  {
+    "file_id": "N26",
+    "project": "rich",
+    "licence": "MIT",
+    "repository_url": "https://github.com/Textualize/rich",
+    "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "path": "rich/repr.py",
+    "url": "https://github.com/Textualize/rich/blob/3a109ccdffe5b2d0e30684a304fbd388e99ce57b/rich/repr.py"
+  }
+]
