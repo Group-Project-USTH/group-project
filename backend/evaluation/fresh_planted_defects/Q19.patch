@@ -1,0 +1,57 @@
+diff --git a/httpx/_content.py b/httpx/_content.py
+index 6f479a0..fcd58a6 100644
+--- a/httpx/_content.py
++++ b/httpx/_content.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import inspect
++import os
+ import warnings
+ from json import dumps as json_dumps
+ from typing import (
+@@ -23,7 +24,7 @@ from ._types import (
+     ResponseContent,
+     SyncByteStream,
+ )
+-from ._utils import peek_filelike_length, primitive_value_to_str
++from ._utils import primitive_value_to_str
+ 
+ __all__ = ["ByteStream"]
+ 
+@@ -118,13 +119,30 @@ def encode_content(
+         # catches a case that's easy for users to make in error, and would
+         # otherwise pass through here, like any other bytes-iterable,
+         # because `dict` happens to be iterable. See issue #2491.
+-        content_length_or_none = peek_filelike_length(content)
+-
+-        if content_length_or_none is None:
++        stream: Any = content
++        length: int | None
++        try:
++            # Is it an actual file?
++            fd = stream.fileno()
++            # Yup, seems to be an actual file.
++            length = os.fstat(fd).st_size
++        except (AttributeError, OSError):
++            # No... Maybe it's something that supports random access, like `io.BytesIO`?
++            try:
++                # Assuming so, go to end of stream to figure out its length,
++                # then put it back in place.
++                offset = stream.tell()
++                length = stream.seek(0, os.SEEK_END)
++                stream.seek(offset)
++            except (AttributeError, OSError):
++                # Not even that? Sorry, we're doomed...
++                length = None
++
++        if length is None:
+             headers = {"Transfer-Encoding": "chunked"}
+         else:
+-            headers = {"Content-Length": str(content_length_or_none)}
+-        return headers, IteratorByteStream(content)  # type: ignore
++            headers = {"Content-Length": str(length)}
++        return headers, IteratorByteStream(stream)
+ 
+     elif isinstance(content, AsyncIterable):
+         headers = {"Transfer-Encoding": "chunked"}

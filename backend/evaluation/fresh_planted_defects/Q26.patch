@@ -1,0 +1,68 @@
+diff --git a/httpx/_content.py b/httpx/_content.py
+index 6f479a0..ffff522 100644
+--- a/httpx/_content.py
++++ b/httpx/_content.py
+@@ -194,20 +194,51 @@ def encode_request(
+     Handles encoding the given `content`, `data`, `files`, and `json`,
+     returning a two-tuple of (<headers>, <stream>).
+     """
+-    if data is not None and not isinstance(data, Mapping):
+-        # We prefer to separate `content=<bytes|str|byte iterator|bytes aiterator>`
+-        # for raw request content, and `data=<form data>` for url encoded or
+-        # multipart form content.
+-        #
+-        # However for compat with requests, we *do* still support
+-        # `data=<bytes...>` usages. We deal with that case here, treating it
+-        # as if `content=<...>` had been supplied instead.
+-        message = "Use 'content=<...>' to upload raw bytes/text content."
+-        warnings.warn(message, DeprecationWarning, stacklevel=2)
+-        return encode_content(data)
++    if data is not None:
++        if not isinstance(data, Mapping):
++            # We prefer to separate `content=<bytes|str|byte iterator|bytes aiterator>`
++            # for raw request content, and `data=<form data>` for url encoded or
++            # multipart form content.
++            #
++            # However for compat with requests, we *do* still support
++            # `data=<bytes...>` usages. We deal with that case here, treating it
++            # as if `content=<...>` had been supplied instead.
++            message = "Use 'content=<...>' to upload raw bytes/text content."
++            warnings.warn(message, DeprecationWarning, stacklevel=2)
++            if isinstance(data, (bytes, str)):
++                if isinstance(data, str):
++                    data_body = data.encode("utf-8")
++                else:
++                    data_body = data
++                if data_body:
++                    return {"Content-Length": str(len(data_body))}, ByteStream(data_body)
++                return {}, ByteStream(data_body)
++            elif isinstance(data, Iterable) and not isinstance(data, dict):
++                data_length = peek_filelike_length(data)
++                if data_length is None:
++                    return {"Transfer-Encoding": "chunked"}, IteratorByteStream(data)
++                return {"Content-Length": str(data_length)}, IteratorByteStream(data)
++            elif isinstance(data, AsyncIterable):
++                return {"Transfer-Encoding": "chunked"}, AsyncIteratorByteStream(data)
++            raise TypeError(f"Unexpected type for 'content', {type(data)!r}")
+ 
+     if content is not None:
+-        return encode_content(content)
++        if isinstance(content, (bytes, str)):
++            if isinstance(content, str):
++                body = content.encode("utf-8")
++            else:
++                body = content
++            if body:
++                return {"Content-Length": str(len(body))}, ByteStream(body)
++            return {}, ByteStream(body)
++        elif isinstance(content, Iterable) and not isinstance(content, dict):
++            content_length = peek_filelike_length(content)
++            if content_length is None:
++                return {"Transfer-Encoding": "chunked"}, IteratorByteStream(content)  # type: ignore
++            return {"Content-Length": str(content_length)}, IteratorByteStream(content)  # type: ignore
++        elif isinstance(content, AsyncIterable):
++            return {"Transfer-Encoding": "chunked"}, AsyncIteratorByteStream(content)
++        raise TypeError(f"Unexpected type for 'content', {type(content)!r}")
+     elif files:
+         return encode_multipart_data(data or {}, files, boundary)
+     elif data:

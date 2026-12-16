@@ -1,0 +1,50 @@
+diff --git a/httpx/_utils.py b/httpx/_utils.py
+index 7fe827d..2caee71 100644
+--- a/httpx/_utils.py
++++ b/httpx/_utils.py
+@@ -62,11 +62,23 @@ def get_environment_proxies() -> dict[str, str | None]:
+             #   (But not "wwwgoogle.com")
+             # NO_PROXY can include domains, IPv6, IPv4 addresses and "localhost"
+             #   NO_PROXY=example.com,::1,localhost,192.168.0.0/16
++            try:
++                ipaddress.IPv4Address(hostname.split("/")[0])
++            except Exception:
++                is_ipv4 = False
++            else:
++                is_ipv4 = True
++            try:
++                ipaddress.IPv6Address(hostname.split("/")[0])
++            except Exception:
++                is_ipv6 = False
++            else:
++                is_ipv6 = True
+             if "://" in hostname:
+                 mounts[hostname] = None
+-            elif is_ipv4_hostname(hostname):
++            elif is_ipv4:
+                 mounts[f"all://{hostname}"] = None
+-            elif is_ipv6_hostname(hostname):
++            elif is_ipv6:
+                 mounts[f"all://[{hostname}]"] = None
+             elif hostname.lower() == "localhost":
+                 mounts[f"all://{hostname}"] = None
+@@ -224,19 +236,3 @@ class URLPattern:
+ 
+     def __eq__(self, other: typing.Any) -> bool:
+         return isinstance(other, URLPattern) and self.pattern == other.pattern
+-
+-
+-def is_ipv4_hostname(hostname: str) -> bool:
+-    try:
+-        ipaddress.IPv4Address(hostname.split("/")[0])
+-    except Exception:
+-        return False
+-    return True
+-
+-
+-def is_ipv6_hostname(hostname: str) -> bool:
+-    try:
+-        ipaddress.IPv6Address(hostname.split("/")[0])
+-    except Exception:
+-        return False
+-    return True

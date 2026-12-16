@@ -1,0 +1,200 @@
+diff --git a/test/test_utils.py b/test/test_utils.py
+index 1106f28..c451a6e 100644
+--- a/test/test_utils.py
++++ b/test/test_utils.py
+@@ -106,7 +106,6 @@ from youtube_dl.utils import (
+     xpath_with_ns,
+     xpath_element,
+     xpath_text,
+-    xpath_attr,
+     render_table,
+     match_str,
+     parse_dfxp_time_expr,
+@@ -125,6 +124,7 @@ from youtube_dl.compat import (
+     compat_str,
+     compat_urlparse,
+ )
++from youtube_dl.extractor.cbc import xpath_attr
+ 
+ 
+ class TestUtil(unittest.TestCase):
+diff --git a/youtube_dl/extractor/cbc.py b/youtube_dl/extractor/cbc.py
+index fd5ec60..8ff1aaf 100644
+--- a/youtube_dl/extractor/cbc.py
++++ b/youtube_dl/extractor/cbc.py
+@@ -26,9 +26,23 @@ from ..utils import (
+     strip_or_none,
+     int_or_none,
+     ExtractorError,
++    NO_DEFAULT,
+ )
+ 
+ 
++def xpath_attr(node, xpath, key, name=None, fatal=False, default=NO_DEFAULT):
++    n = find_xpath_attr(node, xpath, key)
++    if n is None:
++        if default is not NO_DEFAULT:
++            return default
++        elif fatal:
++            name = '%s[@%s]' % (xpath, key) if name is None else name
++            raise ExtractorError('Could not find XML attribute %s' % name)
++        else:
++            return None
++    return n.attrib[key]
++
++
+ class CBCIE(InfoExtractor):
+     IE_NAME = 'cbc.ca'
+     _VALID_URL = r'https?://(?:www\.)?cbc\.ca/(?!player/)(?:[^/]+/)+(?P<id>[^/?#]+)'
+diff --git a/youtube_dl/extractor/generic.py b/youtube_dl/extractor/generic.py
+index b01900a..3409c16 100644
+--- a/youtube_dl/extractor/generic.py
++++ b/youtube_dl/extractor/generic.py
+@@ -7,6 +7,7 @@ import re
+ import sys
+ 
+ from .common import InfoExtractor
++from .cbc import xpath_attr
+ from .youtube import YoutubeIE
+ from ..compat import (
+     compat_etree_fromstring,
+@@ -37,7 +38,6 @@ from ..utils import (
+     UnsupportedError,
+     url_or_none,
+     urljoin,
+-    xpath_attr,
+     xpath_text,
+     xpath_with_ns,
+ )
+diff --git a/youtube_dl/extractor/ina.py b/youtube_dl/extractor/ina.py
+index b3b2683..79e19e0 100644
+--- a/youtube_dl/extractor/ina.py
++++ b/youtube_dl/extractor/ina.py
+@@ -2,11 +2,11 @@
+ from __future__ import unicode_literals
+ 
+ from .common import InfoExtractor
++from .cbc import xpath_attr
+ from ..utils import (
+     determine_ext,
+     int_or_none,
+     strip_or_none,
+-    xpath_attr,
+     xpath_text,
+ )
+ 
+diff --git a/youtube_dl/extractor/livestream.py b/youtube_dl/extractor/livestream.py
+index e55b1a2..5d8b3dc 100644
+--- a/youtube_dl/extractor/livestream.py
++++ b/youtube_dl/extractor/livestream.py
+@@ -4,13 +4,13 @@ import re
+ import itertools
+ 
+ from .common import InfoExtractor
++from .cbc import xpath_attr
+ from ..compat import (
+     compat_str,
+     compat_urlparse,
+ )
+ from ..utils import (
+     find_xpath_attr,
+-    xpath_attr,
+     xpath_with_ns,
+     xpath_text,
+     orderedSet,
+diff --git a/youtube_dl/extractor/ruutu.py b/youtube_dl/extractor/ruutu.py
+index c50cd3e..d5b727e 100644
+--- a/youtube_dl/extractor/ruutu.py
++++ b/youtube_dl/extractor/ruutu.py
+@@ -2,6 +2,7 @@
+ from __future__ import unicode_literals
+ 
+ from .common import InfoExtractor
++from .cbc import xpath_attr
+ from ..compat import compat_urllib_parse_urlparse
+ from ..utils import (
+     determine_ext,
+@@ -10,7 +11,6 @@ from ..utils import (
+     int_or_none,
+     unified_strdate,
+     url_or_none,
+-    xpath_attr,
+     xpath_text,
+ )
+ 
+diff --git a/youtube_dl/extractor/springboardplatform.py b/youtube_dl/extractor/springboardplatform.py
+index 07d99b5..6e4ce27 100644
+--- a/youtube_dl/extractor/springboardplatform.py
++++ b/youtube_dl/extractor/springboardplatform.py
+@@ -4,10 +4,10 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .cbc import xpath_attr
+ from ..utils import (
+     ExtractorError,
+     int_or_none,
+-    xpath_attr,
+     xpath_text,
+     xpath_element,
+     unescapeHTML,
+diff --git a/youtube_dl/extractor/turner.py b/youtube_dl/extractor/turner.py
+index 81229a5..9cf1184 100644
+--- a/youtube_dl/extractor/turner.py
++++ b/youtube_dl/extractor/turner.py
+@@ -4,6 +4,7 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .adobepass import AdobePassIE
++from .cbc import xpath_attr
+ from ..compat import compat_str
+ from ..utils import (
+     fix_xml_ampersands,
+@@ -12,7 +13,6 @@ from ..utils import (
+     determine_ext,
+     float_or_none,
+     parse_duration,
+-    xpath_attr,
+     update_url_query,
+     ExtractorError,
+     strip_or_none,
+diff --git a/youtube_dl/extractor/twentyfourvideo.py b/youtube_dl/extractor/twentyfourvideo.py
+index 74d1404..eec0e81 100644
+--- a/youtube_dl/extractor/twentyfourvideo.py
++++ b/youtube_dl/extractor/twentyfourvideo.py
+@@ -4,10 +4,10 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .cbc import xpath_attr
+ from ..utils import (
+     parse_iso8601,
+     int_or_none,
+-    xpath_attr,
+     xpath_element,
+ )
+ 
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 02a49ff..8fa4597 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1963,19 +1963,6 @@ def xpath_text(node, xpath, name=None, fatal=False, default=NO_DEFAULT):
+     return n.text
+ 
+ 
+-def xpath_attr(node, xpath, key, name=None, fatal=False, default=NO_DEFAULT):
+-    n = find_xpath_attr(node, xpath, key)
+-    if n is None:
+-        if default is not NO_DEFAULT:
+-            return default
+-        elif fatal:
+-            name = '%s[@%s]' % (xpath, key) if name is None else name
+-            raise ExtractorError('Could not find XML attribute %s' % name)
+-        else:
+-            return None
+-    return n.attrib[key]
+-
+-
+ def get_element_by_id(id, html):
+     """Return the content of the tag with the specified ID in the passed HTML document"""
+     return get_element_by_attribute('id', id, html)

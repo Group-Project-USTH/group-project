@@ -1,0 +1,61 @@
+diff --git a/httpx/_content.py b/httpx/_content.py
+index 6f479a0..cfe6c29 100644
+--- a/httpx/_content.py
++++ b/httpx/_content.py
+@@ -133,30 +133,6 @@ def encode_content(
+     raise TypeError(f"Unexpected type for 'content', {type(content)!r}")
+ 
+ 
+-def encode_urlencoded_data(
+-    data: RequestData,
+-) -> tuple[dict[str, str], ByteStream]:
+-    plain_data = []
+-    for key, value in data.items():
+-        if isinstance(value, (list, tuple)):
+-            plain_data.extend([(key, primitive_value_to_str(item)) for item in value])
+-        else:
+-            plain_data.append((key, primitive_value_to_str(value)))
+-    body = urlencode(plain_data, doseq=True).encode("utf-8")
+-    content_length = str(len(body))
+-    content_type = "application/x-www-form-urlencoded"
+-    headers = {"Content-Length": content_length, "Content-Type": content_type}
+-    return headers, ByteStream(body)
+-
+-
+-def encode_multipart_data(
+-    data: RequestData, files: RequestFiles, boundary: bytes | None
+-) -> tuple[dict[str, str], MultipartStream]:
+-    multipart = MultipartStream(data=data, files=files, boundary=boundary)
+-    headers = multipart.get_headers()
+-    return headers, multipart
+-
+-
+ def encode_text(text: str) -> tuple[dict[str, str], ByteStream]:
+     body = text.encode("utf-8")
+     content_length = str(len(body))
+@@ -209,9 +185,23 @@ def encode_request(
+     if content is not None:
+         return encode_content(content)
+     elif files:
+-        return encode_multipart_data(data or {}, files, boundary)
++        multipart = MultipartStream(data=data or {}, files=files, boundary=boundary)
++        headers = multipart.get_headers()
++        return headers, multipart
+     elif data:
+-        return encode_urlencoded_data(data)
++        plain_data = []
++        for key, value in data.items():
++            if isinstance(value, (list, tuple)):
++                plain_data.extend(
++                    [(key, primitive_value_to_str(item)) for item in value]
++                )
++            else:
++                plain_data.append((key, primitive_value_to_str(value)))
++        body = urlencode(plain_data, doseq=True).encode("utf-8")
++        content_length = str(len(body))
++        content_type = "application/x-www-form-urlencoded"
++        headers = {"Content-Length": content_length, "Content-Type": content_type}
++        return headers, ByteStream(body)
+     elif json is not None:
+         return encode_json(json)
+ 

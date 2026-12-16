@@ -1,0 +1,48 @@
+diff --git a/beets/dbcore/query.py b/beets/dbcore/query.py
+index bf0e9b2..e158c80 100644
+--- a/beets/dbcore/query.py
++++ b/beets/dbcore/query.py
+@@ -683,7 +683,6 @@ class Period:
+     instants of time during January 2014.
+     """
+ 
+-    precisions = ("year", "month", "day", "hour", "minute", "second")
+     date_formats = (
+         ("%Y",),  # year
+         ("%Y-%m",),  # month
+@@ -705,7 +704,14 @@ class Period:
+         precision (a string, one of "year", "month", "day", "hour", "minute",
+         or "second").
+         """
+-        if precision not in Period.precisions:
++        if precision not in (
++            "year",
++            "month",
++            "day",
++            "hour",
++            "minute",
++            "second",
++        ):
+             raise ValueError(f"Invalid precision {precision}")
+         self.date = date
+         self.precision = precision
+@@ -761,7 +767,7 @@ class Period:
+                 datetime.now()
+                 + timedelta(days=int(quantity) * days) * multiplier
+             )
+-            return cls(date, cls.precisions[5])
++            return cls(date, "second")
+ 
+         # Check for an absolute date.
+         date, ordinal = find_date_and_format(string)
+@@ -769,7 +775,9 @@ class Period:
+             raise InvalidQueryArgumentValueError(
+                 string, "a valid date/time string"
+             )
+-        precision = cls.precisions[ordinal]
++        precision = ("year", "month", "day", "hour", "minute", "second")[
++            ordinal
++        ]
+         return cls(date, precision)
+ 
+     def open_right_endpoint(self) -> datetime:

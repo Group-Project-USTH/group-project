@@ -82,3 +82,14 @@ The limits in [`planted-defects.md`](planted-defects.md) apply: planted defects 
 than real ones, and Claude writes them. The skill change was shaped by the first set's
 Findings, but neither its wording nor any example names a planted kind. Every number is
 reported, including those where the plugin loses or there is no difference.
+
+## Added on 2026-12-16, after the patches were written and before any planted Run
+
+- **The walk:** a skipped original keeps the turn; the turn passes to the other kind only
+  after a defect is planted. This is how the first set's walk went (its modifiability order
+  offered F28 and then F08 to scattered literals). Two agents first read it as strict
+  alternation by position and redid their walks.
+- **28 planted files, not 30.** Scattered literals has 1: no other eligible original has a
+  named constant used in 3 places. The other nine kinds have 3 each. That is about 420 planted
+  Runs for the three Approaches.
+- No Findings were read while writing or choosing the patches.

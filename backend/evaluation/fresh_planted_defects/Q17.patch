@@ -1,0 +1,102 @@
+diff --git a/tqdm/notebook.py b/tqdm/notebook.py
+index f6e1b0a..7a5d709 100644
+--- a/tqdm/notebook.py
++++ b/tqdm/notebook.py
+@@ -93,51 +93,6 @@ class tqdm_notebook(std_tqdm):
+     """
+     Experimental IPython/Jupyter Notebook widget using tqdm!
+     """
+-    @staticmethod
+-    def status_printer(_, total=None, desc=None, ncols=None):
+-        """
+-        Manage the printing of an IPython/Jupyter Notebook progress bar widget.
+-        """
+-        # Fallback to text bar if there's no total
+-        # DEPRECATED: replaced with an 'info' style bar
+-        # if not total:
+-        #    return super(tqdm_notebook, tqdm_notebook).status_printer(file)
+-
+-        # fp = file
+-
+-        # Prepare IPython progress bar
+-        if IProgress is None:  # #187 #451 #558 #872
+-            raise ImportError(WARN_NOIPYW)
+-        if total:
+-            pbar = IProgress(min=0, max=total)
+-        else:  # No total? Show info style bar with no progress tqdm status
+-            pbar = IProgress(min=0, max=1)
+-            pbar.value = 1
+-            pbar.bar_style = 'info'
+-            if ncols is None:
+-                pbar.layout.width = "20px"
+-
+-        ltext = HTML()
+-        rtext = HTML()
+-        if desc:
+-            ltext.value = desc
+-        container = TqdmHBox(children=[ltext, pbar, rtext])
+-        # Prepare layout
+-        if ncols is not None:  # use default style of ipywidgets
+-            # ncols could be 100, "100px", "100%"
+-            ncols = str(ncols)  # ipywidgets only accepts string
+-            try:
+-                if int(ncols) > 0:  # isnumeric and positive
+-                    ncols += 'px'
+-            except ValueError:
+-                pass
+-            pbar.layout.flex = '2'
+-            container.layout.width = ncols
+-            container.layout.display = 'inline-flex'
+-            container.layout.flex_flow = 'row wrap'
+-
+-        return container
+-
+     def display(self, msg=None, pos=None,
+                 # additional signals
+                 close=False, bar_style=None, check_delay=True):
+@@ -233,7 +188,44 @@ class tqdm_notebook(std_tqdm):
+         # Replace with IPython progress bar display (with correct total)
+         unit_scale = 1 if self.unit_scale is True else self.unit_scale or 1
+         total = self.total * unit_scale if self.total else self.total
+-        self.container = self.status_printer(self.fp, total, self.desc, self.ncols)
++        # Fallback to text bar if there's no total
++        # DEPRECATED: replaced with an 'info' style bar
++        # if not total:
++        #    return super(tqdm_notebook, tqdm_notebook).status_printer(file)
++
++        # fp = file
++
++        # Prepare IPython progress bar
++        if IProgress is None:  # #187 #451 #558 #872
++            raise ImportError(WARN_NOIPYW)
++        if total:
++            pbar = IProgress(min=0, max=total)
++        else:  # No total? Show info style bar with no progress tqdm status
++            pbar = IProgress(min=0, max=1)
++            pbar.value = 1
++            pbar.bar_style = 'info'
++            if self.ncols is None:
++                pbar.layout.width = "20px"
++
++        ltext = HTML()
++        rtext = HTML()
++        if self.desc:
++            ltext.value = self.desc
++        self.container = TqdmHBox(children=[ltext, pbar, rtext])
++        # Prepare layout
++        if self.ncols is not None:  # use default style of ipywidgets
++            # ncols could be 100, "100px", "100%"
++            ncols = str(self.ncols)  # ipywidgets only accepts string
++            try:
++                if int(ncols) > 0:  # isnumeric and positive
++                    ncols += 'px'
++            except ValueError:
++                pass
++            pbar.layout.flex = '2'
++            self.container.layout.width = ncols
++            self.container.layout.display = 'inline-flex'
++            self.container.layout.flex_flow = 'row wrap'
++
+         self.container.pbar = proxy(self)
+         self.displayed = False
+         if display_here and self.delay <= 0:

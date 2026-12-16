@@ -1,0 +1,37 @@
+diff --git a/beetsplug/_utils/vfs.py b/beetsplug/_utils/vfs.py
+index 3c92bb3..9f6945b 100644
+--- a/beetsplug/_utils/vfs.py
++++ b/beetsplug/_utils/vfs.py
+@@ -4,6 +4,7 @@ libraries.
+ 
+ from __future__ import annotations
+ 
++import os
+ from typing import TYPE_CHECKING, NamedTuple
+ 
+ from beets import util
+@@ -24,9 +25,21 @@ class Node(NamedTuple):
+ 
+ def item_components(item: Item) -> list[str]:
+     """Return an item's path components relative to the library directory."""
+-    return util.components(
+-        util.as_string(item.destination(relative_to_libdir=True))
+-    )
++    path = util.as_string(item.destination(relative_to_libdir=True))
++    comps = []
++    ances = util.ancestry(path)
++    for anc in ances:
++        comp = os.path.basename(anc)
++        if comp:
++            comps.append(comp)
++        else:  # root
++            comps.append(anc)
++
++    last = os.path.basename(path)
++    if last:
++        comps.append(last)
++
++    return comps
+ 
+ 
+ def item_path(item: Item) -> str:

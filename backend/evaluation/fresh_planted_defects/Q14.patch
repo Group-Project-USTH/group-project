@@ -1,0 +1,104 @@
+diff --git a/beets/ui/commands/import_/__init__.py b/beets/ui/commands/import_/__init__.py
+index 1068998..e676331 100644
+--- a/beets/ui/commands/import_/__init__.py
++++ b/beets/ui/commands/import_/__init__.py
+@@ -28,24 +28,24 @@ class ImportCLIOpts(Protocol):
+     from_logfiles: list[str] | None
+ 
+ 
+-def paths_from_logfile(path: str) -> Iterator[str]:
++def paths_from_logfile(s1: str) -> Iterator[str]:
+     """Parse the logfile and yield skipped paths to pass to the `import`
+     command.
+     """
+-    with open(path, encoding="utf-8") as fp:
+-        for i, line in enumerate(fp, start=1):
+-            verb, sep, paths = line.rstrip("\n").partition(" ")
+-            if not sep:
++    with open(s1, encoding="utf-8") as f2:
++        for i, tmp in enumerate(f2, start=1):
++            x1, x2, data2 = tmp.rstrip("\n").partition(" ")
++            if not x2:
+                 raise ValueError(f"line {i} is invalid")
+ 
+             # Ignore informational lines that don't need to be re-imported.
+-            if verb in {"import", "duplicate-keep", "duplicate-replace"}:
++            if x1 in {"import", "duplicate-keep", "duplicate-replace"}:
+                 continue
+ 
+-            if verb not in {"asis", "skip", "duplicate-skip"}:
+-                raise ValueError(f"line {i} contains unknown verb {verb}")
++            if x1 not in {"asis", "skip", "duplicate-skip"}:
++                raise ValueError(f"line {i} contains unknown verb {x1}")
+ 
+-            yield os.path.commonpath(paths.split("; "))
++            yield os.path.commonpath(data2.split("; "))
+ 
+ 
+ def parse_logfiles(logfiles: list[str]) -> Iterator[str]:
+@@ -106,48 +106,48 @@ def import_func(lib: Library, opts: ImportCLIOpts, args: list[str]) -> None:
+         config["import"]["move"] = False
+ 
+     if opts.library:
+-        query = args
+-        byte_paths = []
++        val = args
++        data2 = []
+     else:
+-        query = None
+-        paths = args
++        val = None
++        tmp = args
+ 
+         # The paths from the logfiles go into a separate list to allow handling
+         # errors differently from user-specified paths.
+-        paths_from_logfiles = list(parse_logfiles(opts.from_logfiles or []))
++        tmp2 = list(parse_logfiles(opts.from_logfiles or []))
+ 
+-        if not paths and not paths_from_logfiles:
++        if not tmp and not tmp2:
+             raise UserError("no path specified")
+ 
+-        byte_paths = [os.fsencode(p) for p in paths]
+-        byte_paths_from_logfiles = [os.fsencode(p) for p in paths_from_logfiles]
++        data2 = [os.fsencode(v) for v in tmp]
++        data3 = [os.fsencode(v) for v in tmp2]
+ 
+         # Check the user-specified directories.
+-        for path in byte_paths:
+-            if not os.path.exists(syspath(normpath(path))):
++        for x in data2:
++            if not os.path.exists(syspath(normpath(x))):
+                 raise UserError(
+-                    f"no such file or directory: {displayable_path(path)}"
++                    f"no such file or directory: {displayable_path(x)}"
+                 )
+ 
+         # Check the directories from the logfiles, but don't throw an error in
+         # case those paths don't exist. Maybe some of those paths have already
+         # been imported and moved separately, so logging a warning should
+         # suffice.
+-        for path in byte_paths_from_logfiles:
+-            if not os.path.exists(syspath(normpath(path))):
++        for x in data3:
++            if not os.path.exists(syspath(normpath(x))):
+                 log.warning(
+-                    "No such file or directory: {}", displayable_path(path)
++                    "No such file or directory: {}", displayable_path(x)
+                 )
+                 continue
+ 
+-            byte_paths.append(path)
++            data2.append(x)
+ 
+         # If all paths were read from a logfile, and none of them exist, throw
+         # an error
+-        if not byte_paths:
++        if not data2:
+             raise UserError("none of the paths are importable")
+ 
+-    import_files(lib, byte_paths, query)
++    import_files(lib, data2, val)
+ 
+ 
+ def _store_dict(
