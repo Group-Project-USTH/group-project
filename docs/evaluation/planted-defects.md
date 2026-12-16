@@ -195,3 +195,9 @@ gets, plus one sentence pointing at SonarQube, so SonarQube is the only differen
   but not used.
 - One smoke-test Run on P19 was read to check that Claude reaches SonarQube; it is kept out
   of the scored Runs.
+- The server used its default Python quality profile, "Sonar way core". It was not chosen; it
+  was noticed after scoring. That profile leaves cognitive complexity (S3776), parameter
+  count (S107), duplicated string literals (S1192) and identical branches (S1871) off; they are
+  on only in "Sonar way extended", "Sonar way comprehensive" and "Sonar agentic AI". Planted
+  copies raised no new SonarQube issue: every copy of a project has the same issue count as its
+  original, though the planted files' complexity and lines of code rose.
