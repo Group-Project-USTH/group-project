@@ -1,7 +1,6 @@
 # Plan: the held-out study
 
-Draft of 2026-12-17. Nothing in it is fixed until the "Open decisions" below are settled and
-this file is merged. It is merged before any file of the set is chosen or any Run is made.
+Fixed on 2026-12-17, before any project or file of the set was chosen and before any Run.
 
 ## Why
 
@@ -26,7 +25,7 @@ without the static-analysis claim, 3 Runs per file:
 
 1. **Claude Code with the plugin**, at the frozen commit.
 2. **Claude Code without the plugin**, with its current prompt.
-3. **The rubric alone** (see Open decisions): Claude Code with step 4 of the skill as plain
+3. **The rubric alone**: Claude Code with step 4 of the skill as plain
    instructions, no MCP server, no Measures and no Ratings. It shows whether the Measures add
    anything to the wording. Its text is a fixed file, committed at the freeze, with step 4's
    bullets about Ratings, Risk profiles and Measures removed.
@@ -144,12 +143,13 @@ Each item is its own PR:
    - user review.
 4. **Freeze:** tag the commit that the Runs use, then run and score once.
 
-## Open decisions
+## Decisions, settled by the user on 2026-12-17
 
-1. **The rubric-only Approach.** Include it (+396 Runs, about $65), or leave it out and
-   accept that a gain cannot be credited to the Measures rather than the wording.
-2. **The 2 new kinds and the benign controls.** Include both (recommended), one, or neither.
-3. **Size.** 60 originals (recommended), or 40 at lower power (about 73% in the simulation,
-   less with one defect per original).
-4. **Who writes the patches.** A blind agent (recommended, as for the fresh set), or the
-   deterministic transforms for the measured kinds and an agent for the rest.
+1. The rubric-only Approach is included.
+2. The 2 new kinds and the 12 benign controls are included.
+3. 60 originals.
+4. One agent, blind as described above, writes every patch.
+
+## Deviations
+
+None yet.
