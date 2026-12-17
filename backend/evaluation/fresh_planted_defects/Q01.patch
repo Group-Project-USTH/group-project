@@ -1,0 +1,270 @@
+diff --git a/test/test_InfoExtractor.py b/test/test_InfoExtractor.py
+index 09100a1..1f1867f 100644
+--- a/test/test_InfoExtractor.py
++++ b/test/test_InfoExtractor.py
+@@ -23,6 +23,7 @@ from youtube_dl.compat import (
+     compat_open as open,
+ )
+ from youtube_dl.extractor.common import InfoExtractor
++from youtube_dl.extractor.tv2 import strip_jsonp
+ from youtube_dl.extractor import (
+     get_info_extractor,
+     YoutubeIE,
+@@ -31,7 +32,6 @@ from youtube_dl.utils import (
+     encode_data_uri,
+     ExtractorError,
+     RegexNotFoundError,
+-    strip_jsonp,
+ )
+ 
+ 
+diff --git a/test/test_utils.py b/test/test_utils.py
+index 1106f28..10bd723 100644
+--- a/test/test_utils.py
++++ b/test/test_utils.py
+@@ -85,7 +85,6 @@ from youtube_dl.utils import (
+     shell_quote,
+     smuggle_url,
+     str_to_int,
+-    strip_jsonp,
+     strip_or_none,
+     subtitles_filename,
+     timeconvert,
+@@ -125,6 +124,7 @@ from youtube_dl.compat import (
+     compat_str,
+     compat_urlparse,
+ )
++from youtube_dl.extractor.tv2 import strip_jsonp
+ 
+ 
+ class TestUtil(unittest.TestCase):
+diff --git a/youtube_dl/extractor/anvato.py b/youtube_dl/extractor/anvato.py
+index b739856..da4d341 100644
+--- a/youtube_dl/extractor/anvato.py
++++ b/youtube_dl/extractor/anvato.py
+@@ -9,6 +9,7 @@ import re
+ import time
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from ..aes import aes_encrypt
+ from ..compat import compat_str
+ from ..utils import (
+@@ -16,7 +17,6 @@ from ..utils import (
+     determine_ext,
+     intlist_to_bytes,
+     int_or_none,
+-    strip_jsonp,
+     unescapeHTML,
+     unsmuggle_url,
+ )
+diff --git a/youtube_dl/extractor/bilibili.py b/youtube_dl/extractor/bilibili.py
+index d42f0e9..b4251eb 100644
+--- a/youtube_dl/extractor/bilibili.py
++++ b/youtube_dl/extractor/bilibili.py
+@@ -5,6 +5,7 @@ import hashlib
+ import re
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from ..compat import (
+     compat_parse_qs,
+     compat_urlparse,
+@@ -16,7 +17,6 @@ from ..utils import (
+     parse_iso8601,
+     smuggle_url,
+     str_or_none,
+-    strip_jsonp,
+     unified_timestamp,
+     unsmuggle_url,
+     urlencode_postdata,
+diff --git a/youtube_dl/extractor/elpais.py b/youtube_dl/extractor/elpais.py
+index b89f6db..d30ccbc 100644
+--- a/youtube_dl/extractor/elpais.py
++++ b/youtube_dl/extractor/elpais.py
+@@ -2,7 +2,8 @@
+ from __future__ import unicode_literals
+ 
+ from .common import InfoExtractor
+-from ..utils import strip_jsonp, unified_strdate
++from .tv2 import strip_jsonp
++from ..utils import unified_strdate
+ 
+ 
+ class ElPaisIE(InfoExtractor):
+diff --git a/youtube_dl/extractor/npo.py b/youtube_dl/extractor/npo.py
+index e525ad9..1a99b0c 100644
+--- a/youtube_dl/extractor/npo.py
++++ b/youtube_dl/extractor/npo.py
+@@ -3,6 +3,7 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from ..compat import (
+     compat_HTTPError,
+     compat_str,
+@@ -17,7 +18,6 @@ from ..utils import (
+     parse_duration,
+     qualities,
+     str_or_none,
+-    strip_jsonp,
+     unified_strdate,
+     unified_timestamp,
+     url_or_none,
+diff --git a/youtube_dl/extractor/orf.py b/youtube_dl/extractor/orf.py
+index 1ee78ed..a3579f1 100644
+--- a/youtube_dl/extractor/orf.py
++++ b/youtube_dl/extractor/orf.py
+@@ -6,6 +6,7 @@ import functools
+ import re
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from .youtube import YoutubeIE
+ from ..utils import (
+     clean_html,
+@@ -17,7 +18,6 @@ from ..utils import (
+     mimetype2ext,
+     parse_age_limit,
+     parse_iso8601,
+-    strip_jsonp,
+     txt_or_none,
+     unified_strdate,
+     update_url_query,
+diff --git a/youtube_dl/extractor/pbs.py b/youtube_dl/extractor/pbs.py
+index d4baa16..847ff04 100644
+--- a/youtube_dl/extractor/pbs.py
++++ b/youtube_dl/extractor/pbs.py
+@@ -4,6 +4,7 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from ..compat import compat_str
+ from ..utils import (
+     ExtractorError,
+@@ -12,7 +13,6 @@ from ..utils import (
+     float_or_none,
+     js_to_json,
+     orderedSet,
+-    strip_jsonp,
+     strip_or_none,
+     unified_strdate,
+     url_or_none,
+diff --git a/youtube_dl/extractor/qqmusic.py b/youtube_dl/extractor/qqmusic.py
+index 084308a..97607b2 100644
+--- a/youtube_dl/extractor/qqmusic.py
++++ b/youtube_dl/extractor/qqmusic.py
+@@ -6,10 +6,10 @@ import re
+ import time
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from ..utils import (
+     clean_html,
+     ExtractorError,
+-    strip_jsonp,
+     unescapeHTML,
+ )
+ 
+diff --git a/youtube_dl/extractor/tv2.py b/youtube_dl/extractor/tv2.py
+index 334b7d5..a3ac47c 100644
+--- a/youtube_dl/extractor/tv2.py
++++ b/youtube_dl/extractor/tv2.py
+@@ -18,6 +18,16 @@ from ..utils import (
+ )
+ 
+ 
++def strip_jsonp(code):
++    return re.sub(
++        r'''(?sx)^
++            (?:window\.)?(?P<func_name>[a-zA-Z0-9_.$]*)
++            (?:\s*&&\s*(?P=func_name))?
++            \s*\(\s*(?P<callback_data>.*)\);?
++            \s*?(?://[^\n]*)*$''',
++        r'\g<callback_data>', code)
++
++
+ class TV2IE(InfoExtractor):
+     _VALID_URL = r'https?://(?:www\.)?tv2\.no/v/(?P<id>\d+)'
+     _TESTS = [{
+diff --git a/youtube_dl/extractor/wdr.py b/youtube_dl/extractor/wdr.py
+index 10db731..5b86dd1 100644
+--- a/youtube_dl/extractor/wdr.py
++++ b/youtube_dl/extractor/wdr.py
+@@ -4,6 +4,7 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from ..compat import (
+     compat_str,
+     compat_urlparse,
+@@ -13,7 +14,6 @@ from ..utils import (
+     dict_get,
+     ExtractorError,
+     js_to_json,
+-    strip_jsonp,
+     try_get,
+     unified_strdate,
+     update_url_query,
+diff --git a/youtube_dl/extractor/weibo.py b/youtube_dl/extractor/weibo.py
+index 621df5b..2cb547c 100644
+--- a/youtube_dl/extractor/weibo.py
++++ b/youtube_dl/extractor/weibo.py
+@@ -2,6 +2,7 @@
+ from __future__ import unicode_literals
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ 
+ import json
+ import random
+@@ -13,7 +14,6 @@ from ..compat import (
+ )
+ from ..utils import (
+     js_to_json,
+-    strip_jsonp,
+     urlencode_postdata,
+ )
+ 
+diff --git a/youtube_dl/extractor/youku.py b/youtube_dl/extractor/youku.py
+index 880c896..1465d7d 100644
+--- a/youtube_dl/extractor/youku.py
++++ b/youtube_dl/extractor/youku.py
+@@ -7,12 +7,12 @@ import string
+ import time
+ 
+ from .common import InfoExtractor
++from .tv2 import strip_jsonp
+ from ..utils import (
+     ExtractorError,
+     get_element_by_class,
+     js_to_json,
+     str_or_none,
+-    strip_jsonp,
+ )
+ 
+ 
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 02a49ff..c42f012 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -4535,16 +4535,6 @@ def parse_age_limit(s):
+     return None
+ 
+ 
+-def strip_jsonp(code):
+-    return re.sub(
+-        r'''(?sx)^
+-            (?:window\.)?(?P<func_name>[a-zA-Z0-9_.$]*)
+-            (?:\s*&&\s*(?P=func_name))?
+-            \s*\(\s*(?P<callback_data>.*)\);?
+-            \s*?(?://[^\n]*)*$''',
+-        r'\g<callback_data>', code)
+-
+-
+ def js_to_json(code, *args, **kwargs):
+ 
+     # vars is a dict of (var, val) pairs to substitute

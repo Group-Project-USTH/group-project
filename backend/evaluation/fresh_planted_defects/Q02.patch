@@ -1,0 +1,17 @@
+diff --git a/youtube_dl/extractor/googledrive.py b/youtube_dl/extractor/googledrive.py
+index 3f2de00..34ba8f6 100644
+--- a/youtube_dl/extractor/googledrive.py
++++ b/youtube_dl/extractor/googledrive.py
+@@ -247,10 +247,10 @@ class GoogleDriveIE(InfoExtractor):
+                         if urlh and urlh.headers.get('Content-Disposition'):
+                             add_source_format(urlh)
+                     else:
+-                        self.report_warning(
++                        self._downloader.report_warning(self._InfoExtractor__ie_msg(
+                             get_element_by_class('uc-error-subcaption', confirmation_webpage)
+                             or get_element_by_class('uc-error-caption', confirmation_webpage)
+-                            or 'unable to extract confirmation code')
++                            or 'unable to extract confirmation code'))
+ 
+         if not formats and reason:
+             raise ExtractorError(reason, expected=True)

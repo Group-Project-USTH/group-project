@@ -1,0 +1,37 @@
+diff --git a/rich/logging.py b/rich/logging.py
+index f1b16bd..7e1a373 100644
+--- a/rich/logging.py
++++ b/rich/logging.py
+@@ -8,7 +8,6 @@ from types import ModuleType
+ from typing import TYPE_CHECKING, ClassVar, Iterable
+ 
+ if TYPE_CHECKING:
+-    from ._log_render import FormatTimeCallable
+     from .console import Console, ConsoleRenderable
+     from .highlighter import Highlighter
+     from .traceback import Traceback
+@@ -52,7 +51,6 @@ class RichHandler(Handler):
+         locals_max_length (int, optional): Maximum length of containers before abbreviating, or None for no abbreviation.
+             Defaults to 10.
+         locals_max_string (int, optional): Maximum length of string before truncating, or None to disable. Defaults to 80.
+-        log_time_format (str | TimeFormatterCallable, optional): If ``log_time`` is enabled, either string for strftime or callable that formats the time. Defaults to "[%x %X] ".
+         keywords (list[str], optional): List of words to highlight instead of ``RichHandler.KEYWORDS``.
+     """
+ 
+@@ -91,7 +89,6 @@ class RichHandler(Handler):
+         tracebacks_max_frames: int = 100,
+         locals_max_length: int = 10,
+         locals_max_string: int = 80,
+-        log_time_format: str | FormatTimeCallable = "[%x %X]",
+         keywords: list[str] | None = None,
+     ) -> None:
+         super().__init__(level=level)
+@@ -101,7 +98,7 @@ class RichHandler(Handler):
+             show_time=show_time,
+             show_level=show_level,
+             show_path=show_path,
+-            time_format=log_time_format,
++            time_format="[%x %X]",
+             omit_repeated_times=omit_repeated_times,
+             level_width=None,
+         )

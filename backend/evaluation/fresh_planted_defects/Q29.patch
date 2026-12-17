@@ -1,0 +1,35 @@
+diff --git a/tqdm/contrib/concurrent.py b/tqdm/contrib/concurrent.py
+index 955e9e3..88f5b1f 100644
+--- a/tqdm/contrib/concurrent.py
++++ b/tqdm/contrib/concurrent.py
+@@ -17,9 +17,10 @@ class _InterpreterLock:
+     from threading import get_ident
+     from time import monotonic as _time
+ 
+-    def __init__(self, queue):
++    def __init__(self, queue_id):
++        from concurrent import interpreters
+         from threading import RLock
+-        self._queue = queue
++        self._queue = interpreters.Queue(queue_id)
+         self._lock = RLock()
+         self._owner = None
+         self._depth = 0
+@@ -95,7 +96,7 @@ def _get_interpreter_init(tqdm_class, lock_queue_id):
+         f"for name in {tqdm_class.__qualname__.split('.')!r}:\n"
+         "    tqdm_class = getattr(tqdm_class, name)\n"
+         "tqdm_class.monitor_interval = 0\n"
+-        f"tqdm_class.set_lock(_InterpreterLock(interpreters.Queue({lock_queue_id!r})))")
++        f"tqdm_class.set_lock(_InterpreterLock({lock_queue_id!r}))")
+     return exec, (code,)
+ 
+ 
+@@ -212,7 +213,7 @@ def interpreter_map(fn, *iterables, **tqdm_kwargs):
+     tqdm_class = tqdm_kwargs.get("tqdm_class", tqdm_auto)
+     initializer, initargs = _get_interpreter_init(tqdm_class, lock_queue.id)
+     return _executor_map(
+-        InterpreterPoolExecutor, fn, *iterables, _lock=_InterpreterLock(lock_queue),
++        InterpreterPoolExecutor, fn, *iterables, _lock=_InterpreterLock(lock_queue.id),
+         _initializer=initializer, _initargs=initargs, **tqdm_kwargs)
+ 
+ 

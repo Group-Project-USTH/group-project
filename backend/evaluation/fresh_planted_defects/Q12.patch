@@ -1,0 +1,24 @@
+diff --git a/tqdm/contrib/itertools.py b/tqdm/contrib/itertools.py
+index 4699618..24f5825 100644
+--- a/tqdm/contrib/itertools.py
++++ b/tqdm/contrib/itertools.py
+@@ -21,7 +21,7 @@ def chain(*iterables, total=None, tqdm_class=tqdm_auto, **kwargs):
+     return tqdm_class(itertools.chain(*iterables), total=total, **kwargs)
+ 
+ 
+-def product(*iterables, repeat=1, total=None, tqdm_class=tqdm_auto, **kwargs):
++def product(*iterables, total=None, tqdm_class=tqdm_auto, **kwargs):
+     """Equivalent of `itertools.product`."""
+     if total is None:
+         try:
+@@ -29,8 +29,8 @@ def product(*iterables, repeat=1, total=None, tqdm_class=tqdm_auto, **kwargs):
+         except (TypeError, AttributeError):
+             pass
+         else:
+-            total = math.prod(lens) ** repeat
+-    yield from tqdm_class(itertools.product(*iterables, repeat=repeat), total=total, **kwargs)
++            total = math.prod(lens)
++    yield from tqdm_class(itertools.product(*iterables), total=total, **kwargs)
+ 
+ 
+ def permutations(iterable, r=None, total=None, tqdm_class=tqdm_auto, **kwargs):

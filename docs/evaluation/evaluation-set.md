@@ -21,5 +21,9 @@ seed, and the order shuffled. Rerunning it gives the same 30 files:
 uv run --project backend python scripts/select_evaluation_set.py <checkout-folder> backend/evaluation/evaluation_set.json
 ```
 
+The same script drew the originals of the fresh planted-defect set
+([`planted-defects-fresh.md`](planted-defects-fresh.md)) with `--seed 20261216 --id-prefix N
+--exclude backend/evaluation/evaluation_set.json`.
+
 Only references (repository, commit and path) are stored, never copies. The projects are
 under MIT, BSD-3-Clause, Apache-2.0, MPL-2.0 and the Unlicense.

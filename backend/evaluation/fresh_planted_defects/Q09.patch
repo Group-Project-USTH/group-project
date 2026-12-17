@@ -1,0 +1,89 @@
+diff --git a/rich/color.py b/rich/color.py
+index db7ba13..e8fc40e 100644
+--- a/rich/color.py
++++ b/rich/color.py
+@@ -578,11 +578,15 @@ def parse_rgb_hex(hex_color: str) -> ColorTriplet:
+ 
+ 
+ def blend_rgb(
+-    color1: ColorTriplet, color2: ColorTriplet, cross_fade: float = 0.5
++    r1: int,
++    g1: int,
++    b1: int,
++    r2: int,
++    g2: int,
++    b2: int,
++    cross_fade: float = 0.5,
+ ) -> ColorTriplet:
+     """Blend one RGB color in to another."""
+-    r1, g1, b1 = color1
+-    r2, g2, b2 = color2
+     new_color = ColorTriplet(
+         int(r1 + (r2 - r1) * cross_fade),
+         int(g1 + (g2 - g1) * cross_fade),
+diff --git a/rich/console.py b/rich/console.py
+index c0d522b..b75d022 100644
+--- a/rich/console.py
++++ b/rich/console.py
+@@ -2395,7 +2395,7 @@ class Console:
+             if style.reverse:
+                 color, bgcolor = bgcolor, color
+             if style.dim:
+-                color = blend_rgb(color, bgcolor, 0.4)
++                color = blend_rgb(*color, *bgcolor, 0.4)
+             css_rules.append(f"fill: {color.hex}")
+             if style.bold:
+                 css_rules.append("font-weight: bold")
+diff --git a/rich/progress_bar.py b/rich/progress_bar.py
+index 2648354..3292840 100644
+--- a/rich/progress_bar.py
++++ b/rich/progress_bar.py
+@@ -109,7 +109,7 @@ class ProgressBar(JupyterMixin):
+         for index in range(PULSE_SIZE):
+             position = index / PULSE_SIZE
+             fade = 0.5 + cos(position * pi * 2) / 2.0
+-            color = blend_rgb(fore_color, back_color, cross_fade=fade)
++            color = blend_rgb(*fore_color, *back_color, cross_fade=fade)
+             append(_Segment(bar, _Style(color=from_triplet(color))))
+         return segments
+ 
+diff --git a/rich/style.py b/rich/style.py
+index 6b848d7..e08124f 100644
+--- a/rich/style.py
++++ b/rich/style.py
+@@ -576,7 +576,7 @@ class Style:
+                 theme.foreground_color if color is None else color.get_truecolor(theme)
+             )
+             color = Color.from_triplet(
+-                blend_rgb(foreground_color, theme.background_color, 0.5)
++                blend_rgb(*foreground_color, *theme.background_color, 0.5)
+             )
+         if color is not None:
+             theme_color = color.get_truecolor(theme)
+diff --git a/rich/syntax.py b/rich/syntax.py
+index 2b5a773..71c383f 100644
+--- a/rich/syntax.py
++++ b/rich/syntax.py
+@@ -569,8 +569,8 @@ class Syntax(JupyterMixin):
+         if foreground_color is None or foreground_color.is_system_defined:
+             return foreground_color or Color.default()
+         new_color = blend_rgb(
+-            background_color.get_truecolor(),
+-            foreground_color.get_truecolor(),
++            *background_color.get_truecolor(),
++            *foreground_color.get_truecolor(),
+             cross_fade=blend,
+         )
+         return Color.from_triplet(new_color)
+diff --git a/tests/test_color.py b/tests/test_color.py
+index 010d797..abea6e8 100644
+--- a/tests/test_color.py
++++ b/tests/test_color.py
+@@ -182,6 +182,4 @@ def test_parse_rgb_hex() -> None:
+ 
+ 
+ def test_blend_rgb() -> None:
+-    assert blend_rgb(
+-        ColorTriplet(10, 20, 30), ColorTriplet(30, 40, 50)
+-    ) == ColorTriplet(20, 30, 40)
++    assert blend_rgb(10, 20, 30, 30, 40, 50) == ColorTriplet(20, 30, 40)

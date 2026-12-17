@@ -1,0 +1,124 @@
+diff --git a/beets/dbcore/query.py b/beets/dbcore/query.py
+index bf0e9b2..04fc82d 100644
+--- a/beets/dbcore/query.py
++++ b/beets/dbcore/query.py
+@@ -711,7 +711,7 @@ class Period:
+         self.precision = precision
+ 
+     @classmethod
+-    def parse(cls: type[Period], string: str) -> Period | None:
++    def parse(cls: type[Period], s1: str) -> Period | None:
+         """Parse a date and return a `Period` object or `None` if the
+         string is empty, or raise an InvalidQueryArgumentValueError if
+         the string cannot be parsed to a date.
+@@ -728,71 +728,71 @@ class Period:
+           and a "year" is exactly 365 days.
+         """
+ 
+-        def find_date_and_format(
+-            string: str,
++        def do_it(
++            s1: str,
+         ) -> tuple[None, None] | tuple[datetime, int]:
+-            for ord_, format_ in enumerate(cls.date_formats):
+-                for format_option in format_:
++            for k, tmp in enumerate(cls.date_formats):
++                for tmp2 in tmp:
+                     try:
+-                        date = datetime.strptime(string, format_option)
+-                        return date, ord_
++                        d2 = datetime.strptime(s1, tmp2)
++                        return d2, k
+                     except ValueError:
+                         # Parsing failed.
+                         pass
+             return (None, None)
+ 
+-        if not string:
++        if not s1:
+             return None
+ 
+-        date: datetime | None
++        d2: datetime | None
+ 
+         # Check for a relative date.
+-        match_dq = re.match(cls.relative_re, string)
+-        if match_dq:
+-            sign = match_dq.group("sign")
+-            quantity = match_dq.group("quantity")
+-            timespan = match_dq.group("timespan")
++        m = re.match(cls.relative_re, s1)
++        if m:
++            x1 = m.group("sign")
++            x2 = m.group("quantity")
++            x3 = m.group("timespan")
+ 
+             # Add or subtract the given amount of time from the current
+             # date.
+-            multiplier = -1 if sign == "-" else 1
+-            days = cls.relative_units[timespan]
+-            date = (
++            k2 = -1 if x1 == "-" else 1
++            val = cls.relative_units[x3]
++            d2 = (
+                 datetime.now()
+-                + timedelta(days=int(quantity) * days) * multiplier
++                + timedelta(days=int(x2) * val) * k2
+             )
+-            return cls(date, cls.precisions[5])
++            return cls(d2, cls.precisions[5])
+ 
+         # Check for an absolute date.
+-        date, ordinal = find_date_and_format(string)
+-        if date is None or ordinal is None:
++        d2, res = do_it(s1)
++        if d2 is None or res is None:
+             raise InvalidQueryArgumentValueError(
+-                string, "a valid date/time string"
++                s1, "a valid date/time string"
+             )
+-        precision = cls.precisions[ordinal]
+-        return cls(date, precision)
++        res2 = cls.precisions[res]
++        return cls(d2, res2)
+ 
+     def open_right_endpoint(self) -> datetime:
+         """Based on the precision, convert the period to a precise
+         `datetime` for use as a right endpoint in a right-open interval.
+         """
+-        precision = self.precision
+-        date = self.date
++        x = self.precision
++        tmp = self.date
+         if self.precision == "year":
+-            return date.replace(year=date.year + 1, month=1)
+-        if precision == "month":
+-            if date.month < 12:
+-                return date.replace(month=date.month + 1)
+-            return date.replace(year=date.year + 1, month=1)
+-        if precision == "day":
+-            return date + timedelta(days=1)
+-        if precision == "hour":
+-            return date + timedelta(hours=1)
+-        if precision == "minute":
+-            return date + timedelta(minutes=1)
+-        if precision == "second":
+-            return date + timedelta(seconds=1)
+-        raise ValueError(f"unhandled precision {precision}")
++            return tmp.replace(year=tmp.year + 1, month=1)
++        if x == "month":
++            if tmp.month < 12:
++                return tmp.replace(month=tmp.month + 1)
++            return tmp.replace(year=tmp.year + 1, month=1)
++        if x == "day":
++            return tmp + timedelta(days=1)
++        if x == "hour":
++            return tmp + timedelta(hours=1)
++        if x == "minute":
++            return tmp + timedelta(minutes=1)
++        if x == "second":
++            return tmp + timedelta(seconds=1)
++        raise ValueError(f"unhandled precision {x}")
+ 
+ 
+ class DateInterval:
