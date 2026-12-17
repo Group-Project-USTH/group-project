@@ -1,7 +1,5 @@
 from maintainability_lens.evaluation.approach_comparison import (
     ApproachRuns,
-    ComparedRow,
-    ComparisonOutcome,
     compare_approaches,
 )
 from maintainability_lens.evaluation.approach_error import ApproachError
@@ -33,6 +31,11 @@ from maintainability_lens.evaluation.framing_flips import (
     FramingFlips,
     count_framing_flips,
     count_natural_flips,
+)
+from maintainability_lens.evaluation.paired_comparison import (
+    ComparedRow,
+    ComparisonOutcome,
+    DecisionRule,
 )
 from maintainability_lens.evaluation.planted_defect_checks import check_planted_defect
 from maintainability_lens.evaluation.planted_defect_scores import (
@@ -78,6 +81,7 @@ __all__ = [
     "ClaudeCodeOptions",
     "ComparedRow",
     "ComparisonOutcome",
+    "DecisionRule",
     "EvaluationFile",
     "EvaluationScores",
     "FileFindings",

@@ -457,7 +457,7 @@ def test_compare_approaches_needs_the_checkouts(
     assert "error: no checkout for F01" in capsys.readouterr().err
 
 
-def test_score_planted_defects_judges_detection_with_and_without_the_plugin(
+def test_score_planted_defects_finds_no_difference_on_a_single_original(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     planted_defect_set = tmp_path / "planted_defect_set.json"
@@ -492,8 +492,9 @@ def test_score_planted_defects_judges_detection_with_and_without_the_plugin(
     output = capsys.readouterr().out
     assert code == 0
     assert "on 1 planted files from 1 originals" in output
-    assert (
+    detection = next(line for line in output.splitlines() if line.startswith("| detection:"))
+    assert detection.startswith(
         "| detection: fail share on the primary Characteristic, planted minus baseline "
-        "(higher is better) | 100.0% | 0.0% | +100.0 pt | +100.0 pt to +100.0 pt "
-        "| with the plugin is better |"
-    ) in output
+        "(higher is better) | 100.0% | 0.0% | +100.0 pt | +100.0 pt to +100.0 pt | "
+    )
+    assert detection.endswith("| no difference |")
