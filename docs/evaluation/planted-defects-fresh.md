@@ -93,3 +93,90 @@ reported, including those where the plugin loses or there is no difference.
   named constant used in 3 places. The other nine kinds have 3 each. That is about 420 planted
   Runs for the three Approaches.
 - No Findings were read while writing or choosing the patches.
+
+## Results, 2026-12-17
+
+All 420 planted Runs recorded a Finding for every Characteristic (140 per Approach, 5 Runs
+each on the 28 planted files). The 28 planted files come from 19 originals. Rows are computed
+by `score-planted-defects`. The skill after the change against the skill before it needs
+`--approach` and `--against` (PR #91), because both record as `claude-code-skill`. In the
+tables below, "after" is the skill after the change, "before" the skill before it and
+"without" Claude Code without the plugin.
+
+### 1. The skill after the change against Claude Code without the plugin (judged)
+
+| Row | after | without | difference | 95% interval | outcome |
+|---|---|---|---|---|---|
+| detection | 70.7% | 59.3% | +11.4 pt | -0.5 to +23.0 | no difference |
+| pointing | 72.9% | 59.3% | +13.6 pt | +3.2 to +24.1 | after is better |
+| detection, measured kinds | 75.3% | 56.0% | +19.3 pt | -2.3 to +36.4 | no difference |
+| pointing, measured kinds | 78.7% | 56.0% | +22.7 pt | +4.6 to +37.8 | after is better |
+| detection, not-measured kinds | 65.4% | 63.1% | +2.3 pt | -5.6 to +9.6 | no difference |
+| pointing, not-measured kinds | 66.2% | 63.1% | +3.1 pt | -4.0 to +10.0 | no difference |
+
+### 2. The skill after the change against the skill before it (judged)
+
+| Row | after | before | difference | 95% interval | outcome |
+|---|---|---|---|---|---|
+| detection | 70.7% | 57.1% | +13.6 pt | -1.2 to +26.2 | no difference |
+| pointing | 72.9% | 60.7% | +12.1 pt | -0.9 to +23.4 | no difference |
+| detection, measured kinds | 75.3% | 73.3% | +2.0 pt | -20.0 to +20.0 | no difference |
+| pointing, measured kinds | 78.7% | 73.3% | +5.3 pt | -15.4 to +21.3 | no difference |
+| detection, not-measured kinds | 65.4% | 38.5% | +26.9 pt | +10.0 to +45.7 | after is better |
+| pointing, not-measured kinds | 66.2% | 46.2% | +20.0 pt | +4.4 to +38.7 | after is better |
+
+### 3. The skill before the change against Claude Code without the plugin (reported)
+
+| Row | before | without | difference | 95% interval |
+|---|---|---|---|---|
+| detection | 57.1% | 59.3% | -2.1 pt | -16.6 to +12.3 |
+| detection, measured kinds | 73.3% | 56.0% | +17.3 pt | +5.0 to +32.9 |
+| detection, not-measured kinds | 38.5% | 63.1% | -24.6 pt | -43.7 to -9.1 |
+
+This repeats the first set's result on new files: the skill before the change helps on the
+measured kinds and hurts on the rest.
+
+### Reported, not judged
+
+| Row | after | before | without |
+|---|---|---|---|
+| baseline: fail share on the primary Characteristic | 3.6% | 3.6% | 0.0% |
+| collateral, planted minus baseline | -8.2% | 2.8% | 4.5% |
+| cost per Run | $0.27 | $0.26 | $0.17 |
+
+Detection per kind, after / before / without (3 planted files each, scattered literals 1):
+
+| Kind | after | before | without |
+|---|---|---|---|
+| hub | 100% | 100% | 100% |
+| private reach-in | 80% | 33% | 87% |
+| long parameter list | 67% | 80% | 13% |
+| hard-coded specialisation | 60% | 27% | 47% |
+| long function | 83% | 67% | 67% |
+| meaningless names | 100% | 60% | 100% |
+| copied block | 100% | 100% | 100% |
+| scattered literals | 40% | 40% | 20% |
+| tangled branching | 27% | 20% | 0% |
+| hard-wired dependency | 30% | 33% | 33% |
+
+### Against the hypothesis
+
+- **Measured kinds, after better than without:** partly. Pointing is better; detection is
+  +19.3 pt, but its interval reaches -2.3 pt.
+- **Not-measured kinds, after ties with without and beats before:** as written.
+- **After has a higher baseline fail share than before:** not borne out. Both are 3.6% on
+  the eligible originals, which were chosen because most of their Runs pass.
+
+### What the result can claim
+
+- Of the six judged rows, the skill after the change beats Claude Code without the plugin on
+  two and loses none. It is the first planted-defect result where the plugin is better on a
+  judged row.
+- The change made the difference on the not-measured kinds, where the skill before it lost.
+- The set is small: 19 originals and one scattered-literals defect. Per-kind intervals are
+  wide, and testability is weak for all three Approaches.
+- **The skill after the change is stricter on the originals.** On all 26 fresh originals it
+  passes 68% of Characteristics, against 76% for the skill before and 86% without the
+  plugin; on modifiability it passes 31%, against 72% and 69%. Detection subtracts each
+  Approach's own baseline, so this does not inflate it. But no Run here shows whether those
+  extra fails are right or false alarms.
