@@ -176,3 +176,28 @@ two Characteristics, since the others already had 3 of each, so their planted de
 are unchanged. It added 1 meaningless-names defect (F27) and 1 long parameter list (F21). No
 eligible original fits a long function or a hard-coded specialisation, so the set has 27
 planted files: about 270 Runs. No Findings were read while writing or choosing the patches.
+
+## Added on 2026-12-16, before any SonarQube Run was scored
+
+The user asked for a third Approach: Claude Code with the official SonarQube plugin
+(`sonarqube@claude-plugins-official`, plugin commit `5a9356d`), with the SonarQube MCP Server
+in read-only mode on a local SonarQube Community Build 26.12 where every checkout, including
+each planted copy, was scanned first. It gets the question Claude Code without the plugin
+gets, plus one sentence pointing at SonarQube, so SonarQube is the only difference.
+
+- It is scored with the same rows, baseline (its own Runs 3 and 4 on the originals) and
+  intervals, twice: against Claude Code without the plugin, and against the skill.
+- It was added after the skill's planted results were known (2026-12-09), but nothing about
+  the set, the rows or the judging changed for it.
+- Its Runs use Claude Code 2.1.348; the other two Approaches' Runs used 2.1.340 and are
+  reused, with the same model.
+- Its originals were not used to choose the originals, so its Runs 0 to 2 on them are recorded
+  but not used.
+- One smoke-test Run on P19 was read to check that Claude reaches SonarQube; it is kept out
+  of the scored Runs.
+- The server used its default Python quality profile, "Sonar way core". It was not chosen; it
+  was noticed after scoring. That profile leaves cognitive complexity (S3776), parameter
+  count (S107), duplicated string literals (S1192) and identical branches (S1871) off; they are
+  on only in "Sonar way extended", "Sonar way comprehensive" and "Sonar agentic AI". Planted
+  copies raised no new SonarQube issue: every copy of a project has the same issue count as its
+  original, though the planted files' complexity and lines of code rose.

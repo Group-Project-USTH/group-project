@@ -49,9 +49,11 @@ in `plugin/`; Python goes in `backend/`.
   checks out each project at its pinned commit, or a planted file as a patched worktree;
   `planted_defect_set.py` loads the planted-defect set and its kinds,
   `planted_defect_checks.py` checks that a patch did what its kind requires;
-  `planted_defect_scores.py` scores both Approaches on them by the planted-defect criteria; one module per runnable Approach
-  (`size_only.py`, `ratings_only.py`, `claude_code_skill.py`, which also runs Claude Code
-  without the plugin) turns a file into Findings;
+  `planted_defect_scores.py` scores one Approach against another on them by the planted-defect
+  criteria; one module per runnable Approach (`size_only.py`, `ratings_only.py`,
+  `claude_code_skill.py`, which also runs Claude Code without the plugin and with the
+  SonarQube plugin) turns a file into Findings; `sonarqube_server.py` scans checkouts into a
+  local SonarQube server and configures its MCP server;
   `recorded_findings.py` appends them to JSONL and loads them back, including the removed
   DeepAgents agent's;
   `approach_runs.py` runs an Approach over the set and skips what is already recorded;
@@ -89,7 +91,8 @@ cli, mcp_server, edit_hook ──> evaluation ──> measures, ratings ──> 
   `__init__.py` re-exports, it doesn't hold the implementation.
 - One thin adapter per external system: `claude` in `evaluation/claude_code_skill.py`; git in
   `measures/commit_measures.py` (history) and `evaluation/evaluation_set.py` (checkouts of
-  the Evaluation set and of planted files). Nothing else talks to these systems directly.
+  the Evaluation set and of planted files); SonarQube (its scanner and MCP server, through
+  Docker) in `evaluation/sonarqube_server.py`. Nothing else talks to these systems directly.
 - No settings or `os.environ` in `backend/src/` for now: inputs come as CLI flags or MCP tool
   arguments. If a setting becomes necessary, add one `config.py` that reads them all.
 

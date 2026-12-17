@@ -61,6 +61,11 @@ from maintainability_lens.evaluation.recorded_findings import (
 )
 from maintainability_lens.evaluation.score_report import format_score_report
 from maintainability_lens.evaluation.size_only import decide_by_size
+from maintainability_lens.evaluation.sonarqube_server import (
+    SonarQubeScanError,
+    SonarQubeServer,
+    scan_checkout,
+)
 
 __all__ = [
     "PLANTED_DEFECT_KINDS",
@@ -83,6 +88,8 @@ __all__ = [
     "PlantedDefectRuns",
     "PlantedLines",
     "RecordedFileFindings",
+    "SonarQubeScanError",
+    "SonarQubeServer",
     "append_recorded_findings",
     "calibrate_rating_limits",
     "check_out",
@@ -105,6 +112,7 @@ __all__ = [
     "load_recorded_findings",
     "plant_defects",
     "run_approach",
+    "scan_checkout",
     "score_evaluation",
     "score_planted_defects",
 ]

@@ -84,21 +84,21 @@ def test_catching_the_planted_defect_more_often_with_the_plugin_is_judged_better
     rows = score(runs(["fail"] * 5), runs(["pass"] * 5))
 
     detection = rows[DETECTION]
-    assert (detection.with_plugin, detection.without_plugin) == (1, 0)
-    assert detection.outcome is ComparisonOutcome.WITH_PLUGIN_BETTER
+    assert (detection.compared, detection.against) == (1, 0)
+    assert detection.outcome is ComparisonOutcome.COMPARED_BETTER
 
 
 def test_a_fail_that_cites_other_lines_detects_but_does_not_point() -> None:
     rows = score(runs(["fail"] * 5, cited_line=99), runs(["pass"] * 5))
 
-    assert rows[DETECTION].with_plugin == 1
-    assert rows[POINTING].with_plugin == 0
+    assert rows[DETECTION].compared == 1
+    assert rows[POINTING].compared == 0
 
 
 def test_a_missing_run_counts_as_not_failing() -> None:
     rows = score(runs(["fail"] * 4), runs(["pass"] * 5))
 
-    assert rows[DETECTION].with_plugin == 0.8
+    assert rows[DETECTION].compared == 0.8
 
 
 def test_the_baseline_uses_only_the_runs_not_used_to_select_the_originals() -> None:
@@ -106,7 +106,7 @@ def test_the_baseline_uses_only_the_runs_not_used_to_select_the_originals() -> N
 
     rows = score(runs(["fail"] * 5, selected_but_failing), runs(["pass"] * 5))
 
-    assert rows["baseline: fail share on the primary Characteristic"].with_plugin == 0
+    assert rows["baseline: fail share on the primary Characteristic"].compared == 0
 
 
 def test_collateral_counts_only_characteristics_the_kind_should_leave_alone() -> None:
@@ -117,5 +117,5 @@ def test_collateral_counts_only_characteristics_the_kind_should_leave_alone() ->
     collateral_rows = score(runs(["fail"] * 5, also_failing=collateral), runs(["pass"] * 5))
 
     name = "collateral: fail share elsewhere, planted minus baseline"
-    assert expected_rows[name].with_plugin == 0
-    assert collateral_rows[name].with_plugin == 1
+    assert expected_rows[name].compared == 0
+    assert collateral_rows[name].compared == 1

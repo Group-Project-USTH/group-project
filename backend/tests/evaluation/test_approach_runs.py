@@ -1,3 +1,5 @@
+import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -7,6 +9,7 @@ from upstream_repository import Upstream
 from maintainability_lens.evaluation import (
     Approach,
     EvaluationFile,
+    SonarQubeServer,
     load_recorded_findings,
     run_approach,
 )
@@ -129,3 +132,45 @@ def test_claude_code_without_the_plugin_runs_claude_without_the_plugin(
     recorded = load_recorded_findings(tmp_path / "out" / "claude-code-without-plugin.jsonl")
     assert [entry.approach for entry in recorded] == [Approach.CLAUDE_CODE_WITHOUT_PLUGIN]
     assert "--plugin-dir" not in fake_claude.call()["argv"]
+
+
+def test_claude_code_with_sonarqube_needs_a_server_and_its_plugin(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    evaluation_set = make_evaluation_set(upstream)
+
+    with pytest.raises(ValueError, match="claude-code-sonarqube"):
+        run_approach(
+            Approach.CLAUDE_CODE_SONARQUBE,
+            evaluation_set,
+            tmp_path / "checkouts",
+            tmp_path / "out",
+            claude_code_options=fake_claude.options(tmp_path),
+        )
+
+
+def test_the_skill_never_gets_sonarqube_even_when_it_is_configured(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    evaluation_set = make_evaluation_set(upstream)[:1]
+    answer_every_characteristic(fake_claude)
+    token_file = tmp_path / "token"
+    token_file.write_text("squ_secret")
+    options = replace(
+        fake_claude.options(tmp_path),
+        sonarqube_plugin_directory=tmp_path / "sonarqube-plugin",
+        sonarqube_server=SonarQubeServer("http://127.0.0.1:9100", token_file),
+    )
+
+    run_approach(
+        Approach.CLAUDE_CODE_SKILL,
+        evaluation_set,
+        tmp_path / "checkouts",
+        tmp_path / "out",
+        claude_code_options=options,
+    )
+
+    argv = fake_claude.call()["argv"]
+    assert argv[argv.index("--plugin-dir") + 1] == str(tmp_path)
+    assert argv.count("--plugin-dir") == 1
+    assert "sonarqube" not in json.loads(fake_claude.mcp_file.read_text())["mcpServers"]
