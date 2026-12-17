@@ -201,3 +201,55 @@ gets, plus one sentence pointing at SonarQube, so SonarQube is the only differen
   on only in "Sonar way extended", "Sonar way comprehensive" and "Sonar agentic AI". Planted
   copies raised no new SonarQube issue: every copy of a project has the same issue count as its
   original, though the planted files' complexity and lines of code rose.
+
+## Changed on 2026-12-17, after both planted sets were scored
+
+A review of both sets' scoring found three problems. The decision rule and rows above are
+replaced for every planted-defect comparison scored from now on. Results recorded before this
+date stand as recorded. Re-scoring them under the new rule is exploratory: the problems were
+found by looking at those results.
+
+- **The percentile bootstrap was too lenient with 19 to 30 originals.** When the two
+  Approaches were swapped at random within each original, so that no real difference existed,
+  it still excluded zero in 11% of cases per row, against a nominal 5%, and declared at least
+  one of the six judged rows different in 26% of cases (200 such swaps of the fresh set's
+  skill and without-plugin counts). The sign-flip test below rejected 2% per row in the same
+  check.
+- **Pointing did not subtract the baseline**, while detection did. A Run on an original cannot
+  cite planted lines, so the baseline's fail share on the primary Characteristic, an upper
+  bound on what it could cite, is now subtracted.
+- **Strictness on clean code was never scored.** Originals are eligible only when every
+  Approach passes them, so a Run that fails unmodified code costs nothing.
+
+The new rule, computed by `score-planted-defects`:
+
+1. **A paired sign-flip test over the originals.** 10,000 random swaps of the two Approaches'
+   counts within each original, seed 0. The p-value is the share of swaps whose difference is
+   at least as far from zero as the observed one, counting the observed one.
+2. **One primary row: detection overall.** It is judged at p < 0.05. The other five judged
+   rows (pointing, and detection and pointing within measured and within not-measured kinds)
+   are Holm-adjusted among themselves and judged at adjusted p < 0.05.
+3. **Pointing subtracts the baseline**, as described above.
+4. **New rows on all originals in the Findings, not judged:** pass share, overall and per
+   Characteristic, and stability (the share of (file, Characteristic) pairs with one Verdict
+   in every Run).
+
+The 95% bootstrap interval is still reported for each row, but does not decide the outcome.
+Step 2's comparison ([`success-criteria.md`](success-criteria.md)) keeps its own rule.
+
+### Earlier comparisons re-scored under the new rule (exploratory)
+
+Each row: difference, p, and Holm-adjusted p for the rows after the primary one.
+
+| Comparison | detection (primary) | pointing | measured kinds | not-measured kinds | pass share on originals |
+|---|---|---|---|---|---|
+| First set: skill before #92 vs without the plugin | -8.1 pt, p 0.448 | -8.1 pt, Holm 1.000 | +6.2 pt, Holm 1.000 | -21.4 pt, p 0.032, Holm 0.162 | 50.1% vs 67.3% |
+| First set: SonarQube vs without the plugin | -4.1 pt, p 0.692 | -4.1 pt, Holm 1.000 | -18.5 pt, Holm 0.639 | +9.3 pt, Holm 1.000 | 87.2% vs 67.3% |
+| Fresh set: skill after #92 vs without the plugin | +11.4 pt, p 0.125 | +10.0 pt, Holm 0.789 | +19.3 pt, Holm 0.789 | +2.3 pt, Holm 1.000 | 68.5% vs 85.8% |
+| Fresh set: skill after vs before #92 | +13.6 pt, p 0.119 | +12.1 pt, Holm 0.536 | +2.0 pt, Holm 1.000 | +26.9 pt, p 0.066, Holm 0.331 | 68.5% vs 76.2% |
+| Fresh set: skill before #92 vs without the plugin | -2.1 pt, p 0.851 | -2.1 pt, Holm 0.851 | +17.3 pt, Holm 0.318 | -24.6 pt, Holm 0.318 | 76.2% vs 85.8% |
+
+No judged row in any comparison counts as a difference under the new rule. The sets are too
+small for the differences seen: resampling the fresh set's originals suggests about 40
+originals for an 80% chance of detecting a true +11 pt difference in detection (an estimate,
+not checked independently).
