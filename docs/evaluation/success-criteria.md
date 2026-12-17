@@ -77,3 +77,29 @@ without rework. So the step 2 Runs and the first planted-defect Runs (2026-12-09
 two Approaches different questions. Their numbers stand as recorded, with that difference.
 The skill now asks the question above. The fresh planted-defect set
 (`planted-defects-fresh.md`) tests the skill both before and after this change.
+
+## Changed on 2026-12-17
+
+The `evaluate` skill's step 4 now asks the acceptance question of each Characteristic in its
+own terms, from ISO/IEC 25010 and, for testability, SIG/TÜV NORD V18.0 §4. It also adds
+these rules:
+- a pass must rest on code that was read, never on a low risk band, a good Rating or a Measure
+  that found nothing;
+- a Measure or poor Rating fails a Characteristic only through rework the code shows;
+- the testability Rating rests on unit complexity alone;
+- a bug is a correctness problem, not a maintainability defect.
+
+The prompt for Claude Code without the plugin is unchanged. The new wording counts as part of
+the plugin, like the rest of the skill's rubrics.
+
+The change comes from a review of both planted sets' Findings (2026-12-17). The review found
+three things:
+- Most missed defects were seen and then judged minor, or filed under another Characteristic.
+- Testability was read as "the existing tests pass".
+- On the fresh originals the skill failed 20 (file, Characteristic) pairs that Claude without
+  the plugin passed, and the reverse happened 0 times. Of the skill's 90 modifiability fails
+  on those originals, 73 cite fan-in or module coupling.
+
+The wording does not name any planted-defect kind. Both planted sets have now been read, so
+they are development data: neither can show whether this change helps. That needs a new set
+from projects outside both, registered before any Run.
