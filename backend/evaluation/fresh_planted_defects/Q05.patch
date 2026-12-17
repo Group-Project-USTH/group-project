@@ -1,0 +1,335 @@
+diff --git a/youtube_dl/extractor/aparat.py b/youtube_dl/extractor/aparat.py
+index a9527e7..791cdb3 100644
+--- a/youtube_dl/extractor/aparat.py
++++ b/youtube_dl/extractor/aparat.py
+@@ -2,8 +2,8 @@
+ from __future__ import unicode_literals
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+-    get_element_by_id,
+     int_or_none,
+     merge_dicts,
+     mimetype2ext,
+diff --git a/youtube_dl/extractor/facebook.py b/youtube_dl/extractor/facebook.py
+index 04650af..6f4c9d8 100644
+--- a/youtube_dl/extractor/facebook.py
++++ b/youtube_dl/extractor/facebook.py
+@@ -6,6 +6,7 @@ import re
+ import socket
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..compat import (
+     compat_etree_fromstring,
+     compat_http_client,
+@@ -19,7 +20,6 @@ from ..utils import (
+     error_to_compat_str,
+     ExtractorError,
+     float_or_none,
+-    get_element_by_id,
+     int_or_none,
+     js_to_json,
+     limit_length,
+diff --git a/youtube_dl/extractor/foxgay.py b/youtube_dl/extractor/foxgay.py
+index 512a106..a619b3a 100644
+--- a/youtube_dl/extractor/foxgay.py
++++ b/youtube_dl/extractor/foxgay.py
+@@ -3,8 +3,8 @@ from __future__ import unicode_literals
+ import itertools
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+-    get_element_by_id,
+     int_or_none,
+     remove_end,
+ )
+diff --git a/youtube_dl/extractor/freesound.py b/youtube_dl/extractor/freesound.py
+index 138b6bc..dec9f02 100644
+--- a/youtube_dl/extractor/freesound.py
++++ b/youtube_dl/extractor/freesound.py
+@@ -3,10 +3,10 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+     float_or_none,
+     get_element_by_class,
+-    get_element_by_id,
+     unified_strdate,
+ )
+ 
+diff --git a/youtube_dl/extractor/gameinformer.py b/youtube_dl/extractor/gameinformer.py
+index f1b96c1..42ea316 100644
+--- a/youtube_dl/extractor/gameinformer.py
++++ b/youtube_dl/extractor/gameinformer.py
+@@ -3,10 +3,10 @@ from __future__ import unicode_literals
+ 
+ from .brightcove import BrightcoveNewIE
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+     clean_html,
+     get_element_by_class,
+-    get_element_by_id,
+ )
+ 
+ 
+diff --git a/youtube_dl/extractor/iqiyi.py b/youtube_dl/extractor/iqiyi.py
+index 5df674d..ad1bea3 100644
+--- a/youtube_dl/extractor/iqiyi.py
++++ b/youtube_dl/extractor/iqiyi.py
+@@ -7,6 +7,7 @@ import re
+ import time
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..compat import (
+     compat_str,
+     compat_urllib_parse_urlencode,
+@@ -14,7 +15,6 @@ from ..compat import (
+ from ..utils import (
+     clean_html,
+     decode_packed_codes,
+-    get_element_by_id,
+     get_element_by_attribute,
+     ExtractorError,
+     ohdave_rsa_encrypt,
+diff --git a/youtube_dl/extractor/izlesene.py b/youtube_dl/extractor/izlesene.py
+index f8fca6c..42d7844 100644
+--- a/youtube_dl/extractor/izlesene.py
++++ b/youtube_dl/extractor/izlesene.py
+@@ -2,6 +2,7 @@
+ from __future__ import unicode_literals
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..compat import (
+     compat_str,
+     compat_urllib_parse_unquote,
+@@ -9,7 +10,6 @@ from ..compat import (
+ from ..utils import (
+     determine_ext,
+     float_or_none,
+-    get_element_by_id,
+     int_or_none,
+     parse_iso8601,
+     str_to_int,
+diff --git a/youtube_dl/extractor/kuwo.py b/youtube_dl/extractor/kuwo.py
+index cc5b2a1..19c7e04 100644
+--- a/youtube_dl/extractor/kuwo.py
++++ b/youtube_dl/extractor/kuwo.py
+@@ -4,9 +4,9 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..compat import compat_urlparse
+ from ..utils import (
+-    get_element_by_id,
+     clean_html,
+     ExtractorError,
+     InAdvancePagedList,
+diff --git a/youtube_dl/extractor/mit.py b/youtube_dl/extractor/mit.py
+index e1506a7..4d4d968 100644
+--- a/youtube_dl/extractor/mit.py
++++ b/youtube_dl/extractor/mit.py
+@@ -4,11 +4,11 @@ import re
+ import json
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from .youtube import YoutubeIE
+ from ..utils import (
+     clean_html,
+     ExtractorError,
+-    get_element_by_id,
+ )
+ 
+ 
+diff --git a/youtube_dl/extractor/myvideoge.py b/youtube_dl/extractor/myvideoge.py
+index efbfda7..f4f2fb4 100644
+--- a/youtube_dl/extractor/myvideoge.py
++++ b/youtube_dl/extractor/myvideoge.py
+@@ -4,9 +4,9 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+     clean_html,
+-    get_element_by_id,
+     get_element_by_class,
+     int_or_none,
+     js_to_json,
+diff --git a/youtube_dl/extractor/nexx.py b/youtube_dl/extractor/nexx.py
+index 586c1b7..1aa08b1 100644
+--- a/youtube_dl/extractor/nexx.py
++++ b/youtube_dl/extractor/nexx.py
+@@ -10,6 +10,7 @@ from .common import InfoExtractor
+ from ..compat import compat_str
+ from ..utils import (
+     ExtractorError,
++    get_element_by_attribute,
+     int_or_none,
+     parse_duration,
+     try_get,
+@@ -17,6 +18,11 @@ from ..utils import (
+ )
+ 
+ 
++def get_element_by_id(id, html):
++    """Return the content of the tag with the specified ID in the passed HTML document"""
++    return get_element_by_attribute('id', id, html)
++
++
+ class NexxIE(InfoExtractor):
+     _VALID_URL = r'''(?x)
+                         (?:
+diff --git a/youtube_dl/extractor/slideshare.py b/youtube_dl/extractor/slideshare.py
+index e89ebeb..ccc2e02 100644
+--- a/youtube_dl/extractor/slideshare.py
++++ b/youtube_dl/extractor/slideshare.py
+@@ -4,12 +4,12 @@ import re
+ import json
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..compat import (
+     compat_urlparse,
+ )
+ from ..utils import (
+     ExtractorError,
+-    get_element_by_id,
+ )
+ 
+ 
+diff --git a/youtube_dl/extractor/teamtreehouse.py b/youtube_dl/extractor/teamtreehouse.py
+index d347e97..6fae409 100644
+--- a/youtube_dl/extractor/teamtreehouse.py
++++ b/youtube_dl/extractor/teamtreehouse.py
+@@ -4,13 +4,13 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+     clean_html,
+     determine_ext,
+     ExtractorError,
+     float_or_none,
+     get_element_by_class,
+-    get_element_by_id,
+     parse_duration,
+     remove_end,
+     urlencode_postdata,
+diff --git a/youtube_dl/extractor/twitcasting.py b/youtube_dl/extractor/twitcasting.py
+index 6596eef..8e91d22 100644
+--- a/youtube_dl/extractor/twitcasting.py
++++ b/youtube_dl/extractor/twitcasting.py
+@@ -4,11 +4,11 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+     clean_html,
+     float_or_none,
+     get_element_by_class,
+-    get_element_by_id,
+     parse_duration,
+     str_to_int,
+     unified_timestamp,
+diff --git a/youtube_dl/extractor/veehd.py b/youtube_dl/extractor/veehd.py
+index a6dc3c8..f0194c5 100644
+--- a/youtube_dl/extractor/veehd.py
++++ b/youtube_dl/extractor/veehd.py
+@@ -4,6 +4,7 @@ import re
+ import json
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..compat import (
+     compat_urllib_parse_unquote,
+     compat_urlparse,
+@@ -11,7 +12,6 @@ from ..compat import (
+ from ..utils import (
+     ExtractorError,
+     clean_html,
+-    get_element_by_id,
+ )
+ 
+ 
+diff --git a/youtube_dl/extractor/vidlii.py b/youtube_dl/extractor/vidlii.py
+index 47f328e..f4ef147 100644
+--- a/youtube_dl/extractor/vidlii.py
++++ b/youtube_dl/extractor/vidlii.py
+@@ -4,10 +4,10 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ 
+ from ..utils import (
+     float_or_none,
+-    get_element_by_id,
+     int_or_none,
+     strip_or_none,
+     unified_strdate,
+diff --git a/youtube_dl/extractor/xfileshare.py b/youtube_dl/extractor/xfileshare.py
+index 4dc3032..8ca2a78 100644
+--- a/youtube_dl/extractor/xfileshare.py
++++ b/youtube_dl/extractor/xfileshare.py
+@@ -4,6 +4,7 @@ from __future__ import unicode_literals
+ import re
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..compat import (
+     compat_chr,
+     compat_zip as zip,
+@@ -13,7 +14,6 @@ from ..utils import (
+     decode_packed_codes,
+     determine_ext,
+     ExtractorError,
+-    get_element_by_id,
+     int_or_none,
+     merge_dicts,
+     T,
+diff --git a/youtube_dl/extractor/youporn.py b/youtube_dl/extractor/youporn.py
+index ec6125a..cf573f2 100644
+--- a/youtube_dl/extractor/youporn.py
++++ b/youtube_dl/extractor/youporn.py
+@@ -6,12 +6,12 @@ import re
+ from time import sleep
+ 
+ from .common import InfoExtractor
++from .nexx import get_element_by_id
+ from ..utils import (
+     clean_html,
+     extract_attributes,
+     ExtractorError,
+     get_element_by_class,
+-    get_element_by_id,
+     int_or_none,
+     merge_dicts,
+     parse_count,
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 02a49ff..658cae1 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1976,11 +1976,6 @@ def xpath_attr(node, xpath, key, name=None, fatal=False, default=NO_DEFAULT):
+     return n.attrib[key]
+ 
+ 
+-def get_element_by_id(id, html):
+-    """Return the content of the tag with the specified ID in the passed HTML document"""
+-    return get_element_by_attribute('id', id, html)
+-
+-
+ def get_element_by_class(class_name, html):
+     """Return the content of the first tag with the specified class in the passed HTML document"""
+     retval = get_elements_by_class(class_name, html)

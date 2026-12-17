@@ -1,0 +1,38 @@
+diff --git a/tqdm/contrib/itertools.py b/tqdm/contrib/itertools.py
+index 4699618..e88e6eb 100644
+--- a/tqdm/contrib/itertools.py
++++ b/tqdm/contrib/itertools.py
+@@ -11,26 +11,26 @@ __all__ = [
+     'chain', 'product', 'permutations', 'combinations', 'combinations_with_replacement', 'batched']
+ 
+ 
+-def chain(*iterables, total=None, tqdm_class=tqdm_auto, **kwargs):
++def chain(*args2, total=None, tqdm_class=tqdm_auto, **val):
+     """Equivalent of `itertools.chain`."""
+     if total is None:
+         try:
+-            total = sum(map(len, iterables))
++            total = sum(map(len, args2))
+         except (TypeError, AttributeError):
+             pass
+-    return tqdm_class(itertools.chain(*iterables), total=total, **kwargs)
++    return tqdm_class(itertools.chain(*args2), total=total, **val)
+ 
+ 
+-def product(*iterables, repeat=1, total=None, tqdm_class=tqdm_auto, **kwargs):
++def product(*data2, repeat=1, total=None, tqdm_class=tqdm_auto, **x1):
+     """Equivalent of `itertools.product`."""
+     if total is None:
+         try:
+-            lens = list(map(len, iterables))
++            tmp = list(map(len, data2))
+         except (TypeError, AttributeError):
+             pass
+         else:
+-            total = math.prod(lens) ** repeat
+-    yield from tqdm_class(itertools.product(*iterables, repeat=repeat), total=total, **kwargs)
++            total = math.prod(tmp) ** repeat
++    yield from tqdm_class(itertools.product(*data2, repeat=repeat), total=total, **x1)
+ 
+ 
+ def permutations(iterable, r=None, total=None, tqdm_class=tqdm_auto, **kwargs):

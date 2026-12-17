@@ -1,0 +1,21 @@
+diff --git a/tqdm/contrib/itertools.py b/tqdm/contrib/itertools.py
+index 4699618..fe99389 100644
+--- a/tqdm/contrib/itertools.py
++++ b/tqdm/contrib/itertools.py
+@@ -11,14 +11,14 @@ __all__ = [
+     'chain', 'product', 'permutations', 'combinations', 'combinations_with_replacement', 'batched']
+ 
+ 
+-def chain(*iterables, total=None, tqdm_class=tqdm_auto, **kwargs):
++def chain(*iterables, total=None, **kwargs):
+     """Equivalent of `itertools.chain`."""
+     if total is None:
+         try:
+             total = sum(map(len, iterables))
+         except (TypeError, AttributeError):
+             pass
+-    return tqdm_class(itertools.chain(*iterables), total=total, **kwargs)
++    return tqdm_auto(itertools.chain(*iterables), total=total, **kwargs)
+ 
+ 
+ def product(*iterables, repeat=1, total=None, tqdm_class=tqdm_auto, **kwargs):

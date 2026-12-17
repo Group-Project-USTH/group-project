@@ -1,0 +1,25 @@
+diff --git a/httpx/_config.py b/httpx/_config.py
+index 467a6c9..fc34c23 100644
+--- a/httpx/_config.py
++++ b/httpx/_config.py
+@@ -167,7 +167,6 @@ class Limits:
+     * **max_keepalive_connections** - Allow the connection pool to maintain
+             keep-alive connections below this point. Should be less than or equal
+             to `max_connections`.
+-    * **keepalive_expiry** - Time limit on idle keep-alive connections in seconds.
+     """
+ 
+     def __init__(
+@@ -175,11 +174,10 @@ class Limits:
+         *,
+         max_connections: int | None = None,
+         max_keepalive_connections: int | None = None,
+-        keepalive_expiry: float | None = 5.0,
+     ) -> None:
+         self.max_connections = max_connections
+         self.max_keepalive_connections = max_keepalive_connections
+-        self.keepalive_expiry = keepalive_expiry
++        self.keepalive_expiry = 5.0
+ 
+     def __eq__(self, other: typing.Any) -> bool:
+         return (

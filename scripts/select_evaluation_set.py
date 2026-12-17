@@ -1,7 +1,7 @@
+import argparse
 import json
 import random
 import subprocess
-import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -152,8 +152,8 @@ def split_evenly(total: int, parts: int) -> list[int]:
     return [total // parts + (1 if index < total % parts else 0) for index in range(parts)]
 
 
-def select_evaluation_set(candidates: list[CandidateFile]) -> list[CandidateFile]:
-    generator = random.Random(RANDOM_SEED)
+def select_evaluation_set(candidates: list[CandidateFile], seed: int) -> list[CandidateFile]:
+    generator = random.Random(seed)
     picks_per_project: Counter[str] = Counter()
     selected: list[CandidateFile] = []
     for size_band in SIZE_BANDS:
@@ -178,10 +178,10 @@ def select_evaluation_set(candidates: list[CandidateFile]) -> list[CandidateFile
     return generator.sample(selected, len(selected))
 
 
-def describe(position: int, candidate: CandidateFile) -> dict[str, str]:
+def describe(position: int, candidate: CandidateFile, id_prefix: str) -> dict[str, str]:
     project = candidate.project
     return {
-        "file_id": f"F{position:02d}",
+        "file_id": f"{id_prefix}{position:02d}",
         "project": project.name,
         "licence": project.licence,
         "repository_url": project.repository_url,
@@ -191,19 +191,36 @@ def describe(position: int, candidate: CandidateFile) -> dict[str, str]:
     }
 
 
+def load_excluded_files(excluded_sets: list[Path]) -> set[tuple[str, str]]:
+    return {
+        (listed["project"], listed["path"])
+        for excluded_set in excluded_sets
+        for listed in json.loads(excluded_set.read_text())
+    }
+
+
 def main() -> None:
-    corpus_directory, output_file = Path(sys.argv[1]), Path(sys.argv[2])
-    corpus_directory.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("corpus_directory", type=Path)
+    parser.add_argument("output_file", type=Path)
+    parser.add_argument("--seed", type=int, default=RANDOM_SEED)
+    parser.add_argument("--id-prefix", default="F")
+    parser.add_argument("--exclude", type=Path, nargs="*", default=[])
+    args = parser.parse_args()
+    args.corpus_directory.mkdir(parents=True, exist_ok=True)
+    excluded_files = load_excluded_files(args.exclude)
     candidates = [
         candidate
         for project in SOURCE_PROJECTS
-        for candidate in find_candidate_files(project, check_out(project, corpus_directory))
+        for candidate in find_candidate_files(project, check_out(project, args.corpus_directory))
+        if (project.name, candidate.path) not in excluded_files
     ]
-    selected = select_evaluation_set(candidates)
+    selected = select_evaluation_set(candidates, args.seed)
     evaluation_set = [
-        describe(position, candidate) for position, candidate in enumerate(selected, start=1)
+        describe(position, candidate, args.id_prefix)
+        for position, candidate in enumerate(selected, start=1)
     ]
-    output_file.write_text(json.dumps(evaluation_set, indent=2) + "\n")
+    args.output_file.write_text(json.dumps(evaluation_set, indent=2) + "\n")
     files_per_project = Counter(candidate.project.name for candidate in selected)
     print(f"{len(evaluation_set)} of {len(candidates)} candidate files: {dict(files_per_project)}")
 

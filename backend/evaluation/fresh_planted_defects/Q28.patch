@@ -1,0 +1,112 @@
+diff --git a/rich/logging.py b/rich/logging.py
+index f1b16bd..f56966f 100644
+--- a/rich/logging.py
++++ b/rich/logging.py
+@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, ClassVar, Iterable
+ 
+ if TYPE_CHECKING:
+     from ._log_render import FormatTimeCallable
+-    from .console import Console, ConsoleRenderable
++    from .console import ConsoleRenderable
+     from .highlighter import Highlighter
+     from .traceback import Traceback
+ 
+@@ -31,8 +31,6 @@ class RichHandler(Handler):
+ 
+     Args:
+         level (int | str, optional): Log level. Defaults to logging.NOTSET.
+-        console (:class:`~rich.console.Console`, optional): Optional console instance to write logs.
+-            Default will use a global console instance writing to stdout.
+         show_time (bool, optional): Show a column for the time. Defaults to True.
+         omit_repeated_times (bool, optional): Omit repetition of the same time. Defaults to True.
+         show_level (bool, optional): Show a column for the level. Defaults to True.
+@@ -71,7 +69,6 @@ class RichHandler(Handler):
+     def __init__(
+         self,
+         level: int | str = logging.NOTSET,
+-        console: Console | None = None,
+         *,
+         show_time: bool = True,
+         omit_repeated_times: bool = True,
+@@ -95,7 +92,7 @@ class RichHandler(Handler):
+         keywords: list[str] | None = None,
+     ) -> None:
+         super().__init__(level=level)
+-        self.console = console or get_console()
++        self.console = get_console()
+         self.highlighter = highlighter or self.HIGHLIGHTER_CLASS()
+         self._log_render = LogRender(
+             show_time=show_time,
+diff --git a/tests/test_logging.py b/tests/test_logging.py
+index d7f253b..9827c45 100644
+--- a/tests/test_logging.py
++++ b/tests/test_logging.py
+@@ -7,15 +7,13 @@ import pytest
+ from rich.console import Console
+ from rich.logging import RichHandler
+ 
+-handler = RichHandler(
+-    console=Console(
+-        file=io.StringIO(),
+-        force_terminal=True,
+-        width=80,
+-        color_system="truecolor",
+-        _environ={},
+-    ),
+-    enable_link_path=False,
++handler = RichHandler(enable_link_path=False)
++handler.console = Console(
++    file=io.StringIO(),
++    force_terminal=True,
++    width=80,
++    color_system="truecolor",
++    _environ={},
+ )
+ 
+ logging.basicConfig(
+@@ -39,9 +37,8 @@ def test_exception():
+         color_system=None,
+         _environ={},
+     )
+-    handler_with_tracebacks = RichHandler(
+-        console=console, enable_link_path=False, rich_tracebacks=True
+-    )
++    handler_with_tracebacks = RichHandler(enable_link_path=False, rich_tracebacks=True)
++    handler_with_tracebacks.console = console
+     formatter = logging.Formatter("FORMATTER %(message)s %(asctime)s")
+     handler_with_tracebacks.setFormatter(formatter)
+     log.addHandler(handler_with_tracebacks)
+@@ -69,12 +66,12 @@ def test_exception_with_extra_lines():
+         _environ={},
+     )
+     handler_extra_lines = RichHandler(
+-        console=console,
+         enable_link_path=False,
+         markup=True,
+         rich_tracebacks=True,
+         tracebacks_extra_lines=5,
+     )
++    handler_extra_lines.console = console
+     log.addHandler(handler_extra_lines)
+ 
+     try:
+@@ -99,7 +96,8 @@ def test_stderr_and_stdout_are_none(monkeypatch):
+     monkeypatch.setattr("sys.stderr", None)
+ 
+     console = Console(_environ={})
+-    target_handler = RichHandler(console=console)
++    target_handler = RichHandler()
++    target_handler.console = console
+     actual_record: logging.LogRecord | None = None
+ 
+     def mock_handle_error(record):
+@@ -129,7 +127,8 @@ def test_markup_and_highlight():
+         color_system="truecolor",
+         _environ={},
+     )
+-    handler = RichHandler(console=console)
++    handler = RichHandler()
++    handler.console = console
+ 
+     # Check defaults are as expected
+     assert handler.highlighter

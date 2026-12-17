@@ -1,0 +1,61 @@
+diff --git a/beetsplug/metasync/__init__.py b/beetsplug/metasync/__init__.py
+index 1826f13..c238ecf 100644
+--- a/beetsplug/metasync/__init__.py
++++ b/beetsplug/metasync/__init__.py
+@@ -4,7 +4,7 @@ from __future__ import annotations
+ 
+ from abc import ABCMeta, abstractmethod
+ from importlib import import_module
+-from typing import TYPE_CHECKING, ClassVar, Protocol
++from typing import TYPE_CHECKING, ClassVar
+ 
+ from confuse import ConfigValueError
+ 
+@@ -24,12 +24,6 @@ METASYNC_MODULE = "beetsplug.metasync"
+ SOURCES = {"amarok": "Amarok", "itunes": "Itunes"}
+ 
+ 
+-class MetaSyncCLIOpts(Protocol):
+-    limit: int | None
+-    pretend: bool | None
+-    sources: list[str]
+-
+-
+ class MetaSource(metaclass=ABCMeta):
+     item_types: ClassVar[dict[str, types.Type]]
+ 
+@@ -92,23 +86,28 @@ class MetaSyncPlugin(BeetsPlugin):
+         )
+         cmd.parser.add_format_option()
+         cmd.parser.add_limit_option()
+-        cmd.func = self.func
++        cmd.func = lambda lib, opts, args: self.func(
++            lib, args, opts.limit, opts.pretend, opts.sources
++        )
+         return [cmd]
+ 
+     def func(
+-        self, lib: Library, opts: MetaSyncCLIOpts, args: list[str]
++        self,
++        lib: Library,
++        args: list[str],
++        limit: int | None,
++        pretend: bool | None,
++        requested_sources: list[str],
+     ) -> None:
+         """Command handler for the metasync function."""
+-        pretend = opts.pretend
+-
+         sources = []
+-        for source in opts.sources:
++        for source in requested_sources:
+             sources.extend(source.split(","))
+ 
+         sources = sources or self.config["source"].as_str_seq()
+ 
+         meta_source_instances = {}
+-        items = lib.items(args, limit=opts.limit)
++        items = lib.items(args, limit=limit)
+ 
+         # Avoid needlessly instantiating meta sources (can be expensive)
+         if not items:
