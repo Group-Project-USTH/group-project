@@ -180,3 +180,12 @@ Detection per kind, after / before / without (3 planted files each, scattered li
   plugin; on modifiability it passes 31%, against 72% and 69%. Detection subtracts each
   Approach's own baseline, so this does not inflate it. But no Run here shows whether those
   extra fails are right or false alarms.
+
+### Re-scored on 2026-12-17 (exploratory)
+
+The decision rule for planted-defect comparisons changed on 2026-12-17
+([`planted-defects.md`](planted-defects.md), "Changed on 2026-12-17"). Under it, none of the
+judged rows above counts as a difference: detection, the primary row, is +11.4 pt with p 0.125
+for the skill after the change against Claude Code without the plugin. Pointing with the
+baseline subtracted is +10.0 pt (Holm-adjusted p 0.789). The re-scored rows are in that
+section. The results above stand as recorded under the rule this set was registered with.

@@ -1,9 +1,10 @@
-from maintainability_lens.evaluation.approach_comparison import (
+from maintainability_lens.evaluation.paired_comparison import (
     CONFIDENCE,
     RESAMPLES,
     SEED,
     ComparedRow,
     ComparisonOutcome,
+    DecisionRule,
 )
 from maintainability_lens.evaluation.recorded_findings import Approach
 
@@ -32,6 +33,10 @@ def format_interval(interval: tuple[float, float] | None, is_usd: bool) -> str:
     return f"{format_difference(interval[0], is_usd)} to {format_difference(interval[1], is_usd)}"
 
 
+def format_p_value(p_value: float | None) -> str:
+    return "n/a" if p_value is None else f"{p_value:.3f}"
+
+
 def describe_outcome(outcome: ComparisonOutcome, compared: str, against: str) -> str:
     if outcome is ComparisonOutcome.COMPARED_BETTER:
         return f"{compared} is better"
@@ -46,6 +51,7 @@ def format_comparison_report(rows: list[ComparedRow], file_count: int) -> str:
         f"Claude Code with the plugin against without it, on {file_count} files",
         "the files",
         (Approach.CLAUDE_CODE_SKILL, Approach.CLAUDE_CODE_WITHOUT_PLUGIN),
+        DecisionRule.BOOTSTRAP_INTERVAL,
     )
 
 
@@ -62,6 +68,7 @@ def format_planted_defect_report(
         f"{original_count} originals",
         "the originals",
         approaches,
+        DecisionRule.SIGN_FLIP_HOLM,
     )
 
 
@@ -70,22 +77,46 @@ def format_report(
     title: str,
     resampled: str,
     approaches: tuple[Approach, Approach],
+    decision_rule: DecisionRule,
 ) -> str:
     compared, against = (APPROACH_LABELS[approach] for approach in approaches)
+    method = (
+        f"{100 * CONFIDENCE:.0f}% bootstrap interval over {RESAMPLES:,} resamples of {resampled}, "
+        f"seed {SEED}"
+    )
+    if decision_rule is DecisionRule.SIGN_FLIP_HOLM:
+        method += (
+            f"; p from a paired sign-flip test over {RESAMPLES:,} random swaps of the two "
+            f"Approaches within {resampled}, seed {SEED}"
+        )
     lines = [
-        f"{title}. Difference: {compared} minus {against}; {100 * CONFIDENCE:.0f}% bootstrap "
-        f"interval over {RESAMPLES:,} resamples of {resampled}, seed {SEED}.",
+        f"{title}. Difference: {compared} minus {against}; {method}. "
+        f"Outcome: better only if {decision_rule}.",
         "",
-        f"| | {compared} | {against} | difference | interval | outcome |",
-        "|---|---|---|---|---|---|",
     ]
+    if decision_rule is DecisionRule.SIGN_FLIP_HOLM:
+        lines += [
+            f"| | {compared} | {against} | difference | interval | p | p, Holm | outcome |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+    else:
+        lines += [
+            f"| | {compared} | {against} | difference | interval | outcome |",
+            "|---|---|---|---|---|---|",
+        ]
     for row in rows:
+        p_values = (
+            f"| {format_p_value(row.p_value)} | {format_p_value(row.adjusted_p_value)} "
+            if decision_rule is DecisionRule.SIGN_FLIP_HOLM
+            else ""
+        )
         lines.append(
             f"| {row.name} ({row.direction}) "
             f"| {format_value(row.compared, row.is_usd)} "
             f"| {format_value(row.against, row.is_usd)} "
             f"| {format_difference(row.difference, row.is_usd)} "
             f"| {format_interval(row.interval, row.is_usd)} "
+            f"{p_values}"
             f"| {describe_outcome(row.outcome, compared, against)} |"
         )
     return "\n".join(lines)

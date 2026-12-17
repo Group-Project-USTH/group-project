@@ -63,8 +63,9 @@ in `plugin/`; Python goes in `backend/`.
   analysis, and the natural flips between Runs without the claim;
   `evidence_checks.py` checks that cited Evidence exists in the checkout;
   `approach_comparison.py` compares Claude Code with the plugin against without it by the
-  success criteria, with intervals from `paired_bootstrap.py`, and `comparison_report.py`
-  prints it.
+  success criteria; `paired_comparison.py` compares two Approaches' counts row by row, with
+  intervals from `paired_bootstrap.py` and p-values from `paired_permutation.py`; and
+  `comparison_report.py` prints it.
   `rating_calibration.py` derives five-level Rating limits from the Calibration set's Risk
   profiles.
 - `mcp_server.py`: the MCP server (`maintainability-lens mcp`, stdio) that serves the

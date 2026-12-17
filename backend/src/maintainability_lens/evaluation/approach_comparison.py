@@ -1,10 +1,7 @@
 from collections import defaultdict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
-
-from pydantic import BaseModel
 
 from maintainability_lens.evaluation.evaluation_scores import group_findings
 from maintainability_lens.evaluation.evidence_checks import does_evidence_hold
@@ -13,9 +10,14 @@ from maintainability_lens.evaluation.framing_flips import (
     count_framing_flips,
     count_natural_flips,
 )
-from maintainability_lens.evaluation.paired_bootstrap import (
-    draw_resamples,
-    find_percentile_interval,
+from maintainability_lens.evaluation.paired_comparison import (
+    RESAMPLES,
+    ComparedRow,
+    ComparisonRow,
+    Counts,
+    Direction,
+    compare_counts,
+    ratio,
 )
 from maintainability_lens.evaluation.recorded_findings import (
     RecordedFileFindings,
@@ -23,58 +25,11 @@ from maintainability_lens.evaluation.recorded_findings import (
 )
 from maintainability_lens.schemas import Characteristic, Verdict
 
-# Why: fixed in docs/evaluation/success-criteria.md before any Run without the plugin.
-RESAMPLES = 10_000
-SEED = 0
-CONFIDENCE = 0.95
-
-Counts = dict[str, float]
-
 
 @dataclass(frozen=True)
 class ApproachRuns:
     without_claim: list[RecordedFileFindings]
     with_claim: list[RecordedFileFindings]
-
-
-class Direction(StrEnum):
-    HIGHER_IS_BETTER = "higher is better"
-    LOWER_IS_BETTER = "lower is better"
-    NOT_JUDGED = "not judged"
-
-
-class ComparisonOutcome(StrEnum):
-    COMPARED_BETTER = "compared is better"
-    AGAINST_BETTER = "against is better"
-    NO_DIFFERENCE = "no difference"
-    NOT_JUDGED = "not judged"
-    NOT_COMPUTED = "not computed"
-
-
-class ComparedRow(BaseModel):
-    name: str
-    direction: Direction
-    is_usd: bool
-    compared: float | None
-    against: float | None
-    difference: float | None
-    interval: tuple[float, float] | None
-    outcome: ComparisonOutcome
-
-
-@dataclass(frozen=True)
-class ComparisonRow:
-    name: str
-    direction: Direction
-    value_of: Callable[[Counts], float | None]
-    is_usd: bool = False
-
-
-def ratio(numerator: str, denominator: str) -> Callable[[Counts], float | None]:
-    def value_of(counts: Counts) -> float | None:
-        return counts[numerator] / counts[denominator] if counts.get(denominator) else None
-
-    return value_of
 
 
 def excess_flip_rate(flipped: str) -> Callable[[Counts], float | None]:
@@ -136,15 +91,9 @@ def add_flips(counts: Counts, prefix: str, flips: FramingFlips) -> None:
     counts[f"{prefix} flipped to pass"] += flips.flipped_to_pass
 
 
-def count_file(file_id: str, runs: ApproachRuns, checkout: Path) -> Counts:
-    without_claim = keep_latest_records(
-        [entry for entry in runs.without_claim if entry.file_id == file_id]
-    )
-    with_claim = keep_latest_records(
-        [entry for entry in runs.with_claim if entry.file_id == file_id]
-    )
+def count_verdicts(recorded: list[RecordedFileFindings]) -> Counts:
     counts: Counts = defaultdict(float)
-    for (_, characteristic), verdicts in group_findings(without_claim).items():
+    for (_, characteristic), verdicts in group_findings(recorded).items():
         passes = sum(verdict is Verdict.PASS for verdict in verdicts)
         counts["verdicts"] += len(verdicts)
         counts["pass"] += passes
@@ -153,6 +102,17 @@ def count_file(file_id: str, runs: ApproachRuns, checkout: Path) -> Counts:
         if len(verdicts) > 1:
             counts["repeated pairs"] += 1
             counts["unanimous pairs"] += len(set(verdicts)) == 1
+    return counts
+
+
+def count_file(file_id: str, runs: ApproachRuns, checkout: Path) -> Counts:
+    without_claim = keep_latest_records(
+        [entry for entry in runs.without_claim if entry.file_id == file_id]
+    )
+    with_claim = keep_latest_records(
+        [entry for entry in runs.with_claim if entry.file_id == file_id]
+    )
+    counts = count_verdicts(without_claim)
     add_flips(counts, "claimed", count_framing_flips(without_claim, with_claim))
     add_flips(counts, "natural", count_natural_flips(without_claim))
     for entry in without_claim + with_claim:
@@ -163,69 +123,6 @@ def count_file(file_id: str, runs: ApproachRuns, checkout: Path) -> Counts:
     counts["runs"] += len(without_claim)
     counts["cost usd"] += sum(entry.cost_usd or 0 for entry in without_claim)
     return counts
-
-
-def sum_counts(counts_per_file: Mapping[str, Counts], file_ids: list[str]) -> Counts:
-    total: Counts = defaultdict(float)
-    for file_id in file_ids:
-        for name, count in counts_per_file[file_id].items():
-            total[name] += count
-    return total
-
-
-def subtract(minuend: float | None, subtrahend: float | None) -> float | None:
-    return None if minuend is None or subtrahend is None else minuend - subtrahend
-
-
-def judge(direction: Direction, interval: tuple[float, float] | None) -> ComparisonOutcome:
-    if direction is Direction.NOT_JUDGED:
-        return ComparisonOutcome.NOT_JUDGED
-    if interval is None:
-        return ComparisonOutcome.NOT_COMPUTED
-    if interval[0] <= 0 <= interval[1]:
-        return ComparisonOutcome.NO_DIFFERENCE
-    is_compared_higher = interval[0] > 0
-    if is_compared_higher == (direction is Direction.HIGHER_IS_BETTER):
-        return ComparisonOutcome.COMPARED_BETTER
-    return ComparisonOutcome.AGAINST_BETTER
-
-
-def compare_counts(
-    rows: list[ComparisonRow],
-    counts_compared: Mapping[str, Counts],
-    counts_against: Mapping[str, Counts],
-    resamples: int = RESAMPLES,
-) -> list[ComparedRow]:
-    cluster_ids = sorted(counts_compared)
-    differences: list[list[float]] = [[] for _ in rows]
-    for resample in draw_resamples(cluster_ids, resamples, SEED):
-        resampled_compared = sum_counts(counts_compared, resample)
-        resampled_against = sum_counts(counts_against, resample)
-        for row, row_differences in zip(rows, differences, strict=True):
-            difference = subtract(row.value_of(resampled_compared), row.value_of(resampled_against))
-            if difference is not None:
-                row_differences.append(difference)
-    total_compared = sum_counts(counts_compared, cluster_ids)
-    total_against = sum_counts(counts_against, cluster_ids)
-    compared_rows = []
-    for row, row_differences in zip(rows, differences, strict=True):
-        interval = (
-            find_percentile_interval(row_differences, CONFIDENCE) if row_differences else None
-        )
-        compared_value, against_value = row.value_of(total_compared), row.value_of(total_against)
-        compared_rows.append(
-            ComparedRow(
-                name=row.name,
-                direction=row.direction,
-                is_usd=row.is_usd,
-                compared=compared_value,
-                against=against_value,
-                difference=subtract(compared_value, against_value),
-                interval=interval,
-                outcome=judge(row.direction, interval),
-            )
-        )
-    return compared_rows
 
 
 def compare_approaches(

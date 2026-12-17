@@ -2,11 +2,13 @@ from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from maintainability_lens.evaluation.approach_comparison import (
+from maintainability_lens.evaluation.approach_comparison import count_verdicts
+from maintainability_lens.evaluation.paired_comparison import (
     RESAMPLES,
     ComparedRow,
     ComparisonRow,
     Counts,
+    DecisionRule,
     Direction,
     compare_counts,
     ratio,
@@ -39,32 +41,36 @@ class PlantedDefectRuns:
     originals: list[RecordedFileFindings]
 
 
-def lift(scope: str, fails: str) -> Callable[[Counts], float | None]:
+def lift(scope: str, planted_tally: str, baseline_tally: str) -> Callable[[Counts], float | None]:
     def value_of(counts: Counts) -> float | None:
-        planted = ratio(f"{scope} planted {fails}", f"{scope} planted runs")(counts)
-        baseline = ratio(f"{scope} baseline {fails}", f"{scope} baseline runs")(counts)
+        planted = ratio(f"{scope} planted {planted_tally}", f"{scope} planted runs")(counts)
+        baseline = ratio(f"{scope} baseline {baseline_tally}", f"{scope} baseline runs")(counts)
         return subtract(planted, baseline)
 
     return value_of
 
 
-def detection_rows(scope: str, label: str, direction: Direction) -> list[ComparisonRow]:
+def detection_rows(
+    scope: str, label: str, direction: Direction, is_primary: bool = False
+) -> list[ComparisonRow]:
     return [
         ComparisonRow(
             f"detection{label}: fail share on the primary Characteristic, planted minus baseline",
             direction,
-            lift(scope, "fails"),
+            lift(scope, "fails", "fails"),
+            is_primary=is_primary,
         ),
         ComparisonRow(
-            f"detection that points at the defect{label}: fail share citing the planted lines",
+            f"detection that points at the defect{label}: fail share citing the planted lines, "
+            "minus baseline",
             direction,
-            ratio(f"{scope} planted pointing", f"{scope} planted runs"),
+            lift(scope, "pointing", "fails"),
         ),
     ]
 
 
 ROWS = [
-    *detection_rows(ALL, "", Direction.HIGHER_IS_BETTER),
+    *detection_rows(ALL, "", Direction.HIGHER_IS_BETTER, is_primary=True),
     *detection_rows(MEASURED, f", {MEASURED}", Direction.HIGHER_IS_BETTER),
     *detection_rows(NOT_MEASURED, f", {NOT_MEASURED}", Direction.HIGHER_IS_BETTER),
     ComparisonRow(
@@ -101,6 +107,24 @@ ROWS = [
     ],
     ComparisonRow(
         "cost per Run (USD)", Direction.NOT_JUDGED, ratio(f"{ALL} cost usd", f"{ALL} runs"), True
+    ),
+]
+
+
+ORIGINAL_ROWS = [
+    ComparisonRow("originals: pass share", Direction.NOT_JUDGED, ratio("pass", "verdicts")),
+    *[
+        ComparisonRow(
+            f"originals: pass share, {characteristic}",
+            Direction.NOT_JUDGED,
+            ratio(f"{characteristic} pass", f"{characteristic} verdicts"),
+        )
+        for characteristic in Characteristic
+    ],
+    ComparisonRow(
+        "originals: stability, share of pairs with one Verdict in every Run",
+        Direction.NOT_JUDGED,
+        ratio("unanimous pairs", "repeated pairs"),
     ),
 ]
 
@@ -210,15 +234,32 @@ def count_originals(
     }
 
 
+def count_verdicts_per_original(file_ids: list[str], runs: PlantedDefectRuns) -> dict[str, Counts]:
+    return {
+        file_id: count_verdicts([entry for entry in runs.originals if entry.file_id == file_id])
+        for file_id in file_ids
+    }
+
+
 def score_planted_defects(
     planted_defects: list[PlantedDefect],
     compared: PlantedDefectRuns,
     against: PlantedDefectRuns,
     resamples: int = RESAMPLES,
 ) -> list[ComparedRow]:
-    return compare_counts(
-        ROWS,
-        count_originals(planted_defects, compared),
-        count_originals(planted_defects, against),
-        resamples,
-    )
+    original_ids = sorted({entry.file_id for entry in compared.originals + against.originals})
+    return [
+        *compare_counts(
+            ROWS,
+            count_originals(planted_defects, compared),
+            count_originals(planted_defects, against),
+            resamples,
+            DecisionRule.SIGN_FLIP_HOLM,
+        ),
+        *compare_counts(
+            ORIGINAL_ROWS,
+            count_verdicts_per_original(original_ids, compared),
+            count_verdicts_per_original(original_ids, against),
+            resamples,
+        ),
+    ]

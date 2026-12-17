@@ -12,6 +12,7 @@ from maintainability_lens.evaluation import (
 )
 from maintainability_lens.schemas import Characteristic, Evidence, Finding, Verdict
 
+ORIGINAL_COUNT = 12
 PLANTED_DEFECTS = [
     PlantedDefect(
         planted_id=planted_id,
@@ -20,10 +21,14 @@ PLANTED_DEFECTS = [
         patch=Path(f"{planted_id}.patch"),
         planted_lines=[PlantedLines(file="app.py", line_start=10, line_end=50)],
     )
-    for planted_id, file_id in (("P01", "F01"), ("P02", "F02"))
+    for planted_id, file_id in (
+        (f"P{number:02d}", f"F{number:02d}") for number in range(1, ORIGINAL_COUNT + 1)
+    )
 ]
 DETECTION = "detection: fail share on the primary Characteristic, planted minus baseline"
-POINTING = "detection that points at the defect: fail share citing the planted lines"
+POINTING = (
+    "detection that points at the defect: fail share citing the planted lines, minus baseline"
+)
 
 
 def recorded(
@@ -60,23 +65,25 @@ def runs(
     original_verdicts: list[str] = ["pass"] * 5,
     cited_line: int = 20,
     also_failing: tuple[Characteristic, ...] = (),
+    other_originals: tuple[str, ...] = (),
 ) -> PlantedDefectRuns:
     return PlantedDefectRuns(
         planted=[
-            recorded(planted_id, repetition, verdict, cited_line, also_failing)
-            for planted_id in ("P01", "P02")
+            recorded(planted_defect.planted_id, repetition, verdict, cited_line, also_failing)
+            for planted_defect in PLANTED_DEFECTS
             for repetition, verdict in enumerate(planted_verdicts)
         ],
         originals=[
             recorded(file_id, repetition, verdict)
-            for file_id in ("F01", "F02")
+            for file_id in [planted_defect.file_id for planted_defect in PLANTED_DEFECTS]
+            + list(other_originals)
             for repetition, verdict in enumerate(original_verdicts)
         ],
     )
 
 
 def score(with_plugin: PlantedDefectRuns, without_plugin: PlantedDefectRuns) -> dict:
-    rows = score_planted_defects(PLANTED_DEFECTS, with_plugin, without_plugin, resamples=200)
+    rows = score_planted_defects(PLANTED_DEFECTS, with_plugin, without_plugin, resamples=1000)
     return {row.name: row for row in rows}
 
 
@@ -85,7 +92,33 @@ def test_catching_the_planted_defect_more_often_with_the_plugin_is_judged_better
 
     detection = rows[DETECTION]
     assert (detection.compared, detection.against) == (1, 0)
+    assert detection.adjusted_p_value is not None and detection.adjusted_p_value < 0.05
     assert detection.outcome is ComparisonOutcome.COMPARED_BETTER
+
+
+def test_a_difference_on_one_original_alone_is_not_judged_better() -> None:
+    with_plugin = runs(["pass"] * 5)
+    one_original_caught = [
+        entry.model_copy(update={"findings": failing_analysability(entry)})
+        if entry.file_id == "P01"
+        else entry
+        for entry in with_plugin.planted
+    ]
+    with_plugin = PlantedDefectRuns(planted=one_original_caught, originals=with_plugin.originals)
+
+    rows = score(with_plugin, runs(["pass"] * 5))
+
+    assert rows[DETECTION].compared == 1 / ORIGINAL_COUNT
+    assert rows[DETECTION].outcome is ComparisonOutcome.NO_DIFFERENCE
+
+
+def failing_analysability(entry: RecordedFileFindings) -> list[Finding]:
+    return [
+        finding.model_copy(update={"verdict": Verdict.FAIL})
+        if finding.characteristic is Characteristic.ANALYSABILITY
+        else finding
+        for finding in entry.findings
+    ]
 
 
 def test_a_fail_that_cites_other_lines_detects_but_does_not_point() -> None:
@@ -93,6 +126,26 @@ def test_a_fail_that_cites_other_lines_detects_but_does_not_point() -> None:
 
     assert rows[DETECTION].compared == 1
     assert rows[POINTING].compared == 0
+
+
+def test_pointing_subtracts_the_fail_share_on_the_original() -> None:
+    failing_in_the_baseline_runs = ["pass", "pass", "pass", "fail", "fail"]
+
+    rows = score(runs(["fail"] * 5, failing_in_the_baseline_runs), runs(["pass"] * 5))
+
+    assert rows[POINTING].compared == 0
+
+
+def test_the_originals_rows_count_every_original_and_every_run() -> None:
+    rows = score(
+        runs(["fail"] * 5, other_originals=("F99",)),
+        runs(["fail"] * 5, ["fail"] * 5, other_originals=("F99",)),
+    )
+
+    pass_share = rows["originals: pass share"]
+    assert (pass_share.compared, pass_share.against) == (1, 0.8)
+    stability = rows["originals: stability, share of pairs with one Verdict in every Run"]
+    assert stability.compared == 1
 
 
 def test_a_missing_run_counts_as_not_failing() -> None:
@@ -119,3 +172,12 @@ def test_collateral_counts_only_characteristics_the_kind_should_leave_alone() ->
     name = "collateral: fail share elsewhere, planted minus baseline"
     assert expected_rows[name].compared == 0
     assert collateral_rows[name].compared == 1
+
+
+def test_only_the_rows_after_overall_detection_are_adjusted_for_multiple_rows() -> None:
+    rows = score(runs(["fail"] * 5), runs(["pass"] * 5))
+
+    detection, pointing = rows[DETECTION], rows[POINTING]
+    assert detection.adjusted_p_value == detection.p_value
+    assert pointing.p_value is not None and pointing.adjusted_p_value is not None
+    assert pointing.adjusted_p_value > pointing.p_value
