@@ -153,14 +153,41 @@ Each item is its own PR:
 ## Added on 2026-12-21, before the projects were selected
 
 - **Seed** for drawing the originals: 20261221.
-- **Projects:** `scripts/select_held_out_projects.py` walks the 2026-11-01 snapshot from rank 181 and writes
-  `backend/evaluation/held_out_projects.json`. The permissive licences are the SPDX ids
+- **Projects:** `scripts/select_held_out_projects.py` walks the 2026-11-01 snapshot from rank
+  181 and writes `backend/evaluation/held_out_projects.json`. The permissive licences are the SPDX ids
   MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, MPL-2.0, ISC and Unlicense, as GitHub reports
   them; a repository GitHub reports as `NOASSERTION` or another licence is skipped.
-- **Originals:** `scripts/select_evaluation_set.py --projects backend/evaluation/held_out_projects.json
-  --files-per-size-band 20 --maximum-files-per-project 5 --seed 20261221 --id-prefix H`.
+- **Originals:** `scripts/select_evaluation_set.py --projects
+  backend/evaluation/held_out_projects.json --files-per-size-band 20
+  --maximum-files-per-project 5 --seed 20261221 --id-prefix H`.
   If the strata cannot fill 60 files, the shortfall is reported, not filled by hand.
+
+## The draw, 2026-12-21
+
+- **Projects** (`backend/evaluation/held_out_projects.json`), by download rank, up to 221:
+  tabulate, opentelemetry-instrumentation (opentelemetry-python-contrib), contourpy,
+  langchain, prometheus-client, google-genai, xlsxwriter, identify, pre-commit, sentry-sdk,
+  gitpython and mpmath. Skipped for their licence: pypdf, msal, dill, jsonpointer and sympy
+  (`NOASSERTION`), keyring and two jaraco packages (no licence GitHub recognises), and chardet
+  (0BSD, which is permissive but not on the list fixed before the walk).
+- **Originals** (`backend/evaluation/held_out_originals.json`): 52 of 1,482 candidate files,
+  H01 to H52. Ten projects gave 5 each; identify and tabulate have one file each that fits
+  the strata.
+- **Kinds and Benign controls** (`backend/evaluation/held_out_kind_assignment.json`, from
+  `scripts/assign_held_out_kinds.py` with the seed above): the 12 kinds in a seeded order
+  are dealt to H01..H52 in turn, so 4 kinds have 5 Planted defects and 8 have 4. Twelve
+  originals, drawn with the same generator, each get one Benign control, 4 per kind. A
+  Planted defect's id is `HP` and its original's number; a Benign control's is `HB`.
 
 ## Deviations
 
-None yet.
+1. **52 originals, not 60** (found 2026-12-21, in the draw). The plan asked for 5 files from
+   each of 12 projects, and two projects have only one file that fits the strata. As the plan
+   requires, the shortfall is reported, not filled by hand. The resampling estimate puts
+   power between 73% (40 originals) and 94% (60) for a true +11 pt difference, and lower
+   with one Planted defect per original. Each kind has 4 or 5 Planted defects instead of 5.
+2. **When a kind cannot be planted in its original** (2026-12-21, before any patch). The
+   plan's rule gave the kind to an original not yet given one, and there are none left. The
+   writer records why. Then the kind swaps with the first later original, in id order, that
+   can take it and whose own kind can be planted in the first. If no swap works, that kind
+   is one short, and the report says so.
