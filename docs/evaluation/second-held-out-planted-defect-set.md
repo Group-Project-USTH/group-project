@@ -50,7 +50,7 @@ Every step before the patches was mechanical, from the seed and the writers' tab
 
 The tables and the result are in
 [`second_held_out_feasibility.json`](../../backend/evaluation/second_held_out_feasibility.json).
-Then the writers wrote the 68 patches. 62 passed the check at once; 4 more passed after the
+Then the writers wrote the 68 patches. 62 passed the check at once; 3 more passed after the
 writers revised them from the failure message. Three proved impossible:
 
 - **LP35**, hub in fastjsonschema's `generator.py`: the check counts production importers
