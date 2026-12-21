@@ -1,0 +1,21 @@
+diff --git a/git/objects/tree.py b/git/objects/tree.py
+index a4c6f22..ee66375 100644
+--- a/git/objects/tree.py
++++ b/git/objects/tree.py
+@@ -267,7 +267,15 @@ class Tree(IndexObject, git_diff.Diffable, util.Traversable):
+             item = self
+             tokens = file.split("/")
+             for i, token in enumerate(tokens):
+-                item = tree[token]
++                item = None
++                for binsha, mode, name in tree._cache:
++                    if name == token:
++                        item = tree._map_id_to_type[mode >> 12](
++                            tree.repo, binsha, mode, join_path(tree.path, name)
++                        )
++                        break
++                if item is None:
++                    raise KeyError(msg % token)
+                 if item.type == "tree":
+                     tree = item
+                 else:

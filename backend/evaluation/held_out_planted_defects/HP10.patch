@@ -1,0 +1,52 @@
+diff --git a/libs/langchain/langchain_classic/chains/conversational_retrieval/base.py b/libs/langchain/langchain_classic/chains/conversational_retrieval/base.py
+index 669c6f6..842cc3c 100644
+--- a/libs/langchain/langchain_classic/chains/conversational_retrieval/base.py
++++ b/libs/langchain/langchain_classic/chains/conversational_retrieval/base.py
+@@ -3,12 +3,14 @@
+ from __future__ import annotations
+ 
+ import inspect
++import json
+ import warnings
+ from abc import abstractmethod
+ from collections.abc import Callable
+ from pathlib import Path
+ from typing import Any
+ 
++import yaml
+ from langchain_core._api import deprecated
+ from langchain_core.callbacks import (
+     AsyncCallbackManagerForChainRun,
+@@ -249,7 +251,31 @@ class BaseConversationalRetrievalChain(Chain):
+         if self.get_chat_history:
+             msg = "Chain not saveable when `get_chat_history` is not None."
+             raise ValueError(msg)
+-        super().save(file_path)
++        if self.memory is not None:
++            msg = "Saving of memory is not yet supported."
++            raise ValueError(msg)
++
++        # Fetch dictionary to save
++        chain_dict = self.model_dump()
++        if "_type" not in chain_dict:
++            msg = f"Chain {self} does not support saving."
++            raise NotImplementedError(msg)
++
++        # Convert file to Path object.
++        save_path = Path(file_path) if isinstance(file_path, str) else file_path
++
++        directory_path = save_path.parent
++        directory_path.mkdir(parents=True, exist_ok=True)
++
++        if save_path.suffix == ".json":
++            with save_path.open("w") as f:
++                json.dump(chain_dict, f, indent=4)
++        elif save_path.suffix.endswith((".yaml", ".yml")):
++            with save_path.open("w") as f:
++                yaml.dump(chain_dict, f, default_flow_style=False)
++        else:
++            msg = f"{save_path} must be json or yaml"
++            raise ValueError(msg)
+ 
+ 
+ @deprecated(

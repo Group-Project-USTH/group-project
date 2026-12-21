@@ -1,0 +1,74 @@
+diff --git a/google/genai/_gaos/types/interactions/computeruse.py b/google/genai/_gaos/types/interactions/computeruse.py
+index 19bd209..fec9063 100644
+--- a/google/genai/_gaos/types/interactions/computeruse.py
++++ b/google/genai/_gaos/types/interactions/computeruse.py
+@@ -123,24 +123,57 @@ class ComputerUse(BaseModel):
+         by_alias = current_by_alias()
+         use_field_names = by_alias is False
+         serialization_methods_dump = current_serialization_methods_dump()
+-        skip_filtered = (
+-            serialization_methods_dump
+-            or exclude_none is False
+-            or current_filtered_dump()
+-        )
++        filtered_dump = current_filtered_dump()
+         serialized = handler(self)
+         m = {}
+ 
+         for n, f in type(self).model_fields.items():
+-            k = f.alias if f.alias is not None else n
+-            key = k if by_alias or k in serialized else n
+-            if key not in serialized and skip_filtered:
+-                continue
++            if f.alias is not None:
++                k = f.alias
++            else:
++                k = n
++            if by_alias:
++                key = k
++                if key not in serialized:
++                    if serialization_methods_dump:
++                        continue
++                    elif exclude_none is False:
++                        continue
++                    elif filtered_dump:
++                        continue
++            elif k in serialized:
++                key = k
++            elif k != n:
++                key = n
++                if key not in serialized:
++                    if serialization_methods_dump:
++                        continue
++                    elif exclude_none is False:
++                        continue
++                    elif filtered_dump:
++                        continue
++            else:
++                key = n
++                if serialization_methods_dump:
++                    continue
++                elif exclude_none is False:
++                    continue
++                elif filtered_dump:
++                    continue
+             val = serialized.pop(key, None)
+ 
+-            if val != UNSET_SENTINEL:
+-                if val is not None or k not in optional_fields:
+-                    m[n if use_field_names else k] = val
++            if use_field_names:
++                if val != UNSET_SENTINEL:
++                    if val is not None:
++                        m[n] = val
++                    elif k not in optional_fields:
++                        m[n] = val
++            else:
++                if val != UNSET_SENTINEL:
++                    if val is not None:
++                        m[k] = val
++                    elif k not in optional_fields:
++                        m[k] = val
+         for k, v in serialized.items():
+             m[k] = v
+ 

@@ -1,0 +1,72 @@
+diff --git a/mpmath/calculus/polynomials.py b/mpmath/calculus/polynomials.py
+index 1acdba8..445eab5 100644
+--- a/mpmath/calculus/polynomials.py
++++ b/mpmath/calculus/polynomials.py
+@@ -62,7 +62,7 @@ def polyval(ctx, coeffs, x, derivative=False, asc=_True):
+         return p
+ 
+ @defun
+-def polyroots(ctx, coeffs, maxsteps=50, cleanup=True, extraprec=10,
++def polyroots(ctx, coeffs, maxsteps=50, extraprec=10,
+               error=False, roots_init=None, asc=_True):
+     """
+     Computes all roots (real or complex) of a given polynomial.
+@@ -220,14 +220,13 @@ def polyroots(ctx, coeffs, maxsteps=50, cleanup=True, extraprec=10,
+         if abs(max(err)) >= tol:
+             raise ctx.NoConvergence(f"Didn't converge in {maxsteps=} steps.")
+         # Remove small real or imaginary parts
+-        if cleanup:
+-            for i in range(deg):
+-                if abs(roots[i]) < tol:
+-                    roots[i] = ctx.zero
+-                elif abs(roots[i].imag) < tol:
+-                    roots[i] = roots[i].real
+-                elif abs(roots[i].real) < tol:
+-                    roots[i] = roots[i].imag * 1j
++        for i in range(deg):
++            if abs(roots[i]) < tol:
++                roots[i] = ctx.zero
++            elif abs(roots[i].imag) < tol:
++                roots[i] = roots[i].real
++            elif abs(roots[i].real) < tol:
++                roots[i] = roots[i].imag * 1j
+         roots.sort(key=lambda x: (abs(x.imag), x.real))
+     if error:
+         err = max(err)
+diff --git a/mpmath/tests/test_calculus.py b/mpmath/tests/test_calculus.py
+index 8f43574..ef6b76b 100644
+--- a/mpmath/tests/test_calculus.py
++++ b/mpmath/tests/test_calculus.py
+@@ -95,10 +95,10 @@ def test_polyroots_legendre():
+ 
+     with mp.workdps(3):
+         with pytest.raises(mp.NoConvergence):
+-            polyroots(coeffs, maxsteps=5, cleanup=True, error=False,
++            polyroots(coeffs, maxsteps=5, error=False,
+                       extraprec=n*10)
+ 
+-        roots = polyroots(coeffs, maxsteps=50, cleanup=True, error=False,
++        roots = polyroots(coeffs, maxsteps=50, error=False,
+                           extraprec=n*10)
+         roots = [str(r) for r in roots]
+         assert roots == \
+@@ -160,15 +160,15 @@ def test_polyroots_legendre_init():
+                           '0.911',   '0.93',    '0.946',  '0.961',  '0.973',
+                           '0.983',   '0.991',   '0.996',  '0.999',  '1.0'])
+     with mp.workdps(2*mp.dps):
+-        roots_exact = polyroots(coeffs, maxsteps=50, cleanup=True, error=False,
++        roots_exact = polyroots(coeffs, maxsteps=50, error=False,
+                                 extraprec=2*extra_prec)
+     with pytest.raises(mp.NoConvergence):
+-        polyroots(coeffs, maxsteps=5, cleanup=True, error=False,
++        polyroots(coeffs, maxsteps=5, error=False,
+                   extraprec=extra_prec)
+-    roots,err = polyroots(coeffs, maxsteps=5, cleanup=True, error=True,
++    roots,err = polyroots(coeffs, maxsteps=5, error=True,
+                           extraprec=extra_prec,roots_init=roots_init)
+     assert max(matrix(roots_exact)-matrix(roots).apply(abs)) < err
+-    roots1,err1 = polyroots(coeffs, maxsteps=25, cleanup=True, error=True,
++    roots1,err1 = polyroots(coeffs, maxsteps=25, error=True,
+                             extraprec=extra_prec,roots_init=roots_init[:60])
+     assert max(matrix(roots_exact)-matrix(roots1).apply(abs)) < err1
+ 

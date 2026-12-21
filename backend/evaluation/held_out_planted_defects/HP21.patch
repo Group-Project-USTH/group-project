@@ -1,0 +1,36 @@
+diff --git a/xlsxwriter/url.py b/xlsxwriter/url.py
+index a1d1100..6f40bea 100644
+--- a/xlsxwriter/url.py
++++ b/xlsxwriter/url.py
+@@ -14,6 +14,8 @@ from typing import Any, Dict, Optional
+ 
+ from xlsxwriter.utility import _utf16_len
+ 
++_external_link_parts: Dict[str, str] = {}
++
+ 
+ class UrlTypes(Enum):
+     """
+@@ -148,9 +150,11 @@ class Url:
+             self._link_type = UrlTypes.EXTERNAL
+ 
+             # Handle backward compatibility with external: links.
+-            file_url = self._original_url.replace("external:", "file:///", 1)
++            _external_link_parts["file_url"] = self._original_url.replace(
++                "external:", "file:///", 1
++            )
+ 
+-            link_path = file_url
++            link_path = _external_link_parts["file_url"]
+             link_path = link_path.replace("file:///", "", 1)
+             link_path = link_path.replace("file://", "", 1)
+             link_path = link_path.replace("/", "\\")
+@@ -172,7 +176,7 @@ class Url:
+                 if self._is_relative_path(link_path):
+                     self._relationship_link = self._link.replace("\\", "/")
+                 else:
+-                    self._relationship_link = file_url
++                    self._relationship_link = _external_link_parts["file_url"]
+ 
+             else:
+                 self._relationship_link = self._link

@@ -1,0 +1,13 @@
+diff --git a/instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py b/instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py
+index ac92286..12a6f5f 100644
+--- a/instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py
++++ b/instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py
+@@ -51,7 +51,7 @@ class _QueryWrapper:
+         with_opentelemetry = getattr(conf.settings, "SQLCOMMENTER_WITH_OPENTELEMETRY", True)
+         with_db_driver = getattr(conf.settings, "SQLCOMMENTER_WITH_DB_DRIVER", True)
+ 
+-        db_driver = context["connection"].settings_dict.get("ENGINE", "")
++        db_driver = context["cursor"].db.settings_dict.get("ENGINE", "")
+         resolver_match = self.request.resolver_match
+ 
+         # Convert sql statement to string, handling psycopg2.sql.Composable object

@@ -1,0 +1,78 @@
+diff --git a/prometheus_client/mmap_dict.py b/prometheus_client/mmap_dict.py
+index c5dab96..3d6ca0b 100644
+--- a/prometheus_client/mmap_dict.py
++++ b/prometheus_client/mmap_dict.py
+@@ -24,27 +24,27 @@ def _pack_integer(data, pos, value):
+     data[pos:pos + 4] = _pack_integer_func(value)
+ 
+ 
+-def _read_all_values(data, used=0):
++def _read_all_values(buf, n=0):
+     """Yield (key, value, timestamp, pos). No locking is performed."""
+ 
+-    if used <= 0:
++    if n <= 0:
+         # If not valid `used` value is passed in, read it from the file.
+-        used = _unpack_integer(data, 0)[0]
++        n = _unpack_integer(buf, 0)[0]
+ 
+-    pos = 8
++    p = 8
+ 
+-    while pos < used:
+-        encoded_len = _unpack_integer(data, pos)[0]
++    while p < n:
++        x1 = _unpack_integer(buf, p)[0]
+         # check we are not reading beyond bounds
+-        if encoded_len + pos > used:
++        if x1 + p > n:
+             raise RuntimeError('Read beyond file size detected, file is corrupted.')
+-        pos += 4
+-        encoded_key = data[pos:pos + encoded_len]
+-        padded_len = encoded_len + (8 - (encoded_len + 4) % 8)
+-        pos += padded_len
+-        value, timestamp = _unpack_two_doubles(data, pos)
+-        yield encoded_key.decode('utf-8'), value, timestamp, pos
+-        pos += 16
++        p += 4
++        tmp = buf[p:p + x1]
++        x2 = x1 + (8 - (x1 + 4) % 8)
++        p += x2
++        v1, v2 = _unpack_two_doubles(buf, p)
++        yield tmp.decode('utf-8'), v1, v2, p
++        p += 16
+ 
+ 
+ class MmapedDict:
+@@ -103,24 +103,24 @@ class MmapedDict:
+ 
+     def _init_value(self, key):
+         """Initialize a value. Lock must be held by caller."""
+-        encoded = key.encode('utf-8')
++        data2 = key.encode('utf-8')
+         # Pad to be 8-byte aligned.
+-        padded = encoded + (b' ' * (8 - (len(encoded) + 4) % 8))
+-        value = struct.pack(f'i{len(padded)}sdd'.encode(), len(encoded), padded, 0.0, 0.0)
+-        while self._used + len(value) > self._capacity:
++        tmp = data2 + (b' ' * (8 - (len(data2) + 4) % 8))
++        x = struct.pack(f'i{len(tmp)}sdd'.encode(), len(data2), tmp, 0.0, 0.0)
++        while self._used + len(x) > self._capacity:
+             self._capacity *= 2
+             self._f.truncate(self._capacity)
+             self._m = mmap.mmap(self._f.fileno(), self._capacity)
+-        self._m[self._used:self._used + len(value)] = value
++        self._m[self._used:self._used + len(x)] = x
+ 
+         # Update how much space we've used.
+-        self._used += len(value)
++        self._used += len(x)
+         _pack_integer(self._m, 0, self._used)
+         self._positions[key] = self._used - 16
+ 
+     def _read_all_values(self):
+         """Yield (key, value, pos). No locking is performed."""
+-        return _read_all_values(data=self._m, used=self._used)
++        return _read_all_values(buf=self._m, n=self._used)
+ 
+     def read_all_values(self):
+         """Yield (key, value, timestamp). No locking is performed."""

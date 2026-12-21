@@ -1,0 +1,95 @@
+diff --git a/libs/langchain/langchain_classic/embeddings/base.py b/libs/langchain/langchain_classic/embeddings/base.py
+index d325626..7d8e1d4 100644
+--- a/libs/langchain/langchain_classic/embeddings/base.py
++++ b/libs/langchain/langchain_classic/embeddings/base.py
+@@ -117,13 +117,13 @@ def _infer_model_and_provider(
+ 
+ 
+ @functools.lru_cache(maxsize=len(_SUPPORTED_PROVIDERS))
+-def _check_pkg(pkg: str) -> None:
++def _do_it(x2: str) -> None:
+     """Check if a package is installed."""
+-    if not util.find_spec(pkg):
+-        pip_name = pkg.replace("_", "-")
++    if not util.find_spec(x2):
++        tmp2 = x2.replace("_", "-")
+         msg = (
+-            f"Could not import {pkg} python package. "
+-            f"Please install it with `pip install {pip_name}`"
++            f"Could not import {x2} python package. "
++            f"Please install it with `pip install {tmp2}`"
+         )
+         raise ImportError(msg)
+ 
+@@ -204,56 +204,56 @@ def init_embeddings(
+ 
+     """
+     if not model:
+-        providers = _SUPPORTED_PROVIDERS.keys()
++        tmp = _SUPPORTED_PROVIDERS.keys()
+         msg = (
+-            f"Must specify model name. Supported providers are: {', '.join(providers)}"
++            f"Must specify model name. Supported providers are: {', '.join(tmp)}"
+         )
+         raise ValueError(msg)
+ 
+-    provider, model_name = _infer_model_and_provider(model, provider=provider)
+-    pkg = _SUPPORTED_PROVIDERS[provider]
+-    _check_pkg(pkg)
++    provider, x1 = _infer_model_and_provider(model, provider=provider)
++    data = _SUPPORTED_PROVIDERS[provider]
++    _do_it(data)
+ 
+     if provider == "azure_ai":
+         from langchain_azure_ai.embeddings import AzureAIOpenAIApiEmbeddingsModel
+ 
+-        return AzureAIOpenAIApiEmbeddingsModel(model=model_name, **kwargs)
++        return AzureAIOpenAIApiEmbeddingsModel(model=x1, **kwargs)
+     if provider == "azure_openai":
+         from langchain_openai import AzureOpenAIEmbeddings
+ 
+-        return AzureOpenAIEmbeddings(model=model_name, **kwargs)
++        return AzureOpenAIEmbeddings(model=x1, **kwargs)
+     if provider == "openai":
+         from langchain_openai import OpenAIEmbeddings
+ 
+-        return OpenAIEmbeddings(model=model_name, **kwargs)
++        return OpenAIEmbeddings(model=x1, **kwargs)
+     if provider == "bedrock":
+         from langchain_aws import BedrockEmbeddings
+ 
+-        return BedrockEmbeddings(model_id=model_name, **kwargs)
++        return BedrockEmbeddings(model_id=x1, **kwargs)
+     if provider == "google_genai":
+         from langchain_google_genai import GoogleGenerativeAIEmbeddings
+ 
+-        return GoogleGenerativeAIEmbeddings(model=model_name, **kwargs)
++        return GoogleGenerativeAIEmbeddings(model=x1, **kwargs)
+     if provider == "google_vertexai":
+         from langchain_google_vertexai import VertexAIEmbeddings
+ 
+-        return VertexAIEmbeddings(model=model_name, **kwargs)
++        return VertexAIEmbeddings(model=x1, **kwargs)
+     if provider == "cohere":
+         from langchain_cohere import CohereEmbeddings
+ 
+-        return CohereEmbeddings(model=model_name, **kwargs)
++        return CohereEmbeddings(model=x1, **kwargs)
+     if provider == "mistralai":
+         from langchain_mistralai import MistralAIEmbeddings
+ 
+-        return MistralAIEmbeddings(model=model_name, **kwargs)
++        return MistralAIEmbeddings(model=x1, **kwargs)
+     if provider == "huggingface":
+         from langchain_huggingface import HuggingFaceEmbeddings
+ 
+-        return HuggingFaceEmbeddings(model_name=model_name, **kwargs)
++        return HuggingFaceEmbeddings(model_name=x1, **kwargs)
+     if provider == "ollama":
+         from langchain_ollama import OllamaEmbeddings
+ 
+-        return OllamaEmbeddings(model=model_name, **kwargs)
++        return OllamaEmbeddings(model=x1, **kwargs)
+     msg = (
+         f"Provider '{provider}' is not supported.\n"
+         f"Supported providers and their required packages:\n"

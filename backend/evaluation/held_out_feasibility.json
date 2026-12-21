@@ -1,0 +1,3345 @@
+{
+ "note": "Feasibility tables filled by the four writers before any swap (deviation 4 of docs/evaluation/held-out-study.md), and the swaps computed from them. After the swaps, group 1 set three cells to false when writing showed them impossible: H22 hub, H41 copied_block and H39 hub. They are false here; the swaps were computed with them true.",
+ "feasibility": {
+  "H02": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _init_builtins (29 lines) and _set_prec into MPIntervalContext.__init__ (12 lines), its only caller"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite MPIntervalContext.convert's early returns (cc 12) as one nested if/else tree that re-tests isinstance/hasattr(x, '_mpi_') and the nan checks in each branch"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object or dict: nstr already takes its 12 format options separately and only builds a kwargs dict for libmpi.mpi_to_str; the tuples passed around are interval values, not options"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in MPIntervalContext.mag, replace the call to libmp.libmpi.mpi_abs with a copy of its ~20-line body (same sa/sb names)"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "functions with 6+ importers are libmp primitives (a libmp->ctx_iv cycle) or functions.functions' defun/defun_wrapped, and functions.py importing ctx_iv mid-import fails because ctx_iv imports ctx_base, which is importing functions.py"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of MPIntervalContext.convert and mag (a, b, re, im, sign, man, exp, bc) to tmp/x1/x2-style names"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace the imported constants round_floor / round_ceiling (used 3+ times) with their literal values 'f' / 'c', or mpi_zero (7 uses) with (fzero, fzero)"
+   },
+   "hard_wired_dependency": {
+    "can_plant": true,
+    "how": "make _binary_op's g_real/g_complex stop receiving ctx and fetch the global mpmath.iv context themselves (as _make_mpf already does); iv is the project's only MPIntervalContext"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every parameter in ctx_iv.py is passed varying values (cast's converter, _compare's ne, _wrap_mpi_function's f_complex, convert_mpf_'s rounding) or belongs to public API"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the modules ctx_iv uses (libmp.libmpi/libmpf/libmpc, ctx_base, matrices) expose no private name that stands in for a public function or attribute ctx_iv calls"
+   },
+   "message_chain": {
+    "can_plant": true,
+    "how": "done as HP02: ivmpc.__contains__ navigates s.real.a / t.imag.b instead of asking each part interval to test containment"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make nstr's locally built kwargs dict a module-level dict that nstr refills on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": true,
+    "how": "turn _init_builtins' 10 step-by-step _wrap_mpi_function assignments and 11 constant assignments into flat literal tables {name: (real_fn, complex_fn)} and {name: mpf_const} set in a loop, giving ~36 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "The only record ctx_iv.py builds from loose values is nstr's 11-key kwargs dict for mpi_to_str, made from nstr's own parameters of the same names. A factory taking those 11 values would only repeat them in a second signature, which a careful reviewer would not accept as an improvement; no other record with 6 or more fields is built in the file."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases in ctx_iv.py"
+   }
+  },
+  "H03": {
+   "long_function": {
+    "can_plant": false,
+    "why": "functions are 3-13 lines and each calls at most two in-file helpers; the longest chain (concat_points_or_none_with_nan -> concat_points_with_nan -> concat_points) gives about 20 lines"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "every function has cc 4 or less; reaching 21 would mean inventing branches, not restructuring existing ones"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "functions receive numpy arrays or lists of arrays, never an options object, dict or dataclass"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "done as HP03: codes_from_offsets copies check_offset_array's 8-line body from typecheck.py"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move benchmarks/benchmarks/util_bench.corner_mask_to_bool (self-contained, imported by 16 benchmark files) into array.py and repoint the 16 importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of remove_nan and concat_offsets (nan_offsets, offsets, cumulative, n) to tmp/x1 names"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace MOVETO (used in 5 functions here) with its literal value 1; the constant stays in types.py for other users"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "no function receives a clock, file, client, session, logger or configuration; all take arrays"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every parameter is array data passed with varying values"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "array.py uses only typecheck's public check_* functions and types constants; no private name could replace them with the same behaviour"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the functions work on numpy arrays they receive; there is no collaborator graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make concat_points_with_nan's locally built nan_spacer a module-level numpy array reused by every call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record with 6 or more fields is built from a dict or loose values"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H06": {
+   "long_function": {
+    "can_plant": false,
+    "why": "polyroots is already 60 lines and polyval has no helper to inline"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "polyroots already has cc 28; polyval has cc 7 and no structure that could honestly be nested to over 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object; polyval (5) and polyroots (8) already take separate parameters"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the cross-file calls (ctx.convert, ctx.extraprec, ctx.ldexp, ctx.mpc) have bodies of 1-3 lines or are context managers, so no 6-line copy is possible"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the defun/defun_wrapped decorators are the only functions with 6+ importers, and moving them here makes functions.py import mpmath.calculus, whose differentiation.py imports ctx_lru_cache back from the half-initialised functions.py (import cycle)"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename polyroots' locals (orig, tol, deg, lead, roots, err, step) to tmp/x1/x2 names"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the only named constant is the _True sentinel object, which has no literal value"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the only collaborator is ctx, and the functions serve mp, fp and iv contexts, so fetching a global context would change behaviour"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "done as HP06: polyroots' cleanup parameter removed and hard-coded True; 6 test calls updated"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "ctx's public methods have no private counterparts common to mp, fp and iv contexts"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "polyroots only talks to ctx and the numbers it computes; there is no object graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make polyroots' err list (or roots list) a module-level list that it clears and refills on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record with 6 or more fields is built from a dict or loose values"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H20": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _parse_nix_shebang (19 lines, its only caller) into parse_shebang (19 lines), giving about 36 lines"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "tags_from_path (cc 11) and parse_shebang (cc 8) could only reach 21 by adding repeated tests well beyond any realistic restructuring"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "every function takes a path, string or file object; none receives an options object or dict"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "identify.py calls no function from another project file; extensions, interpreters and licenses supply only data"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the project has 4 modules and 3 test files; no function is imported by 6 other files"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "done as HP20: license_id's locals and _norm_license renamed"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the tag constants (DIRECTORY, TEXT, ...) are each used only twice besides their definition, and ENCODING_TAGS (3 uses) is a frozenset of other constants, not a literal"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the functions that receive a file object (is_text, parse_shebang, _parse_nix_shebang) depend on its stream position or are tested with BytesIO, so opening the file themselves would change behaviour"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove _parse_nix_shebang's cmd parameter, which is always ('nix-shell',), and hard-code it"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "extensions, interpreters and vendor.licenses have no private names; identify.py already uses their public data"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the code works on strings, sets and os.stat results; there is no project object graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make license_id's running minimum (min_edit_dist, min_edit_dist_spdx) a module-level dict reset and updated on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "the only piecewise lookup (stat mode -> directory/symlink/socket) has three entries"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record with 6 or more fields is built from a dict or loose values"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H22": {
+   "long_function": {
+    "can_plant": false,
+    "why": "contour_generator is already 93 lines; _remove_z_mask is the only other function"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "contour_generator already has cc 34; _remove_z_mask has cc 2"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "lib/contourpy/__init__.py has only two functions: _remove_z_mask takes a single array, and contour_generator already takes every option as its own keyword parameter (13 of them) and only builds a kwargs dict for the compiled C++ generator class, which cannot be changed; no function here receives an options object, dict or dataclass that could be unpacked."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace contour_generator's call to chunk.calc_chunk_sizes with a copy of its body, which uses the same names (chunk_size, chunk_count, total_chunk_count, ny, nx) at the same indentation"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "No function can move into lib/contourpy/__init__.py in a way that raises its fan-in. The only movable function with 6 or more importers is benchmarks' corner_mask_to_bool (16 importers), but all 16 benchmark files already import contourpy, so the number of files importing __init__.py stays the same. No other function has 6 importers that do not already import contourpy: as_fill_type and as_line_type would add only 3 (__init__, convert, dechunk) and would create an import cycle, because __init__ imports convert and dechunk before any function in it is defined. (This corrects my feasibility table, which marked hub true for H22.)"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename _remove_z_mask (and its test import) and its locals z_array, z_masked, mask to do_it/tmp/x1"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant with a literal value; _class_lookup is a dict of classes and ZInterp.Linear is an enum member"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "contour_generator receives only array and option values, no collaborator"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "contour_generator's parameters are public options passed with varying values; _remove_z_mask has one data parameter"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "calc_chunk_sizes and enum_util's as_* functions have no private counterparts"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "contour_generator asks the generator class directly; there is no chain of owned objects to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make contour_generator's kwargs dict for the generator constructor a module-level dict cleared and refilled on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "_class_lookup is already a flat mapping and no other table is built"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "the constructor kwargs are added conditionally per generator class, so a factory with all fields required does not fit"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H28": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the only in-file helpers are _get_ax and _autoscale (2-6 body lines); inlining them pushes grid or z_values to about 29-30 lines, and MplDebugRenderer.filled/lines are already over 30"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "fold MplDebugRenderer.filled's early return and its two start_point_color checks into nested conditionals that re-test line_color, point_color, start_point_color and arrow_size (cc 14 -> over 20), keeping the order of plot calls"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack MplRenderer.__init__'s gridspec_kw dict into left/right/top/bottom/wspace/hspace parameters and update MplTestRenderer, the only caller that passes it"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in MplRenderer.filled, replace the call to mpl_util.filled_to_mpl_paths with a copy of its if/elif body (same filled/fill_type names)"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the only movable function with 6+ importers is benchmarks' corner_mask_to_bool, and importing it from mpl_renderer would import matplotlib.pyplot into 12 non-render benchmark modules, a changed side effect"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of MplDebugRenderer.filled/lines or z_levels to tmp/x1 names"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "mpl_renderer.py defines no named constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "No function in mpl_renderer.py receives a clock, file, client, session, logger or configuration object it could build itself: the only injected things are the Axes (chosen per call by callers with different values) and MplRenderer.__init__'s backend and gridspec_kw, which plain MplRenderer callers leave at None while MplTestRenderer sets them, so building either inside the function would change behaviour for one set of callers."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove arrow_size from MplDebugRenderer.filled and lines (no caller in tests, docs or benchmarks passes it) and hard-code 0.1"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "convert_filled's private _convert_filled_from_* functions skip its checks and need a dispatch, so calling one would change behaviour; no other project private name fits"
+   },
+   "message_chain": {
+    "can_plant": true,
+    "how": "in _autoscale, reach the figure through self._axes[0].figure instead of the renderer's own self._fig"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make MplRenderer.grid's local kwargs dict (color/alpha, then alpha overwritten) a module-level dict that grid resets and mutates on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": true,
+    "how": "done as HB28: _gridspec_spacing(*, left, right, top, bottom, wspace, hspace) builds MplTestRenderer's gridspec"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H31": {
+   "long_function": {
+    "can_plant": false,
+    "why": "table.py has four methods of 2-12 lines and no helper chain"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "every method has cc 4 or less"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "the methods receive ncols or a sequence of items, never an options object"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "table.py calls only docutils, no function of another project file"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "docs/sphinxext/table.py is importable only through a sys.path insert in the sphinx extensions, so other project files cannot import a moved function from it"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of add_header/add_row (thead, row, entry, item) to tmp/x1 names"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "docs/sphinxext/table.py defines no named constant at all (only the Table class with per-instance attributes such as _ncols), so there is no constant used in 3 places to replace with its literal."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "no method receives a clock, file, client, session, logger or configuration"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "Table(ncols) and add_header/add_row are called with varying values"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "table.py uses only docutils, no other project module"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the class builds and owns its docutils nodes directly; any chain would be indexing into its own tree, not a message chain"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "every local is a docutils node inserted into the tree, so sharing one at module level would change the output"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record with 6 or more fields is built from a dict or loose values"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H35": {
+   "long_function": {
+    "can_plant": false,
+    "why": "isprime is already 31 lines; the helpers that could make sqrtrem_python long (isqrt_small_python, isqrt_fast_python) are also exported as isqrt_small/isqrt_fast, so inlining would duplicate them, and other functions have no in-file helpers"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite jacobi_symbol's early returns (cc 17) as nested conditionals that re-test m == 1, n == 1 and the n % 8 checks, to over 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object; the largest (numeral_python, bin_to_radix) already take 4 separate values"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "libintmath.py calls no function of another project file, only backend constants and math/gmpy"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "done as HP35: defun_wrapped moved here from functions/functions.py, 12 importers repointed"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of eulernum or stirling1 (a, suma, L) to tmp/x1 names"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace stddigits (default in small_numeral, numeral_python, numeral_gmpy) with its literal string; the constant stays for libmpf"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "pure integer functions; no collaborator is received"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove the digits parameter from small_numeral/numeral_python/numeral_gmpy (no caller outside passes it) and hard-code stddigits"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "backend, the only project module used, has no private names"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "integer arithmetic on plain ints; no objects to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make moebius' local factors list (or list_primes' sieve) a module-level list cleared on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record with 6 or more fields is built from a dict or loose values"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H39": {
+   "long_function": {
+    "can_plant": false,
+    "why": "_main is already 99 lines; the other functions total about 30 lines and are reached through a reader passed as a parameter"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "_main already has cc 31; the other functions have cc 3 or less"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack _open_and_pprint_file's **kwargs (options dict) into headers, tablefmt, floatfmt, intfmt, file, colalign parameters; _main already passes them by keyword"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "cli.py calls only two functions defined in another project file: _is_file (a one-line body, isinstance(f, io.IOBase)) and tabulate (about 770 lines); neither can give a realistic, behaviour-preserving copied block of at least 6 identical lines."
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "tabulate has only four production (non-test) Python files: tabulate/__init__.py, tabulate/__main__.py, tabulate/cli.py and benchmark/benchmark.py. So at most 3 production files could ever import cli.py, never 6 more than now. The only functions with 6 or more importers are tabulate() (imported by tests, and the package's main API, which cli.py itself imports) and test/common.py helpers imported only by test files, which do not count."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename _main's locals (headers, floatfmt, tablefmt, fileformat, sep, outfile) to tmp/x1 names"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace the local constant special_headers_values (used 4 times) with the literal ['firstrow', 'keys'] at each place"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the only received collaborators are the output file (stdout or the -o file) and input file objects; building either inside would break -o or stdin input"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every parameter (reader, sep, the print options) is passed with values that vary with the command line"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "check -f values against tabulate's private _table_formats dict instead of the public tabulate_formats list (same membership)"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "cli.py talks to getopt, files and tabulate() directly; there is no object graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "collect _main's print options in a module-level dict that _main fills and passes on"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "the option handling assigns different variables and the reader choice has 3 entries; no table to flatten"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "the six print options are already passed as separate keyword arguments to _pprint_file (8 parameters); a hand-written 6-parameter constructor would be what a dataclass gives for free, so a reviewer would ask for rework"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H41": {
+   "long_function": {
+    "can_plant": false,
+    "why": "dechunk_filled (46) and dechunk_lines (35) are already over 30; the multi_* functions could only grow by duplicating them"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite dechunk_filled's early no-op returns and per-type branches (cc 16) as nested conditionals that re-test fill_type membership and points is None, to over 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "the functions receive contour data tuples and a type, never an options object or dict"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "dechunk.py calls only four cross-file functions with bodies of 6 or more lines: check_filled, check_lines, as_fill_type and as_line_type. The check_* bodies call typecheck's private _check_tuple_of_lists_with_same_length, so a copy would need a private reach-in (a second defect) or would have to inline that helper as well. The as_*_type bodies end in return statements that must become assignments once inlined, which breaks every run of identical lines below 6. The concat_*_or_none bodies are only 5 lines. (This corrects my feasibility table, which marked copied_block true for H41.)"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move benchmarks/benchmarks/util_bench.corner_mask_to_bool (16 benchmark importers) into dechunk.py and repoint them"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename dechunk_filled's locals (points, outer_offsets, ret1..ret4) to tmp/x1 names"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "dechunk.py has no named constant; FillType/LineType members are enums"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "no function receives a collaborator; all take contour data and a type"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "both parameters of every function are public and passed with varying values"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "dechunk.py calls only public functions of other project modules (as_fill_type/as_line_type, check_filled/check_lines, concat_*_or_none), and none of them is a thin wrapper over a private name: the only private names nearby (typecheck._check_tuple_of_lists_with_same_length, convert._convert_*) do only part of, or something different from, what the public calls do, so swapping one in would change behaviour."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the functions index the tuples they receive; there is no object graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make dechunk_filled's concatenated points a module-level dict entry written and then read within the call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "dechunk.py builds only 1- to 3-element return tuples ([points], [codes], [outer_offsets]) and no record with 6 or more fields, so a constructor with at least 6 required, distinct fields cannot be introduced without inventing data."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H45": {
+   "long_function": {
+    "can_plant": false,
+    "why": "qp (53) and qhyper (34) are already over 30; qgamma and qfac call defun_wrapped functions whose wrapper changes precision, so inlining would change results"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite qp's early returns (cc 19) as nested conditionals that re-test infinite/same and abs(q) checks, to over 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object or dict; qp and qhyper already take separate parameters"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in qp, replace ctx.mul_accurately(factors) with a copy of its body from ctx_base.py (not overridden in any context)"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move defun and defun_wrapped together (with a function-level import of SpecialFunctions) into qfunctions.py and repoint functions.py and the 11 other function modules; moving only one leaves a functions.py <-> qfunctions.py import cycle"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename qp's locals (infinite, same, x1, x2, k, r) to tmp/data names"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "qfunctions.py defines no named constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the only collaborator is ctx, and the functions serve mp, fp and iv contexts, so fetching a global context would change behaviour"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove maxterms from qgamma and qfac (only qfac passes it through, no other caller sets it) and hard-code None"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "ctx's public methods used here (convert, sum_accurately, mul_accurately) have no private counterparts with the same behaviour"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the functions only talk to ctx and numbers; there is no object graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "done as HP45: qhyper's converted a_s/b_s lists moved to a module-level dict"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record with 6 or more fields is built from a dict or loose values"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with anywhere near 20 cases"
+   }
+  },
+  "H49": {
+   "long_function": {
+    "can_plant": false,
+    "why": "Every function in orthogonal.py does its work inside a nested callback passed to hypercomb or sum_accurately. The file's only helper, _hermite_param (already 35 lines), is shared by hermite, pcfd and pcfv, so inlining it would duplicate its body. The only chain that can be inlined without duplication (pcfu and pcfd into pcfw) gives about 26 lines, and the defun_wrapped callees (legendre, etc.) change precision in their wrapper, so inlining them would change results."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite spherharm's early returns (cc 14) as nested conditionals that re-test l_isint, m_isint and l_natural, to over 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object or dict; every public function already takes its 12-14 hypercomb options separately"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in laguerre (or another function), replace ctx._set_hyper_kwargs(...) with a copy of its 15-line body from hypergeometric.py (same parameter names, same indentation)"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move defun and defun_wrapped together (with a function-level import of SpecialFunctions) into orthogonal.py and repoint functions.py and the other function modules"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename _hermite_param's locals (expprec, w2, rw2, nrw2, nw, can_use_2f0) to tmp/x1 names"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant; the repeated q = MPQ(1,2) locals are rationals whose float literal would change the type"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the only collaborator is ctx, and the functions serve mp, fp and iv contexts, so fetching a global context would change behaviour"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "_hermite_param's parabolic_cylinder takes 0 and 1, legenp/legenq's type takes 2 and 3, and the other parameters are public options"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the hypergeometric module's private helpers (_check_need_perturb, _hypercomb_msg) do not stand in for any public call made here"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the functions only talk to ctx and numbers; there is no object graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make laguerre's kwargs dict a module-level dict refilled on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table built step by step or looked up piecemeal that would give a flat mapping over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record with 6 or more fields is built from a dict or loose values"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "orthogonal.py has no lookup or computed choice with anywhere near 20 cases (the largest choice is legenp/legenq's type 2 or 3), so a flat if/elif or match dispatch with complexity over 20 would have to be invented and would make the code worse."
+   }
+  },
+  "H04": {
+   "long_function": {
+    "can_plant": false,
+    "why": "_normalize_messages (44) and is_openai_data_block (33) are already over 30; the other functions (3-14 lines) have no in-file helpers or step chains that would take one past 30."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite _normalize_messages (complexity 10) so the set-membership lookups on block type and source_type become nested if/elif chains that re-check type and isinstance per branch, reaching over 20."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object with fixed fields: params in _filter_invocation_params_for_tracing is an open-ended dict and the others take messages or strings."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in _normalize_messages, replace the call to _convert_openai_format_to_data_block (messages/block_translators/openai.py) with its body adapted inline; its key-extraction and extras-merging lines stay identical for well over 6 lines."
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move langchain_core.utils._signature._signature_parameters (9 top-level importers, none reached by _utils.py's own imports) into _utils.py and repoint the importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _normalize_messages and _ensure_message_copy (formatted_messages, formatted_message, idx, block, converted_block) to tmp, x, n, data2."
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the file has no named constant used in 3 places (only the TypeVar T)."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "Every function in _utils.py is a pure transformation of its arguments; none receives a clock, file, client, session or logger. The only received configuration, output_version in _update_message_content_to_blocks, is passed as the literal 'v1' by every caller; there is no equivalent place for the function to fetch it from (the LC_OUTPUT_VERSION environment variable only seeds the model's default and can be overridden per model), so fetching it would change behaviour, and hard-coding 'v1' would be hard_coded_specialisation, not this kind."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove the output_version parameter of _update_message_content_to_blocks and hard-code 'v1', which all six callers in chat_models.py pass; update the callers."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its cross-module calls are already to private translators or to BaseMessage's public model_copy/content_blocks, which have no private equivalent short of reimplementing them."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "its functions receive the messages and blocks they work on directly; there is no collaborator graph to navigate without inventing wrappers."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make the excluded_keys set of _filter_invocation_params_for_tracing, or the formatted_messages list of _normalize_messages (cleared on entry), a module-level mutable object the function reads and writes."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built piecemeal; the only function with a lookup (is_openai_data_block) is already 33 lines."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "the only record built is ParsedDataUri with 3 fields."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup has enough inputs: the block-type choices have 3-4 values, and is_openai_data_block is already at complexity 22."
+   }
+  },
+  "H07": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _get_provider_list (and the empty-model check) into _infer_model_and_provider, which is exactly 30 lines, taking it to about 33-34."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite init_embeddings' flat early-return chain (complexity about 12) as nested conditionals grouped by vendor (azure*, google*, openai) that re-check provider with or-conditions, reaching over 20."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object: init_embeddings forwards open-ended **kwargs and the others take strings."
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the file calls no function from another project file whose body could be inlined (only importlib.util and the deprecated decorator)."
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move validate_tools_single_input (agents/utils.py, 6 importers) into embeddings/base.py and repoint the six agents base.py importers; base.py's imports reach none of them."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals and parameters of _parse_model_string and _infer_model_and_provider (model_name, provider, model, providers, msg) to x1, x2, tmp, data."
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "The file's only named constant is the 10-entry _SUPPORTED_PROVIDERS mapping, which the project's tests also import, so it cannot be removed; writing its literal (or its key set) at each of its 8 uses would add about 10-12 lines to each of four functions, breaking the rule that no function gains more than a few lines for this kind."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "its functions receive only model and provider strings and **kwargs; there is no collaborator (clock, client, session, logger or configuration object) to hard-wire."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every parameter receives varying values: model and provider come from users, and _check_pkg is called with the looked-up package."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the only cross-module calls are importlib.util.find_spec and langchain_core's deprecated decorator; no public project function here has a private equivalent to call instead."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no object graph: functions work on strings and a module-level dict."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "replace _check_pkg's lru_cache with a module-level set of already-checked packages that it reads and adds to after a successful find_spec."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "The only table looked up piecemeal is the per-provider if-chain in init_embeddings, which is most of that function (51 lines of code without its docstring). A flat mapping kept inside init_embeddings leaves the count of functions over 30 at 1 because it was already over. Moving the mapping into a new helper (46 lines) drops init_embeddings to 16, so the count stays at 1. No other function has a table to flatten, so the count cannot rise without padding."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values; the functions return 2-tuples or embeddings objects."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "the provider choice has only 10 inputs; as a flat if/elif or match it reaches a complexity of about 12, not over 20."
+   }
+  },
+  "H08": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _install_rbenv and _install_ruby (and _extract_resource) into install_environment (26 lines), taking it to about 40."
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "the most complex function, get_env_patch, has complexity 3; there is no flat control flow large enough to tangle past 20."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object; they take a Prefix, version strings and a dependency list."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in in_env, replace `with envcontext(...)` with envcontext's body from envcontext.py (save environ, apply patches, try/yield/finally restore): over 6 identical lines at the same indent."
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move envcontext.envcontext (15 other importers, none in ruby.py's import closure) into ruby.py and repoint the importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "planted as HP08: renamed _extract_resource to _do_it and the parameters and locals of _install_rbenv."
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace C.DEFAULT with 'default' at its 3 uses (get_default_version, _install_rbenv, install_environment); the constant stays, others use it."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "functions receive only paths, a Prefix and version strings from the language framework; the resource files and environment are already built inside."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "no parameter has a single value: _extract_resource gets three file names, and the others get the user's prefix and version."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "it uses only public lang_base, envcontext and Prefix functions, none of which wraps a private name it could call instead."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no object graph beyond Prefix.path; a chain would have to be invented."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "cache environment_dir results per (prefix, version) in a module-level dict that in_env and install_environment read and write."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "the only step-by-step table, get_env_patch's patches, is already 32 lines; nothing else builds a table."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup with more than two or three inputs."
+   }
+  },
+  "H10": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the short functions (_get_chat_history 21, _reduce_tokens_below_limit 15, _get_docs 12) cannot pass 30 by inlining: _get_docs plus _reduce_tokens_below_limit is about 26, and _call/_acall are already 44."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite _call (complexity 10) so its independent flags (chat history, run_manager support, no docs, rephrase_question, return_source_documents, return_generated_question) become nested conditionals that repeat checks in each branch, reaching over 20."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "No function in the file receives an options object, dict or dataclass with a fixed set of fields to unpack: the dicts it receives are open-ended pass-throughs (inputs in the Chain hooks _call/_acall/_get_docs, whose signatures are fixed by Chain and overridden in other files; combine_docs_chain_kwargs and **kwargs in from_llm, forwarded to load_qa_chain and the constructor), and the from_llm methods already have 6 and 8 parameters."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in BaseConversationalRetrievalChain.save, replace super().save(file_path) with Chain.save's body from chains/base.py (memory check, model_dump, path handling, json/yaml dump): over 6 identical lines."
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the only candidate (validate_tools_single_input, 6 importers) would create circular imports: all six agents modules are reached by this file's own top-level imports."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _get_chat_history and _reduce_tokens_below_limit (buffer, dialogue_turn, role_prefix, num_docs, tokens, token_count) to tmp, x, d2, n."
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant is used in 3 places: _ROLE_MAP once, CONDENSE_QUESTION_PROMPT twice, CHAT_TURN_TYPE is a type alias, not a literal."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "its collaborators (llm, retriever, vectorstore, run_manager) come from users; building them inside would change behaviour."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "the parameters belong to public from_llm constructors or framework hooks whose values vary by user; no project caller passes a single value."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its public calls (retriever.invoke, chain run/arun, load_qa_chain) have no equivalent private call, and the private loaders behind load_qa_chain match only one chain_type."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the only natural chain already exists (self.combine_docs_chain.llm_chain._get_num_tokens); adding another would be invented."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "cache whether _get_docs/_aget_docs accept run_manager in a module-level dict keyed by class, which _call and _acall read and write."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "The file has no table built step by step or looked up piecemeal beyond _ROLE_MAP (2 entries) and the output_keys list (3 entries); a flat mapping over 30 lines would have to be padded with entries the code does not need, which would make it worse."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "the only record built from loose values is the output dict with 3 fields."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with more than 2-3 inputs."
+   }
+  },
+  "H18": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline get_root's body into check_for_cygwin_mismatch (19 lines), taking it to about 36; get_root stays for main.py."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite no_git_env's comprehension and allow-list set as a loop of nested if/elif on GIT_ prefixes (GIT_CONFIG_, GIT_SSL_, GIT_SSH) that re-check names with or-chains, reaching just over 20."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object; _env in no_git_env is an open-ended mapping."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in has_core_hookpaths_set or has_diff, replace cmd_output_b with its body from util.py (normalize_cmd try/except, Popen try/except, communicate); 8 consecutive lines stay identical, with its two small private helpers inlined."
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move envcontext.envcontext (16 importers, none reached by git.py's imports) into git.py and repoint the importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of get_conflicted_files and get_changed_files (merge_msg, tree_hash, merge_conflict_filenames, diff_cmd, out) to tmp, x1, data."
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace NO_FS_MONITOR with its literal ('-c', 'core.useBuiltinFSMonitor=false') at its 3 uses (git.init_repo, git.get_best_candidate_tag, autoupdate.RevInfo.update) and remove the constant."
+   },
+   "hard_wired_dependency": {
+    "can_plant": true,
+    "how": "make no_git_env read os.environ itself instead of receiving _env, and update its one caller that passes an environment (tests/git_test.py)."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "planted as HP18: removed has_diff's *args and hard-coded 'HEAD'."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "it calls only util.cmd_output/cmd_output_b, whose private helpers are pieces of them, not substitutes."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "functions call git through util and return strings; there is no object graph to navigate."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make commit()'s env dict a module-level dict that commit clears and fills before each call."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built piecemeal; the allow-list in no_git_env has 9 names, too few for a 30-line mapping."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "git.py has no lookup or computed choice with enough inputs: the largest is the GIT_* allow-list in no_git_env (9 names and 2 prefixes), which as a flat if/elif or match reaches a cyclomatic complexity of about 12-13; getting over 20 would need padding that makes the code worse."
+   }
+  },
+  "H19": {
+   "long_function": {
+    "can_plant": false,
+    "why": "no function has in-file helpers whose bodies would take it past 30: the largest, warn_for_stages_on_repo_init (24), calls only cfgv."
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "the most complex function has complexity 6; there is no flat control flow large enough to tangle past 20."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "the dicts its functions receive are cfgv callback arguments with fixed signatures; nothing to unpack into 5 parameters."
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "it calls no project function from another file with a body of 6 or more lines (yaml_load is a functools.partial; the rest is cfgv)."
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "clientlib imports all_languages, which imports every language module, so moving envcontext, cmd_output or cmd_output_b here would create circular imports with most of their importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of warn_for_stages_on_repo_init (manifest, legacy_stages, hook, stage) and _load_manifest_forward_compat (obj) to tmp, x, data."
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "planted as HP19: replaced LOCAL and META with 'local' and 'meta' at their four uses."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "functions receive only config values; the logger and constants are already module-level."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "its single-use classes (DeprecatedDefaultStagesWarning, NotAllowed, LanguageMigration) take key/check_fn fields that cfgv reads as attributes, so removing them cleanly isn't possible; the other functions receive varying values."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "it uses only public names from all_languages, yaml, errors and constants; none has a private substitute."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "validation works on plain dicts; there is no object graph."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make the legacy_stages dict of warn_for_stages_on_repo_init a module-level dict that the function clears and fills."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "its tables (_STAGES, HOOK_TYPES, _meta) are already flat at module level, and no function builds one piecemeal past 30 lines."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "records are cfgv schema items, not built from dicts by a function that would take 6 required fields."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup with more than 3 inputs."
+   }
+  },
+  "H24": {
+   "long_function": {
+    "can_plant": false,
+    "why": "only three short functions; install_environment calls no in-file helper, and inlining the lang_base calls would be copying, not reaching 30."
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "haskell.py is three tiny functions; the only branching is one 'if not pkgs' in install_environment (complexity 2). There is no flat control flow (early returns, lookup table, small helpers) to tangle, and reaching a complexity over 20 would need about 19 invented conditions rather than a rewrite of existing logic."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in in_env, replace `with envcontext(...)` with envcontext's body from envcontext.py (save environ, apply patches, try/yield/finally restore): over 6 identical lines at the same indent."
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move envcontext.envcontext (15 other importers, none in haskell.py's import closure) into haskell.py and repoint the importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of install_environment (envdir, pkgs, bindir) and get_env_patch's bin_path to tmp, x1, d2."
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the only constant, ENVIRONMENT_DIR, is used twice and the language framework reads it."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "functions receive only a Prefix and version strings from the framework; nothing to hard-wire."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "get_env_patch is called with a computed directory; no parameter takes a single value."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "it uses only public lang_base and envcontext functions with no private substitute."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no object graph."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make install_environment's pkgs list a module-level list that the function clears and extends before use."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table of any size."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or choice."
+   }
+  },
+  "H40": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _original_lines (17, rewriting its retry recursion as one reformat-and-retry step) into _write_new_config (18), taking it to about 33."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite autoupdate (complexity 12): the jobs or/min/max clamp, the repos filter and the frozen/changed reporting become nested conditionals repeating the repos and new.rev checks, reaching over 20."
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack the repo config dict that _update_one receives into repo, rev and hooks parameters (6 with i, tags_only, freeze), updating its one caller in autoupdate."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "in RevInfo.update, replace git.init_repo(tmp, self.repo) with init_repo's body from git.py (isdir/abspath, git tuple, no_git_env, init and remote add): 6 or more identical lines."
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "autoupdate imports clientlib and hence every language module, so moving envcontext, cmd_output or cmd_output_b here would create circular imports with most importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _write_new_config and _original_lines (lines, idxs, match, new_rev_s, comment, original) to tmp, x, d2, data."
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace C.MANIFEST_FILE with '.pre-commit-hooks.yaml' at its 3 uses in RevInfo.update; the constant stays, other modules use it."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "No function in autoupdate.py receives a collaborator it could build or fetch itself without changing behaviour: config_file, tags_only, freeze, repos and jobs all come from command-line options via main.py (config_file can be overridden with -c), and the collaborators it uses (temporary directory, thread pool, git commands, output) are already built or reached directly inside the functions."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "its parameters come from command-line options or are recursion flags (_original_lines retry takes both values); none has a single value."
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "replace load_manifest(...) in RevInfo.update with cfgv.load_from_filename(..., schema=MANIFEST_SCHEMA, load_strategy=clientlib._load_manifest_forward_compat, exc_tp=InvalidManifestError)."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no object graph to navigate; RevInfo and config dicts are passed directly."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make autoupdate's rev_infos list a module-level list that autoupdate resets and fills and _write_new_config reads."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "autoupdate.py has no table built step by step or looked up piecemeal: its only choices are two-way (tag_opt in RevInfo.update, the frozen comment in _write_new_config, the update message in autoupdate), and turning those into a mapping would make the code worse, not reach a benign 30-line mapping."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "the only record, RevInfo, has 4 fields."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "only two-way choices."
+   }
+  },
+  "H44": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _extract_tool_calls_from_message, a copy of extract_tool_calls (which stays public for chat_models.py) and _pydantic_parse into parse_result (23 lines), taking it to about 40."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite parse_result (complexity 11) so first_tool_only, pydantic_schemas, args_only and the list-content check become nested conditionals repeated in each branch, reaching over 20."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object: _pydantic_parse's tool_call dict carries only name and args."
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "it calls no project function from another file with a body of 6 or more lines (tool_call and cast are one-liners)."
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "langchain_anthropic has no function imported by 6 files, and moving a core or classic function into a partner package would reverse the package dependency."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "planted as HP44: renamed parse_result's locals and _pydantic_parse."
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant in the file."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the parser receives generations and its own fields; there is no collaborator to hard-wire."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "ToolsOutputParser is not constructed anywhere in the package, so there is no single passed value to hard-code."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its only cross-module calls are langchain_core's public tool_call factory and AIMessage.tool_calls, with no private substitute."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "parse_result already reads result[0].message directly; a longer chain would be invented."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make parse_result's id_to_index dict a module-level dict that parse_result clears and fills."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table of any size."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "tool calls are built by langchain_core's tool_call with 3 fields."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup with more than 2-3 inputs."
+   }
+  },
+  "H47": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the only function under 30, _warn_on_import (15), has no in-file helper to inline; __getattr__ is already 236 lines."
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "_warn_on_import has complexity 3, and __getattr__ is already at 47."
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object."
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace the module-level call surface_langchain_deprecation_warnings() with its body from langchain_core/_api/deprecation.py (two warnings.filterwarnings calls, 8 identical lines)."
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "planted as HP47: moved validate_tools_single_input here from agents/utils.py and repointed its 6 importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename _warn_on_import's parameters (name, replacement) and its private name to _do_it(x1, x2); its 40-odd callers in __getattr__ are in the same file."
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant in the file."
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "_warn_on_import and __getattr__ receive only names; no collaborator."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "_warn_on_import's replacement varies per call and stacklevel is already fixed."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its only cross-module calls (is_interactive_env, surface_langchain_deprecation_warnings) have no private substitute."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no object graph."
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "__getattr__ is a pure dispatch; any module-level cache of resolved names would change when the deprecation warnings fire."
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "the attribute table is __getattr__ itself (236 lines); moving it into a new mapping function would leave __getattr__ with only a few special cases, under 31, so the count of long functions would not rise."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built."
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "the only dispatch, __getattr__, is already at complexity 47; no other function has a choice."
+   }
+  },
+  "H01": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline the globals pass of _populate_path_params into generate_url (15 -> 78 lines), keeping the helper for the first pass (planted as HP01)"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "the functions under 20 (generate_url 3, template_url 2, remove_suffix 3) have too little logic to reach 20; _populate_path_params is already 25"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object or dict is received: path_params and gbls are arbitrary pydantic models whose fields are read dynamically"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace the import of values._val_to_string with a verbatim module-level copy in url.py (10 identical lines)"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move parse_open_union from utils/unions.py (15 importers in types/ and the SDK modules) into url.py and repoint them and utils/__init__; url.py's imports do not lead back to those files"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _populate_path_params and generate_url (path_param_values, pp_vals, param_metadata, f_name...) to tmp/x1/data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "url.py defines and imports no named constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "its only received collaborator-like input is the caller's globals model, which cannot be fetched from anywhere inside"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "drop remove_suffix's suffix parameter and hard-code '/', the only value its two callers (url.py, sdkconfiguration.py) pass"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its cross-module calls are find_field_metadata (no private counterpart) and values.py helpers that are already private"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the code works on pydantic fields and metadata it already holds; no collaborator graph to navigate instead"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make generate_url's path_param_values dict a module-level dict cleared and filled on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   }
+  },
+  "H05": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the functions at 30 or fewer (hook_path, stat_mode_to_index_mode, entry_key) have no file helpers to inline; run_commit_hook is already 41"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "run_commit_hook (10) and stat_mode_to_index_mode (5) lack enough independent conditions to reach 20 without contrived repetition"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "run_commit_hook's index is not an options object; unpacking it gives at most 4 named parameters plus *args"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the other-file functions it calls (Git._check_operand 3 lines, Git._unpack_args recursive classmethod) cannot yield 6 identical inlined lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no gitpython function with 6+ importers can move here: the only one (git.compat.safe_decode) is imported by low-level modules (git.cmd, git.util, git.config) that this file's own imports pull in, so importing it from here creates import cycles; other 6+ names are classes"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename run_commit_hook's locals (command, options, discovery_env) to tmp/x1/data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "its only constant, S_IFGITLINK, is used in two places"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "run_commit_hook's index may be a temporary index, so it cannot fetch repo.index itself; rebuilding Git would lose the repo's environment"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every parameter varies across callers (hook names, modes, entries) or has no project caller (hook_path)"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "run_commit_hook reads index._file_path instead of index.path (planted as HP05)"
+   },
+   "message_chain": {
+    "can_plant": true,
+    "how": "run_commit_hook reaches Git through index.repo.odb.git() via a new GitCmdObjectDB accessor instead of index.repo.git"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make run_commit_hook's discovery_env dict a module-level dict cleared and refilled on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "git/index/fun.py has no lookup or computed choice with enough distinct inputs: the only candidates are stat_mode_to_index_mode (three file-type outcomes plus the executable bit), entry_key (two arities) and the three allowed hook names in run_commit_hook, so a flat if/elif or match dispatch cannot pass cyclomatic complexity 20 without inventing cases and making the code worse."
+   }
+  },
+  "H09": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _closest_index and _move_delta_lbound into delta_list_slice (27 -> about 50 lines)"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite connect_deltas' opcode decoding (cc 17) as nested conditionals that repeat the c & 0x80 / size-bit checks, above 20"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack the DeltaChunk that delta_chunk_apply receives into to, ts, so, data (6 parameters with bbuf, write) and update delta_list_apply/DeltaChunkList.apply"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace the import of gitdb.util.byte_ord with a verbatim module-level copy (9 identical lines)"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no gitdb function has 6 importers (the most is 3), and moving a git package function (safe_decode) into the separate gitdb package would cross a package boundary and depend on git's settings"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of pack_object_header_info / msb_size (c, size, s, hit_msb...) to x1/tmp/data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace OFS_DELTA/REF_DELTA with 6/7 at their three uses in fun.py (delta_types and both type maps), keeping the constants that pack.py imports"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "its functions receive the caller's own streams, buffers and write methods, which cannot be built or fetched inside"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "drop apply_delta_data's delta_buf_size and always use len(delta_buf), the only value its one caller (stream.py) passes"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its cross-module calls (byte_ord, force_text) have no private counterparts"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "functions take raw buffers and streams; no collaborator graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "create_pack_object_header fills a shared module-level bytearray (planted as HP09)"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "DeltaChunk already has a 4-field constructor; nothing builds a 6-field record"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "the type maps have at most 6 entries"
+   }
+  },
+  "H12": {
+   "long_function": {
+    "can_plant": false,
+    "why": "serialize_model is already 32; model_post_init and _serialize_model_with_info have nothing to inline that reaches 30"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite serialize_model's key and filter expressions as nested repeated conditionals, cyclomatic complexity 25 (planted as HP12)"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object is received (only pydantic's handler/info)"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace the import of utils.validate_const with a verbatim module-level copy (8 identical lines)"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move parse_open_union from utils/unions.py into computeruse.py and repoint its 15 importers; computeruse imports none of them"
+   },
+   "meaningless_names": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "computeruse.py has no lookup or computed choice to turn into a dispatch: its only function with logic is ComputerUse.serialize_model, whose one lookup is membership in a set of four optional field names, so a flat dispatch cannot pass cyclomatic complexity 20 without inventing cases and making the code worse."
+   }
+  },
+  "H14": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the functions at 30 or fewer only call rev_parse (already 55 and public, used by repo/base.py) or tiny helpers; inlining rev_parse would duplicate it"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "rev_parse is already 28; the rest (6 or less) have too little logic to reach 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "the received repo is needed whole (Object.new_from_sha, repo.tree); no options object to unpack"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "its other-file calls are 1-3 line helpers or _backend functions whose bodies use _backend privates"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no gitpython function with 6+ importers can move here: the only one (git.compat.safe_decode) is imported by low-level modules (git.cmd, git.util, git.config) that this file's own imports pull in, so importing it from here creates import cycles; other 6+ names are classes"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename rev_parse's locals (native, oid, obj, context, mode, path) to tmp/x1/data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant used in 3 places (defenc is a runtime value, used twice)"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "functions get the caller's repo or object database; building a new Git or repo inside would lose its environment and options"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "parameters vary (revisions, filenames) or have no project caller (name_to_object.return_ref)"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "use repo.odb._git (the same Git object) instead of repo.git in _tree_path or rev_parse"
+   },
+   "message_chain": {
+    "can_plant": true,
+    "how": "_tree_path reaches Git through repo.odb.git() via a new accessor (planted as HP14)"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "keep _tree_path's result in a module-level dict that rev_parse writes and reads"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   }
+  },
+  "H15": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _databases_recursive into partial_to_complete_sha_hex (30) as an explicit stack loop, reaching about 38 lines"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "partial_to_complete_sha_hex (9) and the rest have too little logic to reach 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object or dict is received"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace the import of force_text with a verbatim module-level copy (planted as HP15)"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no gitdb function has 6 importers (the most is 3), and moving a git package function (safe_decode) into the separate gitdb package would cross a package boundary and depend on git's settings"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename partial_to_complete_sha_hex's locals (databases, candidate, full_bin_sha, partial_binsha) to tmp/x1/data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the file defines and uses no named constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "its classes receive root paths and streams from callers that cannot be derived inside"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "parameters vary across callers (force, paths, shas)"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its cross-module calls (force_text, hex_to_bin, join) have no private counterparts"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "CompoundDB already delegates directly to its databases; no longer path to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make partial_to_complete_sha_hex's databases list a module-level list cleared and refilled per call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   }
+  },
+  "H17": {
+   "long_function": {
+    "can_plant": false,
+    "why": "_serialize_model is already 48 and the only other function is a 2-line wrapper with nothing to inline"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite _serialize_model's key and filter expressions as nested repeated conditionals, as in HP12, above 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object is received"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "its cross-file calls are one-line getters or serialize_with_info, whose body needs basemodel's private context variables"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "moving a 6+-importer function (parse_open_union) here creates an import cycle: tool.py and content.py import it, and this file imports tool/interactionsinput"
+   },
+   "meaningless_names": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "Every place createmodelinteraction.py calls another project module is in generated code repeated verbatim across the interactions package: the imports from .. and ..basemodel, and the _serialize_model_with_info/_serialize_model serializer. So switching any of those calls to a private name changes 6-line blocks shared with other files. The file's unique lines (its type aliases, TypedDict and model field declarations, and its optional_fields list) call no project function or attribute that has a private counterpart to reach into."
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "every line where this could go is generated serializer/import boilerplate repeated verbatim in other files, so the change would alter cross-file duplicated lines; the unique lines (type aliases, field declarations) have no locals, constants or calls to work with"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "the only lookup is membership in a 20-name set; a 20-case dispatch would be worse code than the set"
+   }
+  },
+  "H21": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the short methods (__init__, from_options, _escape_url) could only grow by inlining _parse_url or _escape_strings, which _set_object_link also needs, duplicating them"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite _parse_url (cc 17) so the text-default and '#' anchor checks repeat as nested conditionals per link type, above 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "from_options' dict has only two keys (url, tip)"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "its only other-file call, _utf16_len, is a one-line body"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no xlsxwriter function has 6 non-test importers (xl_rowcol_to_cell / xl_cell_to_rowcol reach 6 only with a test file); moving them breaks the documented xlsxwriter.utility API or creates import cycles via utility"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename _parse_url's locals (file_url, link_path) and _is_relative_path's parameter usage to tmp/x1"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "MAX_URL_LEN is used in two places and MAX_PARAMETER_LEN in one"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "Url receives only strings; no collaborator"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "parameters vary across callers (urls, tips)"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its only cross-module call is already the private _utf16_len"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "Url holds only strings; nothing to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "_parse_url keeps the external file URL in a module-level dict (planted as HP21)"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "_escape_url's 11 replacements as a literal mapping stay well under 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "only four URL types"
+   }
+  },
+  "H25": {
+   "long_function": {
+    "can_plant": false,
+    "why": "Every function of eventstreaming.py that could take inlined code is already over 30 lines of code (stream_events 53, stream_events_async 53, _parse_event 61). The ones at 30 or fewer are the trivial Stream/AsyncStream protocol methods (__init__, __next__, close, ...) and _peek_sequence. Their only possible inlining would paste a generator body into a stream constructor or __next__, which either leaves stream_events as an unused duplicate or removes a long function (cancelling the new one), and would need a stateful rewrite of the stream parsing that risks behaviour."
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "replace the MESSAGE_BOUNDARIES loop in stream_events (cc 13) with nested byte comparisons that repeat the \\r/\\n checks, above 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "functions at 4 or fewer receive no options object to unpack"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the file calls no function from another project file"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move parse_open_union from utils/unions.py into eventstreaming.py (which imports only stdlib/httpx) and repoint its 15 importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename _parse_event's locals (lines, publish, data_parts, delim, field, value) to tmp/x1/data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace UTF8_BOM with b'\\xef\\xbb\\xbf' at its four uses and remove it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the response and decoder are per-call and vary by caller; nothing to build inside"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove data_required (no project caller ever passes it) from Stream/AsyncStream/stream_events/_parse_event and hard-code True"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the file calls no other project module"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "streams hold only the response and generator; nothing to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "keep stream_events' event_id in a module-level dict read and written per block"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "MESSAGE_BOUNDARIES is already a literal"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "ServerEvent has four fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "the field dispatch has four cases"
+   }
+  },
+  "H27": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _write_stroke, _write_formulas, _write_image_path and _write_aspect_ratio_lock into _write_image_shapetype (23 -> about 50)"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "its methods have cyclomatic complexity 7 or less with too little logic to reach 20"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack the Image that _write_image_shape receives into name, width, height, x_dpi, y_dpi, ref_id, position and update _assemble_xml_file"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "inline XMLwriter._xml_data_element into _write_button_font (planted as HP27)"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no xlsxwriter function has 6 non-test importers (xl_rowcol_to_cell / xl_cell_to_rowcol reach 6 only with a test file); moving them breaks the documented xlsxwriter.utility API or creates import cycles via utility"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename _write_comment_shape's locals (left, top, width, height, visible, style) to tmp/x1/data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "vml.py defines no named constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the writer's file handle and shape data come from the packager, which alone knows the paths"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "its parameterised helpers get different values from different callers (_write_comment_path, _write_div)"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the cross-module data it reads (Image, Color) is already read through private names; comment and button fields have no private counterparts"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no collaborator graph beyond the comment/button/image records it is handed"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make a _write_* method's attributes list a module-level list cleared and refilled per call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "_write_formulas as a literal list stays under 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "ButtonType already has a 6-parameter constructor"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   }
+  },
+  "H32": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline join's path walk and _iter_convert_to_object into Tree.__getitem__ (9 -> over 40)"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "join (8) and the rest lack enough conditions to reach 20 realistically"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object is received"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace the import of git.util.join_path with a verbatim module-level copy (10+ identical lines)"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no gitpython function with 6+ importers can move here: the only one (git.compat.safe_decode) is imported by low-level modules (git.cmd, git.util, git.config) that this file's own imports pull in, so importing it from here creates import cycles; other 6+ names are classes"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of Tree._set_cache_ and Tree.join (planted as HP32)"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace Tree.tree_id with 0o04 at its three uses in tree.py, keeping the attribute commit.py uses"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "its collaborators (repo, output stream, cache list) belong to callers"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "parameters vary or are public API without a single project value"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "use self.repo.odb._git (the same Git object) instead of self.repo.git in _set_cache_ or _serialize"
+   },
+   "message_chain": {
+    "can_plant": true,
+    "how": "reach Git through self.repo.odb.git() via a new GitCmdObjectDB accessor instead of self.repo.git"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make _set_cache_'s parsed-entries list a module-level buffer cleared and copied per call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "entries are 3-tuples"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "the mode-to-type table has four entries"
+   }
+  },
+  "H38": {
+   "long_function": {
+    "can_plant": false,
+    "why": "inlining the whole write chain into _assemble_xml_file reaches only about 22 lines; the other methods are tiny"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "its methods have cyclomatic complexity 3 or less"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object is received"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "its inherited xmlwriter calls have at most 5 body lines and cannot give 6 identical inlined lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no xlsxwriter function has 6 non-test importers (xl_rowcol_to_cell / xl_cell_to_rowcol reach 6 only with a test file); moving them breaks the documented xlsxwriter.utility API or creates import cycles via utility"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _add_image_types and _add_vba_project to tmp/x1"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace APP_DOCUMENT with its string at each of its uses and remove it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the file handle and the data come from the packager"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "parameters vary across callers"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "it calls only inherited xmlwriter methods, already private"
+   },
+   "message_chain": {
+    "can_plant": true,
+    "how": "_add_image_types navigates packager.workbook.image_types (planted as HP38)"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make _write_types' attributes list a module-level list cleared and refilled per call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "the fixed overrides are already literals; consolidating them would change the packager-facing methods"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "only about eight image types"
+   }
+  },
+  "H42": {
+   "long_function": {
+    "can_plant": false,
+    "why": "inlining the file's own helpers into _write_line_chart (20) or __init__ (25) adds only a few lines; reaching 30 needs copies from chart.py"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "its functions have cyclomatic complexity 5 or less"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "args and options each carry a single key"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "chart.py helpers it calls either return early (cannot be inlined verbatim) or have fewer than 6 lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "no xlsxwriter function has 6 non-test importers (xl_rowcol_to_cell / xl_cell_to_rowcol reach 6 only with a test file); moving them breaks the documented xlsxwriter.utility API or creates import cycles via utility"
+   },
+   "meaningless_names": {
+    "can_plant": false,
+    "why": "the lines it would touch (__init__, the start of _write_line_chart, _write_d_pt_point) are repeated verbatim in the other chart classes, so the change would alter cross-file duplicated lines"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the file defines no named constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "no collaborator is received"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "No function reachable from chart_line.py has a generalising parameter that the project passes a single value for: ChartLine.__init__ takes user options (subtype varies), _write_line_chart/_write_chart_type get args whose primary_axes is True and False, _write_d_pt_point overrides Chart's hook with varying index and point, and the inherited helpers it calls (_write_grouping, _write_axis_ids, _write_idx) receive varying values from several chart classes."
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "it already calls only inherited private chart methods; set_y_axis has no simple private equivalent"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no collaborator graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the lines it would touch (__init__, the start of _write_line_chart, _write_d_pt_point) are repeated verbatim in the other chart classes, so the change would alter cross-file duplicated lines"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "label_positions is already a literal"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "one subtype mapping"
+   }
+  },
+  "H43": {
+   "long_function": {
+    "can_plant": false,
+    "why": "TestOneInput (22) and main have no helpers to inline"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "TestOneInput has cyclomatic complexity 8 with too little logic to reach 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no options object is received"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the fuzz_helpers methods it calls are one-line bodies"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "dev/fuzzing is not an importable package; no project function could be imported from it"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename TestOneInput's locals (fdp, out, wb, ws, func_choice, row, col) to x1/tmp/data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace the FuncChoice enum members with 0/1/2 (planted as HP43)"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "TestOneInput receives only the fuzz bytes"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "its one parameter is the varying fuzz input"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "call ws._write_string(row, col, data) instead of the public ws.write_string, which only forwards to it for integer cells"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no collaborator graph to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make the per-run BytesIO output a module-level buffer truncated on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "three choices"
+   }
+  },
+  "H52": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the functions at 30 or fewer are the converter functions, which call only _common getv/setv; the methods that could take inlined code are already over 30"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "the methods have cyclomatic complexity 8 with too few independent conditions to reach 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "the configs it receives have a single relevant field (http_options)"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace the import of _common.get_value_by_path with a verbatim module-level copy (30 identical lines), aliased as getv"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "6+-importer functions here (_common.get_value_by_path/set_value_by_path) are imported by types.py's converters, which operations.py imports, so moving them here creates a cycle; _gaos helpers would invert the generated package's layering"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename get's locals (operation_name, resource_name, http_options, dict_options, fetch_operation_config) to tmp/x1, in its non-generated lines"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the file defines no named constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "No function in operations.py receives a collaborator it could build or fetch itself with the same behaviour: the API client is injected through BaseModule by Client from the user's credentials and settings (rebuilding it would change auth, transport and retries), the per-call config of get/_get_videos_operation/_fetch_predict_videos_operation comes from the user (or is derived from it), and the module logger is already fetched at module level and unused."
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "no parameter gets one fixed value from the project; the converters' unused parent_object is not a generalising parameter"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its public calls (request, from_api_response, HttpOptions) have no equivalent private counterparts"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "it already reaches through self._api_client; no further natural chain"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make get's http_options a module-level default instance or dict that get reads and writes"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no table, record or lookup in the file that could become a flat mapping, a many-field constructor or a 20-way dispatch without inventing cases and making the code worse"
+   }
+  },
+  "H11": {
+   "long_function": {
+    "can_plant": false,
+    "why": "only two functions and no helper in the file: invoke_agent_span is already over 30 lines and update_invoke_agent_span calls nothing in this file"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "invoke_agent_span is already over 20; update_invoke_agent_span has about four decisions, too few to reach over 20 by nesting"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object to unpack: agent is used whole (passed to _set_agent_data) and model_settings is unused"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace normalize_message_roles(messages) (sentry_sdk/ai/utils.py) in invoke_agent_span with a copy of its loop, which keeps 10+ identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "The target lives in the optional pydantic_ai integration package, whose __init__ raises DidNotEnable when pydantic-ai is not installed, so any module outside that package that imported a function from invoke_agent.py would stop importing (e.g. the openai or anthropic integrations would be disabled) without pydantic-ai; inside the package there are only 7 other files and no function with 6 importers, so no hub can be planted without changing behaviour."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of invoke_agent_span (messages, system_texts, content, instructions) to tmp, data2, x1"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace SPAN_ORIGIN (pydantic_ai/consts.py, used in invoke_agent.py, ai_client.py and execute_tool.py) with 'auto.ai.pydantic_ai' at each place and drop the constant"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the only collaborator received is the span in update_invoke_agent_span; fetching the current span instead is not guaranteed to be the same object"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "both functions are called with varying values (prompt, agent, settings, span, result); no parameter always gets one value"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "replace set_data_normalized(..., unpack=False) with span.set_attribute(key, json.dumps(_normalize_data(messages, unpack=False))) using ai.utils' private _normalize_data (a list always takes the json path)"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the code already asks agent/result directly for what it uses; no longer path to the same values exists that is not pydantic-ai internals"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "only per-call values (messages, system_texts) exist; a module-level copy would be shared by concurrent agent runs in other threads"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file; invoke_agent_span is already over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields (messages have two fields)"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H13": {
+   "long_function": {
+    "can_plant": false,
+    "why": "mmap_dict.py's helpers are a few lines each: inlining every helper MmapedDict.__init__ uses (the _read_all_values generator, _pack_integer) gives at most 29 lines of code, under the 30 target, and the only other substantial caller, read_all_values_from_file, cannot absorb the _read_all_values generator without changing when the file is read or when corruption errors are raised (multiprocess.py relies on the eager FileNotFoundError)."
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "the largest function (__init__, complexity 7) has too few decisions to reach over 20 by nesting"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object, dict or dataclass; mmap_key already has 5 plain parameters"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the file calls only the standard library, no function of another project file"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move floatToGoString from utils.py (imported by exposition, metrics, multiprocess, openmetrics/exposition, openmetrics/parser and a test) into mmap_dict.py, which imports only the standard library, and repoint the importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _read_all_values and _init_value (encoded_len, padded_len, encoded, padded) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace _INITIAL_MMAP_SIZE (two uses in __init__, two in tests/test_multiprocess.py) with 1 << 16 at each place and drop it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "MmapedDict and the helpers receive only a filename or buffer; building those themselves (from PROMETHEUS_MULTIPROC_DIR and the pid) would change the interface used by values.py, multiprocess.py and the tests"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove MmapedDict.__init__'s read_mode (no caller in the project passes it) and hard-code the write mode ('a+b', ACCESS_WRITE, always index positions)"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the module imports no other project module"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the module has no collaborators besides a file and an mmap"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "cache the per-length struct.Struct used by _init_value in a module-level dict that _init_value reads and fills (stays under 15 lines)"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H16": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _instrument_client (its only caller) into RedisInstrumentor.instrument_client"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "no function has a lookup table or enough flat decisions; the largest (_traced_execute_command, complexity 8) would need a dozen invented re-checks"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object with fixed fields; wrapt wrappers have fixed signatures and _instrument's **kwargs come from BaseInstrumentor"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace _set_connection_attributes(...) (util.py, 17 lines) in _traced_execute_command with a copy of its body"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the target is in a separately installed distribution of the monorepo; functions with 6+ importers live in other distributions, and moving one here would make those packages depend on this one; inside this distribution no function has 6 importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _traced_execute_command (query, name, span_attrs, response) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace _INSTRUMENTATION_ATTR (four uses in instrument_client/uninstrument_client) with '_is_instrumented_by_opentelemetry' and drop it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": true,
+    "how": "planted as HP16: _instrument_client builds its tracer from the provider via RedisInstrumentor._get_tracer instead of receiving it"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "every parameter (tracer, hooks, client) carries user-supplied values that vary"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "replace is_instrumentation_enabled() with not (context.get_value(_SUPPRESS_INSTRUMENTATION_KEY) or context.get_value(_SUPPRESS_INSTRUMENTATION_KEY_PLAIN)) imported from opentelemetry.instrumentation.utils"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the module hands the client/pipeline straight to util helpers; longer paths (connection_pool.connection_kwargs) live in util.py and differ between sync, async and cluster clients"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the per-call values (tracer, hooks, semconv modes) differ between instrument() and instrument_client() and between tests that change OTEL_SEMCONV_STABILITY_OPT_IN, so a module-level copy would change behaviour"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file; _instrument is already over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H23": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _gke_resource, _gce_resource and _gae_resource (each called only by detect; tests use only detect) into GoogleCloudResourceDetector.detect"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "detect has 9 flat checks; reaching over 20 would mean calling the on_* probes repeatedly, which changes calls the tests mock"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack _faas_resource's extra_attrs mapping into faas_version, job_execution and job_task_index parameters (6 in all), setting each only when given, and update the five callers"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace _gce.availability_zone_and_region() in _gce_resource with a copy of its body (metadata zone lookup, regex search, ValueError), keeping 6+ identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "The target is the __init__ of the separately distributed opentelemetry-resourcedetector-gcp package; a function imported by 6+ files in this monorepo lives in another distribution (e.g. opentelemetry-instrumentation utils used by the instrumentations), and moving it here would make those packages depend on the GCP detector (and its requests/sdk dependencies) and fail to import when it is not installed; within the detector's own 9 modules no function has 6 importers."
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _gce_resource and _faas_resource (zone_and_region, instance_name, attrs, region) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace ResourceAttributes.GCP_CLOUD_RUN (four uses in this file) with its string value at each place"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "no function receives a collaborator: the helpers already fetch metadata themselves and receive only plain values"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "_faas_resource's platform takes two values (Cloud Run and Cloud Functions) and every other parameter varies"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "replace _faas.faas_version() with os.environ[_faas._FAAS_REVISION_ENV], reading _faas' private constant (identical behaviour)"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the detector asks each platform module for a finished value; reaching the same data through the metadata dict means copying those modules' parsing"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make _cloud_run_job_resource's extra_attrs a module-level dict that it clears and refills on each call"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file; a predicate table for detect would stay well under 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields (the GCE and GAE attribute sets have at most 5 distinct varying fields)"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20 (detect has 8 platforms)"
+   }
+  },
+  "H26": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the file has no helper functions; the only longer code to inline is _add_sql_comment from another module, which is copied_block"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite the six flag/resolver_match conditional expressions in _QueryWrapper.__call__ as nested if blocks that re-test resolver_match and the flags (complexity 12 -> over 20)"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "__call__'s signature is fixed by Django and _QueryWrapper must receive the request, because resolver_match is only set after the middleware runs"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace _add_sql_comment(...) (sqlcommenter_utils.py) with a copy of its body adapted to assign sql, keeping 6+ identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the target is in a separately installed distribution of the monorepo; functions with 6+ importers live in other distributions, and moving one here would make those packages depend on this one; inside this distribution no function has 6 importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _QueryWrapper.__call__ (db_driver, resolver_match, the with_* flags) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant is used in 3 or more places; each SQLCOMMENTER_WITH_* name appears once"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the collaborators (request, connection in context) cannot be fetched globally without changing multi-database or per-request behaviour"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "no parameter always gets the same value; __call__'s signature is fixed by Django"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the file already reaches its helpers through private names (_add_sql_comment, _get_opentelemetry_values); no public call is left to swap"
+   },
+   "message_chain": {
+    "can_plant": true,
+    "how": "planted as HP26: the engine is read through context['cursor'].db.settings_dict instead of the connection in the context"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the only values are per-call settings flags and per-request wrappers; a module-level copy would ignore settings overrides or leak between requests"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": true,
+    "how": "planted as HB26: a _SqlCommenterOptions record whose __init__ takes the six SQLCOMMENTER_WITH_* flags"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H29": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _read_metrics (with _parse_key) into MultiProcessCollector.merge, its only caller"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "_accumulate_metrics is already over 20 and the next largest (_read_metrics, complexity 9) would need a dozen invented re-checks"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object; merge, _accumulate_metrics and mark_process_dead take plain values"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the only cross-file calls with 6+ line bodies (read_all_values_from_file, floatToGoString) are built on early returns, so inlining changes every line and no 6 consecutive lines stay identical"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the only function with 6 importers is floatToGoString, imported by metrics.py, which multiprocess.py imports: moving it here makes a circular import"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _read_metrics (parts, typ, file_values, metric) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace Gauge._MULTIPROC_MODES (used in metrics.py and twice in multiprocess.py) with its literal frozenset at each place and drop it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": true,
+    "how": "mark_process_dead reads PROMETHEUS_MULTIPROC_DIR itself instead of receiving path; the tests pass that same value, so drop it from their calls"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "merge's accumulate and mark_process_dead's path both get different values from the tests"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "planted as HP29: _accumulate_metrics tests modes against Gauge._MOST_RECENT_MODES"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the collector works on plain values from MmapedDict and Metric; there is no collaborator to navigate through"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make _read_metrics' local key_cache a module-level dict that persists across calls"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file; _accumulate_metrics is already over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20; _accumulate_metrics is already over 20"
+   }
+  },
+  "H30": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the file has no helper to inline and wrapped_connection is already over 30 lines"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite wrapped_connection's kwargs-or-args lookups and host/port parsing as nested conditionals that re-test host and port (complexity 18 -> over 20)"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "wrapped_connection's signature is fixed by DatabaseApiIntegration and no other function receives an options object"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the only cross-file call with a 6+ line body is dbapi.instrument_connection, and inlining it renames every argument line, leaving at most 3 identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the target is in a separately installed distribution of the monorepo; functions with 6+ importers live in other distributions, and moving one here would make those packages depend on this one; inside this distribution no function has 6 importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of wrapped_connection (connection, connect_method_args, user, host, port, tokens) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the only constant, _DATABASE_SYSTEM, is used in 2 places"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "wrapped_connection must call the original connect it receives (pymssql.connect is wrapped); the tracer provider case is hard_coded_specialisation"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "planted as HP30: instrument_connection drops tracer_provider and passes None"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the file already uses _semconv's private setters; dbapi exposes no private stand-in for the public calls it makes"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the connect arguments are read directly; there is no collaborator to navigate through"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the only locally built values are per-connection arguments and attributes; a module-level copy would leak between connections"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields; the connect arguments are already a NamedTuple"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H33": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline register_hooks (its only caller) into PydanticAIIntegration.setup_once"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "the functions have at most 8 decisions, mostly in pydantic-ai hook closures; too few to reach over 20"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "hook signatures are fixed by pydantic-ai and no other function receives an options object"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace _check_minimum_version(...) (integrations/__init__.py) in setup_once with a copy of its body; the version-comparison loop keeps 7 identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the target sits in an optional integration package whose import raises DidNotEnable when its library is missing, so importers outside the package would break; inside the package no function has 6 importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of the hook closures and setup_once (caps, integration, exc_info, result) to tmp, x1, data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "the file uses no named constant in 3 or more places"
+   },
+   "hard_wired_dependency": {
+    "can_plant": true,
+    "how": "register_hooks builds its own Hooks() instead of receiving it, and setup_once calls register_hooks()"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "the only general parameter, handled_tool_call_exceptions, is public and set to different values by users and tests"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "replace capture_internal_exceptions() with sentry_sdk.utils._CAPTURE_INTERNAL_EXCEPTION, the private object it returns"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the hooks get ctx and request_context from pydantic-ai and read them directly; longer paths (ctx.model) are not guaranteed to be the same object"
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "planted as HP33: the Hooks instance lives in a module-level _sentry_hooks dict that setup_once writes and patched_init reads"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "sentry_sdk/integrations/pydantic_ai/__init__.py builds no table and does no piecemeal lookup: it only registers four hook closures in register_hooks (already well over 30 lines), patches Agent.__init__ and checks the version in setup_once, so there is nothing to turn into a flat literal mapping without inventing one."
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H34": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _get_version, _get_escaping and _version_at_least (used only by choose_encoder) into choose_encoder"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite generate_latest's flat metric-type munging if/elif as nested conditionals re-testing mtype (complexity 20 -> over 20)"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "planted as HP34: sample_line takes the sample's name, labels, value and timestamp separately"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace parse_version(version) (utils.py) in _version_at_least with a copy of its loop, keeping 6 identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the only function with 6 importers is floatToGoString, which is exposition formatting (related), and openmetrics/exposition.py, imported here, would then import this module back"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of choose_encoder or gzip_accepted (accepted, toks, version, encoding, quality) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace openmetrics.UNDERSCORES (several uses in this file) with 'underscores' at each place"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "every collaborator received (registry, handler, base_handler) takes different values from callers and tests"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "no parameter always gets one value (disable_compression, base_handler, method vary)"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "in choose_encoder use openmetrics._generate_latest_1_0 instead of openmetrics.generate_latest with version='1.0.0' (same route)"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "MetricsHandler could reach its registry through self.server.RequestHandlerClass.registry, but that is not guaranteed for other server classes or test doubles"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the only locally built values are per-request outputs and encoders, which a threaded server would share, and choose_encoder depends on a mutable flag, so a cache would go stale"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file; generate_latest is already over 30 lines"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H36": {
+   "long_function": {
+    "can_plant": false,
+    "why": "the only helper (_transform_tool_definitions) is called by ai_client_context, already over 30 lines; update_ai_client_span calls only other files"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "planted as HP36: ai_client_context's request-model and settings checks nested (15 -> 23)"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack agent in ai_client_context into model, name, request model, model_settings and tools (6 parameters) and update the two callers in patches/models.py"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace _set_usage_data(span, response.usage) (openai_agents/utils.py, 12 lines) in update_ai_client_span with a copy of its body"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the target is in the optional openai_agents package, whose import raises DidNotEnable without the agents library, so importers outside it would break"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of ai_client_context (model_name, client_options, request_model_name, context) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace SPAN_ORIGIN (openai_agents/consts.py, used in ai_client.py, execute_tool.py, invoke_agent.py) with 'auto.ai.openai_agents' at each place and drop it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the collaborators (span, agent) cannot be fetched globally without risking a different object"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "the optional parameters response_model and agent are passed by patches/models.py with varying values"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "its calls already go to the integration's private helpers or span methods; no public call has a private stand-in"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the function already walks agent.model.model and agent.model_settings; no new behaviour-preserving chain to other data"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "only per-call values exist; a module-level copy would be shared by concurrent runs"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "_transform_tool_definitions is already over 30 lines and flattening it would shorten it"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields (tool definitions have at most 4 fields)"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "_transform_tool_definitions is already over 20 and no other choice has enough cases"
+   }
+  },
+  "H37": {
+   "long_function": {
+    "can_plant": true,
+    "how": "planted as HP37: _prepare_buckets inlined into Histogram.__init__ (23 -> 32)"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite MetricWrapperBase.labels' argument validation as nested conditionals re-testing args/kwargs and the label count (complexity 12 -> over 20)"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "no function receives an options object with fixed fields; constructors already take 8-9 parameters and exemplar/info dicts have arbitrary keys"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace _validate_labelnames(self, labelnames) (validation.py) in MetricWrapperBase.__init__ with a copy of its body, keeping 8 identical lines"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move floatToGoString from utils.py into metrics.py and repoint its importers (exposition, multiprocess, openmetrics/exposition, openmetrics/parser, a test); none is imported by metrics.py, so no cycle"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of MetricWrapperBase.labels or remove_by_labels to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace Gauge._MULTIPROC_MODES (used here and twice in multiprocess.py) with its literal frozenset at each place and drop it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the collaborators received (registry) vary per caller and test; clocks and value classes are already fetched globally"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "no internal parameter always gets one value; the general ones are public constructor options"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "metrics.py already relies on validation's private helpers; none of its public calls has a private stand-in with the same behaviour"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the wrappers keep their own values; there is no collaborator to navigate through"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the per-call and per-instance values (labels, child metrics) would leak between metrics if moved to module level"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields; constructors already take separate parameters"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H46": {
+   "long_function": {
+    "can_plant": false,
+    "why": "no helper in the file: four classmethods that return literals and four small dunders"
+   },
+   "tangled_branching": {
+    "can_plant": false,
+    "why": "the file has almost no branching (complexity at most 3)"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "planted as HP46: AnnotatedValue.__init__ takes six separate fields instead of the metadata dict"
+   },
+   "copied_block": {
+    "can_plant": false,
+    "why": "the file calls no function of another project file"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move format_timestamp (8 importers) from utils.py into _types.py, which imports only the standard library, and repoint the importers"
+   },
+   "meaningless_names": {
+    "can_plant": false,
+    "why": "there are almost no locals to rename: the classmethods return literals and the dunders' only parameters are public names (value, other)"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace SENSITIVE_DATA_SUBSTITUTE (used across the SDK) with '[Filtered]' at each place and drop it"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "no function receives a collaborator"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": true,
+    "how": "remove substituted_because_over_size_limit's value parameter (no caller passes it) and hard-code OVER_SIZE_LIMIT_SUBSTITUTE"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "the module imports no other project module"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "no collaborators to navigate"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the metadata dicts are built per call and handed to callers that may change them; a shared module-level dict would leak between events"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "AnnotatedValue's metadata fields are optional and vary, so a constructor of required distinct fields would not fit (HP46 is the defect version)"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H48": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _format_metadata_2_0, _format_simple_samples_2_0, _format_sample_2_0 and _format_name_and_labels_2_0 into _generate_latest_2_0"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "planted as HP48: _generate_latest_2_0's tables replaced by nested if/elif (4 -> 24)"
+   },
+   "long_parameter_list": {
+    "can_plant": true,
+    "how": "unpack the exemplar in _compose_exemplar_string into labels, value and timestamp (6 parameters) and update the caller in _generate_latest_1_0"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace parse_version(version) (utils.py) in generate_latest with a copy of its loop, keeping 6 identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the only function with 6 importers is floatToGoString, which formats exposition values, the same purpose as this file"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _escape or _compose_exemplar_string (escaped, labels, exemplarstr) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": true,
+    "how": "replace UNDERSCORES (many uses in this file) with 'underscores' at each use inside this file"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the only collaborators received (registry, valid_rune_fn) vary between callers and tests"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "no parameter always gets one value (escaping and valid_rune_fn vary)"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "it already imports validation's private helpers; no public call here has a private stand-in"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the code reads metric and sample fields directly; there is no collaborator to navigate through"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "the only locally built values are the per-call output list, which concurrent scrapes would share, and the formatter table, which as a module constant is ordinary"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20 (the formatter table has 8 entries)"
+   }
+  },
+  "H50": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline create_celery_metrics (its only caller) into CeleryInstrumentor._instrument"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite _trace_failure's checks and exception unwrapping as nested conditionals re-testing ex and its types (complexity 14 -> over 20)"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "signal receivers take **kwargs read by utils helpers, and no other function receives an options object with 5 fields"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "replace utils.get_request_attributes(request) in _trace_prerun with a copy of its loop, keeping 6+ identical lines"
+   },
+   "hub": {
+    "can_plant": false,
+    "why": "the target is in a separately installed distribution of the monorepo; functions with 6+ importers live in other distributions, and moving one here would make those packages depend on this one; inside this distribution no function has 6 importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _trace_prerun (tracectx, operation_name, attributes, activation) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "no named constant is used in 3 or more places; each _TASK_* key appears at most twice"
+   },
+   "hard_wired_dependency": {
+    "can_plant": true,
+    "how": "create_celery_metrics builds its own meter with get_meter(... self._meter_provider ...) instead of receiving it"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "no parameter always gets one value; options come from instrument() kwargs"
+   },
+   "private_reach_in": {
+    "can_plant": false,
+    "why": "utils exposes no private stand-in for the public helpers called, and OpenTelemetry's private keys do not reproduce get_current_span exactly"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "Every collaborator the Celery signal handlers use is already reached in one step from the signal kwargs or a utils helper (task, task.request, the stored (span, activation, token) tuple), and the longer paths to the same objects either change behaviour (task.request_stack.top is None when signals are sent by hand, as the tests do; task.request.task is not task.name), go through library internals (the span wrapped inside the use_span activation), or are this repo's normal idiom rather than a defect (propagate.get_global_textmap().extract(...) is used across the instrumentations), so no behaviour-preserving, recognisable message chain can be planted."
+   },
+   "mutable_module_state": {
+    "can_plant": true,
+    "how": "make task_id_to_start_time a module-level dict that the singleton instrumentor aliases and clears instead of rebinding"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  },
+  "H51": {
+   "long_function": {
+    "can_plant": true,
+    "how": "inline _process_gnu_backtrace (only caller, not used by tests) into the nested process_gnu_backtrace"
+   },
+   "tangled_branching": {
+    "can_plant": true,
+    "how": "rewrite _process_gnu_backtrace's early returns and continues as nested conditionals re-testing exc_info, exception and values (complexity 14 -> over 20)"
+   },
+   "long_parameter_list": {
+    "can_plant": false,
+    "why": "_process_gnu_backtrace's event and hint are event-processor arguments; only exc_info is read from hint, so unpacking gives at most 2 parameters"
+   },
+   "copied_block": {
+    "can_plant": true,
+    "how": "planted as HP51: Client.get_integration's body copied inline"
+   },
+   "hub": {
+    "can_plant": true,
+    "how": "move _filter_headers (10 importers, all integrations) from integrations/_wsgi_common.py into gnu_backtrace.py, which has no optional dependency, and repoint the importers"
+   },
+   "meaningless_names": {
+    "can_plant": true,
+    "how": "rename the locals of _process_gnu_backtrace (frames, msg, additional_frames, new_msg, match) to x1, tmp, data2"
+   },
+   "scattered_literals": {
+    "can_plant": false,
+    "why": "FUNCTION_RE, HEX_ADDRESS and FRAME_RE are each used once"
+   },
+   "hard_wired_dependency": {
+    "can_plant": false,
+    "why": "the function receives only event data; it already fetches the client itself"
+   },
+   "hard_coded_specialisation": {
+    "can_plant": false,
+    "why": "event and hint vary per call"
+   },
+   "private_reach_in": {
+    "can_plant": true,
+    "how": "replace capture_internal_exceptions() with sentry_sdk.utils._CAPTURE_INTERNAL_EXCEPTION, the private object it returns"
+   },
+   "message_chain": {
+    "can_plant": false,
+    "why": "the code already reads the event dict directly; reaching the client through a scope (get_current_scope().client) is not equivalent to get_client()"
+   },
+   "mutable_module_state": {
+    "can_plant": false,
+    "why": "only per-event values exist (frames, messages); a module-level copy would be shared between threads"
+   },
+   "benign_long_mapping": {
+    "can_plant": false,
+    "why": "no table is built step by step or looked up piecemeal in this file"
+   },
+   "benign_many_fields": {
+    "can_plant": false,
+    "why": "no record is built from a dict or loose values with six or more distinct required fields (frames have 3 fields)"
+   },
+   "benign_flat_dispatch": {
+    "can_plant": false,
+    "why": "no lookup or computed choice with enough cases to give a flat dispatch over complexity 20"
+   }
+  }
+ },
+ "planted_swaps": [
+  {
+   "original": "H04",
+   "had": "hard_wired_dependency",
+   "swapped_with": "H18",
+   "which_had": "hard_coded_specialisation"
+  },
+  {
+   "original": "H07",
+   "had": "scattered_literals",
+   "swapped_with": "H08",
+   "which_had": "meaningless_names"
+  },
+  {
+   "original": "H10",
+   "had": "long_parameter_list",
+   "swapped_with": "H27",
+   "which_had": "copied_block"
+  },
+  {
+   "original": "H11",
+   "had": "hub",
+   "swapped_with": "H39",
+   "which_had": "copied_block"
+  },
+  {
+   "original": "H13",
+   "had": "long_function",
+   "swapped_with": "H20",
+   "which_had": "meaningless_names"
+  },
+  {
+   "original": "H22",
+   "had": "long_parameter_list",
+   "swapped_with": "H23",
+   "which_had": "hub"
+  },
+  {
+   "original": "H24",
+   "had": "tangled_branching",
+   "swapped_with": "H35",
+   "which_had": "hub"
+  },
+  {
+   "original": "H25",
+   "had": "long_function",
+   "swapped_with": "H32",
+   "which_had": "meaningless_names"
+  },
+  {
+   "original": "H28",
+   "had": "hard_wired_dependency",
+   "swapped_with": "H33",
+   "which_had": "mutable_module_state"
+  },
+  {
+   "original": "H41",
+   "had": "private_reach_in",
+   "swapped_with": "H51",
+   "which_had": "copied_block"
+  }
+ ],
+ "planted_without_swap": [
+  "H17",
+  "H31",
+  "H40",
+  "H42",
+  "H49",
+  "H50",
+  "H52"
+ ],
+ "benign_moves": [
+  {
+   "from": "H07",
+   "kind": "benign_long_mapping",
+   "to": "H02"
+  }
+ ],
+ "benign_without_place": [
+  {
+   "original": "H02",
+   "kind": "benign_many_fields"
+  },
+  {
+   "original": "H05",
+   "kind": "benign_flat_dispatch"
+  },
+  {
+   "original": "H10",
+   "kind": "benign_long_mapping"
+  },
+  {
+   "original": "H12",
+   "kind": "benign_flat_dispatch"
+  },
+  {
+   "original": "H18",
+   "kind": "benign_flat_dispatch"
+  },
+  {
+   "original": "H33",
+   "kind": "benign_long_mapping"
+  },
+  {
+   "original": "H40",
+   "kind": "benign_long_mapping"
+  },
+  {
+   "original": "H41",
+   "kind": "benign_many_fields"
+  },
+  {
+   "original": "H49",
+   "kind": "benign_flat_dispatch"
+  }
+ ]
+}

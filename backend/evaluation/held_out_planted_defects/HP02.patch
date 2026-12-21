@@ -1,0 +1,14 @@
+diff --git a/mpmath/ctx_iv.py b/mpmath/ctx_iv.py
+index 65cf473..922926e 100644
+--- a/mpmath/ctx_iv.py
++++ b/mpmath/ctx_iv.py
+@@ -217,7 +217,8 @@ def overlap(s, t):
+ 
+     def __contains__(s, t):
+         t = s.ctx.convert(t)
+-        return t.real in s.real and t.imag in s.imag
++        return (s.real.a <= t.real.a) and (t.real.b <= s.real.b) and \
++            (s.imag.a <= t.imag.a) and (t.imag.b <= s.imag.b)
+ 
+     def _compare(s, t, ne=False):
+         if not isinstance(t, s.ctx._types):

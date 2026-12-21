@@ -1,0 +1,26 @@
+diff --git a/instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py b/instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py
+index ab654b0..73184c2 100644
+--- a/instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py
++++ b/instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py
+@@ -541,10 +541,11 @@ def _instrument(
+ 
+ def _instrument_client(
+     client,
+-    tracer: Tracer,
++    tracer_provider: TracerProvider | None = None,
+     request_hook: RequestHook | None = None,
+     response_hook: ResponseHook | None = None,
+ ):
++    tracer = RedisInstrumentor._get_tracer(tracer_provider=tracer_provider)
+     # first, handle async clients and cluster clients
+     _async_traced_execute = _async_traced_execute_factory(tracer, request_hook, response_hook)
+     _async_traced_execute_pipeline = _async_traced_execute_pipeline_factory(tracer, request_hook, response_hook)
+@@ -729,7 +730,7 @@ class RedisInstrumentor(BaseInstrumentor):
+         if not getattr(client, _INSTRUMENTATION_ATTR):
+             _instrument_client(
+                 client,
+-                RedisInstrumentor._get_tracer(tracer_provider=tracer_provider),
++                tracer_provider,
+                 request_hook=request_hook,
+                 response_hook=response_hook,
+             )

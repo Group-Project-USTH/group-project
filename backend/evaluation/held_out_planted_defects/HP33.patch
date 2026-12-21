@@ -1,0 +1,38 @@
+diff --git a/sentry_sdk/integrations/pydantic_ai/__init__.py b/sentry_sdk/integrations/pydantic_ai/__init__.py
+index 454514a..7e549c8 100644
+--- a/sentry_sdk/integrations/pydantic_ai/__init__.py
++++ b/sentry_sdk/integrations/pydantic_ai/__init__.py
+@@ -35,7 +35,6 @@ if TYPE_CHECKING:
+     )
+     from pydantic_ai.agent import AgentRunResult
+     from pydantic_ai.capabilities import (
+-        Hooks,
+         RawToolArgs,
+         ValidatedToolArgs,
+         WrapModelRequestHandler,
+@@ -45,10 +44,13 @@ if TYPE_CHECKING:
+     from pydantic_ai.messages import ModelResponse
+ 
+ 
+-def register_hooks(hooks: "Hooks") -> None:
++def register_hooks() -> None:
+     """
+     Creates hooks for chat model calls and register the hooks by adding the hooks to the `capabilities` argument passed to `Agent.__init__()`.
+     """
++    from pydantic_ai.capabilities import Hooks  # noqa: PLC0415
++
++    hooks = Hooks()
+ 
+     @hooks.on.model_request
+     async def on_model_request(
+@@ -198,9 +200,6 @@ class PydanticAIIntegration(Integration):
+             return
+ 
+         try:
+-            from pydantic_ai.capabilities import Hooks  # noqa: PLC0415
++            register_hooks()
+         except ImportError:
+             return
+-
+-        hooks = Hooks()
+-        register_hooks(hooks)

@@ -1,0 +1,98 @@
+diff --git a/resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py b/resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py
+index 11d4fdd..bcb94cb 100644
+--- a/resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py
++++ b/resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py
+@@ -99,7 +99,9 @@ def _cloud_run_resource() -> Resource:
+         platform=ResourceAttributes.GCP_CLOUD_RUN,
+         resource_id_template=_CLOUD_RUN_SERVICE_RESOURCE_ID,
+         name=_faas.faas_name(),
+-        extra_attrs={ResourceAttributes.FAAS_VERSION: _faas.faas_version()},
++        faas_version=_faas.faas_version(),
++        job_execution=None,
++        job_task_index=None,
+     )
+ 
+ 
+@@ -108,33 +110,34 @@ def _cloud_functions_resource() -> Resource:
+         platform=ResourceAttributes.GCP_CLOUD_FUNCTIONS,
+         resource_id_template=_CLOUD_FUNCTIONS_RESOURCE_ID,
+         name=_faas.faas_name(),
+-        extra_attrs={ResourceAttributes.FAAS_VERSION: _faas.faas_version()},
++        faas_version=_faas.faas_version(),
++        job_execution=None,
++        job_task_index=None,
+     )
+ 
+ 
+ def _cloud_run_job_resource() -> Resource:
+-    extra_attrs: dict[str, AttributeValue] = {}
+-    if (execution := _faas.cloud_run_job_execution()) is not None:
+-        extra_attrs[ResourceAttributes.GCP_CLOUD_RUN_JOB_EXECUTION] = execution
+-    if (task_index := _faas.cloud_run_job_task_index()) is not None:
+-        extra_attrs[ResourceAttributes.GCP_CLOUD_RUN_JOB_TASK_INDEX] = task_index
++    execution = _faas.cloud_run_job_execution()
++    task_index = _faas.cloud_run_job_task_index()
+     return _faas_resource(
+         platform=ResourceAttributes.GCP_CLOUD_RUN,
+         resource_id_template=_CLOUD_RUN_JOB_RESOURCE_ID,
+         name=_faas.cloud_run_job_name(),
+-        extra_attrs=extra_attrs,
++        faas_version=None,
++        job_execution=execution,
++        job_task_index=task_index,
+     )
+ 
+ 
+ def _cloud_run_worker_pool_resource() -> Resource:
+-    extra_attrs: dict[str, AttributeValue] = {}
+-    if (revision := _faas.cloud_run_worker_pool_revision()) is not None:
+-        extra_attrs[ResourceAttributes.FAAS_VERSION] = revision
++    revision = _faas.cloud_run_worker_pool_revision()
+     return _faas_resource(
+         platform=ResourceAttributes.GCP_CLOUD_RUN,
+         resource_id_template=_CLOUD_RUN_WORKER_POOL_RESOURCE_ID,
+         name=_faas.cloud_run_worker_pool_name(),
+-        extra_attrs=extra_attrs,
++        faas_version=revision,
++        job_execution=None,
++        job_task_index=None,
+     )
+ 
+ 
+@@ -143,7 +146,9 @@ def _cloud_run_instance_resource() -> Resource:
+         platform=ResourceAttributes.GCP_CLOUD_RUN,
+         resource_id_template=_CLOUD_RUN_INSTANCE_RESOURCE_ID,
+         name=_faas.cloud_run_instance_name(),
+-        extra_attrs={},
++        faas_version=None,
++        job_execution=None,
++        job_task_index=None,
+     )
+ 
+ 
+@@ -151,7 +156,9 @@ def _faas_resource(
+     platform: str,
+     resource_id_template: str,
+     name: str,
+-    extra_attrs: Mapping[str, AttributeValue],
++    faas_version: str | None,
++    job_execution: str | None,
++    job_task_index: int | None,
+ ) -> Resource:
+     project_id = _metadata.get_metadata()["project"]["projectId"]
+     region = _faas.faas_cloud_region()
+@@ -160,8 +167,13 @@ def _faas_resource(
+         ResourceAttributes.FAAS_NAME: name,
+         ResourceAttributes.FAAS_INSTANCE: _faas.faas_instance(),
+         ResourceAttributes.CLOUD_REGION: region,
+-        **extra_attrs,
+     }
++    if faas_version is not None:
++        attrs[ResourceAttributes.FAAS_VERSION] = faas_version
++    if job_execution is not None:
++        attrs[ResourceAttributes.GCP_CLOUD_RUN_JOB_EXECUTION] = job_execution
++    if job_task_index is not None:
++        attrs[ResourceAttributes.GCP_CLOUD_RUN_JOB_TASK_INDEX] = job_task_index
+     if project_id and region and name:
+         attrs[ResourceAttributes.CLOUD_RESOURCE_ID] = resource_id_template.format(
+             project_id=project_id,

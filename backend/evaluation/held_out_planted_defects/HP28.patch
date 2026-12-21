@@ -1,0 +1,39 @@
+diff --git a/lib/contourpy/util/mpl_renderer.py b/lib/contourpy/util/mpl_renderer.py
+index 7c42119..1182c62 100644
+--- a/lib/contourpy/util/mpl_renderer.py
++++ b/lib/contourpy/util/mpl_renderer.py
+@@ -24,6 +24,9 @@ if TYPE_CHECKING:
+     import contourpy._contourpy as cpy
+ 
+ 
++_grid_kwargs: dict[str, Any] = {}
++
++
+ class MplRenderer(Renderer):
+     """Utility renderer using Matplotlib to render a grid of plots over the same (x, y) range.
+ 
+@@ -148,19 +151,20 @@ class MplRenderer(Renderer):
+         """
+         ax = self._get_ax(ax)
+         x, y = self._grid_as_2d(x, y)
+-        kwargs: dict[str, Any] = {"color": color, "alpha": alpha}
+-        ax.plot(x, y, x.T, y.T, **kwargs)
++        _grid_kwargs["color"] = color
++        _grid_kwargs["alpha"] = alpha
++        ax.plot(x, y, x.T, y.T, **_grid_kwargs)
+         if quad_as_tri_alpha > 0:
+             # Assumes no quad mask.
+             xmid = 0.25*(x[:-1, :-1] + x[1:, :-1] + x[:-1, 1:] + x[1:, 1:])
+             ymid = 0.25*(y[:-1, :-1] + y[1:, :-1] + y[:-1, 1:] + y[1:, 1:])
+-            kwargs["alpha"] = quad_as_tri_alpha
++            _grid_kwargs["alpha"] = quad_as_tri_alpha
+             ax.plot(
+                 np.stack((x[:-1, :-1], xmid, x[1:, 1:])).reshape((3, -1)),
+                 np.stack((y[:-1, :-1], ymid, y[1:, 1:])).reshape((3, -1)),
+                 np.stack((x[1:, :-1], xmid, x[:-1, 1:])).reshape((3, -1)),
+                 np.stack((y[1:, :-1], ymid, y[:-1, 1:])).reshape((3, -1)),
+-                **kwargs)
++                **_grid_kwargs)
+         if point_color is not None:
+             ax.plot(x, y, color=point_color, alpha=alpha, marker="o", lw=0)
+         ax._need_autoscale = True  # type: ignore[attr-defined]

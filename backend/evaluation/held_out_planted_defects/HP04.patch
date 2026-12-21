@@ -1,0 +1,86 @@
+diff --git a/libs/core/langchain_core/language_models/_utils.py b/libs/core/langchain_core/language_models/_utils.py
+index c463db9..f0e0f59 100644
+--- a/libs/core/langchain_core/language_models/_utils.py
++++ b/libs/core/langchain_core/language_models/_utils.py
+@@ -331,13 +331,13 @@ def _update_content_block(
+     formatted_message.content[idx] = new_block  # type: ignore[index, assignment]
+ 
+ 
+-def _update_message_content_to_blocks(message: T, output_version: str) -> T:
++def _update_message_content_to_blocks(message: T) -> T:
+     return message.model_copy(
+         update={
+             "content": message.content_blocks,
+             "response_metadata": {
+                 **message.response_metadata,
+-                "output_version": output_version,
++                "output_version": "v1",
+             },
+         }
+     )
+diff --git a/libs/core/langchain_core/language_models/chat_models.py b/libs/core/langchain_core/language_models/chat_models.py
+index 5acde67..a479632 100644
+--- a/libs/core/langchain_core/language_models/chat_models.py
++++ b/libs/core/langchain_core/language_models/chat_models.py
+@@ -932,9 +932,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
+                     chunk.message.response_metadata = _gen_info_and_msg_metadata(chunk)
+                     if self.output_version == "v1":
+                         # Overwrite .content with .content_blocks
+-                        chunk.message = _update_message_content_to_blocks(
+-                            chunk.message, "v1"
+-                        )
++                        chunk.message = _update_message_content_to_blocks(chunk.message)
+                         for block in cast(
+                             "list[types.ContentBlock]", chunk.message.content
+                         ):
+@@ -1075,9 +1073,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
+                 chunk.message.response_metadata = _gen_info_and_msg_metadata(chunk)
+                 if self.output_version == "v1":
+                     # Overwrite .content with .content_blocks
+-                    chunk.message = _update_message_content_to_blocks(
+-                        chunk.message, "v1"
+-                    )
++                    chunk.message = _update_message_content_to_blocks(chunk.message)
+                     for block in cast(
+                         "list[types.ContentBlock]", chunk.message.content
+                     ):
+@@ -2211,9 +2207,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
+                 chunk.message.response_metadata = _gen_info_and_msg_metadata(chunk)
+                 if self.output_version == "v1":
+                     # Overwrite .content with .content_blocks
+-                    chunk.message = _update_message_content_to_blocks(
+-                        chunk.message, "v1"
+-                    )
++                    chunk.message = _update_message_content_to_blocks(chunk.message)
+                     for block in cast(
+                         "list[types.ContentBlock]", chunk.message.content
+                     ):
+@@ -2263,7 +2257,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
+             # Overwrite .content with .content_blocks
+             for generation in result.generations:
+                 generation.message = _update_message_content_to_blocks(
+-                    generation.message, "v1"
++                    generation.message
+                 )
+ 
+         # Add response metadata to each generation
+@@ -2378,9 +2372,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
+                 chunk.message.response_metadata = _gen_info_and_msg_metadata(chunk)
+                 if self.output_version == "v1":
+                     # Overwrite .content with .content_blocks
+-                    chunk.message = _update_message_content_to_blocks(
+-                        chunk.message, "v1"
+-                    )
++                    chunk.message = _update_message_content_to_blocks(chunk.message)
+                     for block in cast(
+                         "list[types.ContentBlock]", chunk.message.content
+                     ):
+@@ -2432,7 +2424,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
+             # Overwrite .content with .content_blocks
+             for generation in result.generations:
+                 generation.message = _update_message_content_to_blocks(
+-                    generation.message, "v1"
++                    generation.message
+                 )
+ 
+         # Add response metadata to each generation

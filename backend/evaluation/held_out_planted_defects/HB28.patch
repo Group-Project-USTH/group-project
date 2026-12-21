@@ -1,0 +1,53 @@
+diff --git a/lib/contourpy/util/mpl_renderer.py b/lib/contourpy/util/mpl_renderer.py
+index 7c42119..0786388 100644
+--- a/lib/contourpy/util/mpl_renderer.py
++++ b/lib/contourpy/util/mpl_renderer.py
+@@ -24,6 +24,25 @@ if TYPE_CHECKING:
+     import contourpy._contourpy as cpy
+ 
+ 
++def _gridspec_spacing(
++    *,
++    left: float,
++    right: float,
++    top: float,
++    bottom: float,
++    wspace: float,
++    hspace: float,
++) -> dict[str, float]:
++    return {
++        "left": left,
++        "right": right,
++        "top": top,
++        "bottom": bottom,
++        "wspace": wspace,
++        "hspace": hspace,
++    }
++
++
+ class MplRenderer(Renderer):
+     """Utility renderer using Matplotlib to render a grid of plots over the same (x, y) range.
+ 
+@@ -322,14 +341,14 @@ class MplTestRenderer(MplRenderer):
+         ncols: int = 1,
+         figsize: tuple[float, float] = (9, 9),
+     ) -> None:
+-        gridspec = {
+-            "left": 0.01,
+-            "right": 0.99,
+-            "top": 0.99,
+-            "bottom": 0.01,
+-            "wspace": 0.01,
+-            "hspace": 0.01,
+-        }
++        gridspec = _gridspec_spacing(
++            left=0.01,
++            right=0.99,
++            top=0.99,
++            bottom=0.01,
++            wspace=0.01,
++            hspace=0.01,
++        )
+         super().__init__(
+             nrows, ncols, figsize, show_frame=True, backend="Agg", gridspec_kw=gridspec,
+         )

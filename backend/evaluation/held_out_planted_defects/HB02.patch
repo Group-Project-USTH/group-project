@@ -1,0 +1,62 @@
+diff --git a/mpmath/ctx_iv.py b/mpmath/ctx_iv.py
+index 65cf473..c373c9e 100644
+--- a/mpmath/ctx_iv.py
++++ b/mpmath/ctx_iv.py
+@@ -331,29 +331,37 @@ def _init_builtins(ctx):
+         ctx.ninf = -ctx.inf
+         ctx.nan = ctx.mpf('nan')
+         ctx.j = ctx.mpc(0,1)
+-        ctx.exp = ctx._wrap_mpi_function(libmp.libmpi.mpi_exp, libmp.libmpi.mpci_exp)
+-        ctx.sqrt = ctx._wrap_mpi_function(libmp.libmpi.mpi_sqrt)
+-        ctx.ln = ctx._wrap_mpi_function(libmp.libmpi.mpi_log, libmp.libmpi.mpci_log)
+-        ctx.cos = ctx._wrap_mpi_function(libmp.libmpi.mpi_cos, libmp.libmpi.mpci_cos)
+-        ctx.sin = ctx._wrap_mpi_function(libmp.libmpi.mpi_sin, libmp.libmpi.mpci_sin)
+-        ctx.tan = ctx._wrap_mpi_function(libmp.libmpi.mpi_tan)
+-        ctx.gamma = ctx._wrap_mpi_function(libmp.libmpi.mpi_gamma, libmp.libmpi.mpci_gamma)
+-        ctx.loggamma = ctx._wrap_mpi_function(libmp.libmpi.mpi_loggamma, libmp.libmpi.mpci_loggamma)
+-        ctx.rgamma = ctx._wrap_mpi_function(libmp.libmpi.mpi_rgamma, libmp.libmpi.mpci_rgamma)
+-        ctx.factorial = ctx._wrap_mpi_function(libmp.libmpi.mpi_factorial, libmp.libmpi.mpci_factorial)
++        interval_functions = {
++            'exp': (libmp.libmpi.mpi_exp, libmp.libmpi.mpci_exp),
++            'sqrt': (libmp.libmpi.mpi_sqrt, None),
++            'ln': (libmp.libmpi.mpi_log, libmp.libmpi.mpci_log),
++            'cos': (libmp.libmpi.mpi_cos, libmp.libmpi.mpci_cos),
++            'sin': (libmp.libmpi.mpi_sin, libmp.libmpi.mpci_sin),
++            'tan': (libmp.libmpi.mpi_tan, None),
++            'gamma': (libmp.libmpi.mpi_gamma, libmp.libmpi.mpci_gamma),
++            'loggamma': (libmp.libmpi.mpi_loggamma, libmp.libmpi.mpci_loggamma),
++            'rgamma': (libmp.libmpi.mpi_rgamma, libmp.libmpi.mpci_rgamma),
++            'factorial': (libmp.libmpi.mpi_factorial, libmp.libmpi.mpci_factorial),
++        }
++        for name, (f_real, f_complex) in interval_functions.items():
++            setattr(ctx, name, ctx._wrap_mpi_function(f_real, f_complex))
+         ctx.fac = ctx.factorial
+ 
+         ctx.eps = ctx._constant(lambda prec, rnd: (0, MPZ_ONE, 1-prec, 1))
+-        ctx.pi = ctx._constant(libmp.mpf_pi)
+-        ctx.e = ctx._constant(libmp.mpf_e)
+-        ctx.ln2 = ctx._constant(libmp.libelefun.mpf_ln2)
+-        ctx.ln10 = ctx._constant(libmp.libelefun.mpf_ln10)
+-        ctx.phi = ctx._constant(libmp.libelefun.mpf_phi)
+-        ctx.euler = ctx._constant(libmp.gammazeta.mpf_euler)
+-        ctx.catalan = ctx._constant(libmp.gammazeta.mpf_catalan)
+-        ctx.glaisher = ctx._constant(libmp.gammazeta.mpf_glaisher)
+-        ctx.khinchin = ctx._constant(libmp.gammazeta.mpf_khinchin)
+-        ctx.twinprime = ctx._constant(libmp.gammazeta.mpf_twinprime)
++        constants = {
++            'pi': libmp.mpf_pi,
++            'e': libmp.mpf_e,
++            'ln2': libmp.libelefun.mpf_ln2,
++            'ln10': libmp.libelefun.mpf_ln10,
++            'phi': libmp.libelefun.mpf_phi,
++            'euler': libmp.gammazeta.mpf_euler,
++            'catalan': libmp.gammazeta.mpf_catalan,
++            'glaisher': libmp.gammazeta.mpf_glaisher,
++            'khinchin': libmp.gammazeta.mpf_khinchin,
++            'twinprime': libmp.gammazeta.mpf_twinprime,
++        }
++        for name, f in constants.items():
++            setattr(ctx, name, ctx._constant(f))
+ 
+     def _wrap_mpi_function(ctx, f_real, f_complex=None):
+         def g(x, **kwargs):

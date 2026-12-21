@@ -1,0 +1,57 @@
+diff --git a/prometheus_client/openmetrics/exposition.py b/prometheus_client/openmetrics/exposition.py
+index 3731d5a..481ba05 100644
+--- a/prometheus_client/openmetrics/exposition.py
++++ b/prometheus_client/openmetrics/exposition.py
+@@ -200,27 +200,39 @@ def _generate_latest_1_0(registry, escaping, version):
+ 
+ # OpenMetrics 2.0 requires the family name to equal the sample name, while
+ # metric.name omits the suffix these types add to their samples.
+-_FAMILY_NAME_SUFFIXES_2_0 = {'counter': '_total', 'info': '_info'}
+ 
+ 
+ def _generate_latest_2_0(registry, escaping):
+     """EXPERIMENTAL: targets OpenMetrics 2.0 and may change without notice."""
+-    formatters = {
+-        'counter': _format_counter_2_0,
+-        'gauge': _format_simple_samples_2_0,
+-        'summary': _format_summary_2_0,
+-        'histogram': _format_histogram_2_0,
+-        'gaugehistogram': _format_gaugehistogram_2_0,
+-        'unknown': _format_simple_samples_2_0,
+-        'info': _format_simple_samples_2_0,
+-        'stateset': _format_stateset_2_0,
+-    }
+     output = []
+     for metric in registry.collect():
+         try:
+-            family_name = metric.name + _FAMILY_NAME_SUFFIXES_2_0.get(metric.type, '')
++            if metric.type == 'counter' or metric.type == 'info':
++                if metric.type == 'counter':
++                    family_name = metric.name + '_total'
++                elif metric.type == 'info':
++                    family_name = metric.name + '_info'
++            else:
++                family_name = metric.name
+             output.append(_format_metadata_2_0(metric, family_name, escaping))
+-            output.append(formatters[metric.type](metric, family_name, escaping))
++            if metric.type == 'gauge' or metric.type == 'unknown' or metric.type == 'info':
++                output.append(_format_simple_samples_2_0(metric, family_name, escaping))
++            elif (metric.type == 'counter' or metric.type == 'summary'
++                    or metric.type == 'histogram' or metric.type == 'gaugehistogram'):
++                if metric.type == 'counter' or metric.type == 'summary':
++                    if metric.type == 'counter':
++                        output.append(_format_counter_2_0(metric, family_name, escaping))
++                    elif metric.type == 'summary':
++                        output.append(_format_summary_2_0(metric, family_name, escaping))
++                elif metric.type == 'histogram' or metric.type == 'gaugehistogram':
++                    if metric.type == 'histogram':
++                        output.append(_format_histogram_2_0(metric, family_name, escaping))
++                    elif metric.type == 'gaugehistogram':
++                        output.append(_format_gaugehistogram_2_0(metric, family_name, escaping))
++            elif metric.type == 'stateset':
++                output.append(_format_stateset_2_0(metric, family_name, escaping))
++            else:
++                raise KeyError(metric.type)
+         except Exception as exception:
+             exception.args = (exception.args or ('',)) + (metric,)
+             raise

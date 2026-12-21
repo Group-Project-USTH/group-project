@@ -1,0 +1,28 @@
+diff --git a/instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py b/instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py
+index b399b05..f263dc9 100644
+--- a/instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py
++++ b/instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py
+@@ -192,13 +192,11 @@ class PyMSSQLInstrumentor(BaseInstrumentor):
+         dbapi.unwrap_connect(pymssql, "connect")
+ 
+     @staticmethod
+-    def instrument_connection(connection, tracer_provider=None):
++    def instrument_connection(connection):
+         """Enable instrumentation in a pymssql connection.
+ 
+         Args:
+             connection: The connection to instrument.
+-            tracer_provider: The optional tracer provider to use. If omitted
+-                the current globally configured one is used.
+ 
+         Returns:
+             An instrumented connection.
+@@ -209,7 +207,7 @@ class PyMSSQLInstrumentor(BaseInstrumentor):
+             connection,
+             _DATABASE_SYSTEM,
+             version=__version__,
+-            tracer_provider=tracer_provider,
++            tracer_provider=None,
+             db_api_integration_factory=_PyMSSQLDatabaseApiIntegration,
+         )
+ 
