@@ -150,6 +150,17 @@ Each item is its own PR:
 3. 60 originals.
 4. One agent, blind as described above, writes every patch.
 
+## Added on 2026-12-21, before the projects were selected
+
+- **Seed** for drawing the originals: 20261221.
+- **Projects:** `scripts/select_held_out_projects.py` walks the 2026-11-01 snapshot from rank 181 and writes
+  `backend/evaluation/held_out_projects.json`. The permissive licences are the SPDX ids
+  MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, MPL-2.0, ISC and Unlicense, as GitHub reports
+  them; a repository GitHub reports as `NOASSERTION` or another licence is skipped.
+- **Originals:** `scripts/select_evaluation_set.py --projects backend/evaluation/held_out_projects.json
+  --files-per-size-band 20 --maximum-files-per-project 5 --seed 20261221 --id-prefix H`.
+  If the strata cannot fill 60 files, the shortfall is reported, not filled by hand.
+
 ## Deviations
 
 None yet.
