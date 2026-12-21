@@ -70,6 +70,7 @@ class FakeClaude:
     def options(self, plugin_directory: Path) -> ClaudeCodeOptions:
         return ClaudeCodeOptions(
             plugin_directory=plugin_directory,
+            mcp_server_backend_directory=plugin_directory / "backend",
             model="claude-sonnet-5-5",
             max_budget_usd=1.5,
             claude_executable=str(self.executable),

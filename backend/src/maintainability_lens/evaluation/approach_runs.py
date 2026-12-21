@@ -29,6 +29,7 @@ RUNNABLE_APPROACHES = (
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
     Approach.CLAUDE_CODE_SONARQUBE,
     Approach.CLAUDE_CODE_RUBRIC_ONLY,
+    Approach.CLAUDE_CODE_MEASURES_ONLY,
 )
 
 logger = logging.getLogger(__name__)
@@ -49,25 +50,43 @@ def build_decider(approach: Approach, claude_code_options: ClaudeCodeOptions | N
         raise ValueError(f"{approach} was removed; its recorded Findings can still be scored")
     if claude_code_options is None:
         raise ValueError(f"{approach} needs ClaudeCodeOptions")
+    return partial(decide_with_claude_code, keep_what_it_uses(approach, claude_code_options))
+
+
+def keep_what_it_uses(approach: Approach, options: ClaudeCodeOptions) -> ClaudeCodeOptions:
+    bare = replace(
+        options,
+        plugin_directory=None,
+        mcp_server_backend_directory=None,
+        sonarqube_plugin_directory=None,
+        sonarqube_server=None,
+        rubric=None,
+    )
+    if approach is Approach.CLAUDE_CODE_SKILL:
+        if options.plugin_directory is None or options.mcp_server_backend_directory is None:
+            raise ValueError(f"{approach} needs the plugin and its MCP server's backend")
+        return replace(
+            bare,
+            plugin_directory=options.plugin_directory,
+            mcp_server_backend_directory=options.mcp_server_backend_directory,
+        )
+    if approach is Approach.CLAUDE_CODE_MEASURES_ONLY:
+        if options.mcp_server_backend_directory is None:
+            raise ValueError(f"{approach} needs the MCP server's backend")
+        return replace(bare, mcp_server_backend_directory=options.mcp_server_backend_directory)
     if approach is Approach.CLAUDE_CODE_SONARQUBE:
-        if (
-            claude_code_options.sonarqube_server is None
-            or claude_code_options.sonarqube_plugin_directory is None
-        ):
+        if options.sonarqube_server is None or options.sonarqube_plugin_directory is None:
             raise ValueError(f"{approach} needs a SonarQube server and the SonarQube plugin")
-        claude_code_options = replace(claude_code_options, plugin_directory=None)
-    else:
-        claude_code_options = replace(
-            claude_code_options, sonarqube_plugin_directory=None, sonarqube_server=None
+        return replace(
+            bare,
+            sonarqube_plugin_directory=options.sonarqube_plugin_directory,
+            sonarqube_server=options.sonarqube_server,
         )
     if approach is Approach.CLAUDE_CODE_RUBRIC_ONLY:
-        if claude_code_options.rubric is None:
+        if options.rubric is None:
             raise ValueError(f"{approach} needs a rubric")
-        return partial(decide_with_claude_code, replace(claude_code_options, plugin_directory=None))
-    claude_code_options = replace(claude_code_options, rubric=None)
-    if approach is Approach.CLAUDE_CODE_WITHOUT_PLUGIN:
-        claude_code_options = replace(claude_code_options, plugin_directory=None)
-    return partial(decide_with_claude_code, claude_code_options)
+        return replace(bare, rubric=options.rubric)
+    return bare
 
 
 def findings_file_of(approach: Approach, output_directory: Path) -> Path:

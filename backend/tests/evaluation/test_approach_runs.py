@@ -81,6 +81,21 @@ def test_the_claude_code_skill_needs_its_options(tmp_path: Path, upstream: Upstr
         )
 
 
+def test_the_claude_code_skill_needs_its_mcp_servers_backend(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    options = replace(fake_claude.options(tmp_path), mcp_server_backend_directory=None)
+
+    with pytest.raises(ValueError, match="claude-code-skill"):
+        run_approach(
+            Approach.CLAUDE_CODE_SKILL,
+            make_evaluation_set(upstream),
+            tmp_path / "checkouts",
+            tmp_path / "out",
+            claude_code_options=options,
+        )
+
+
 def test_the_deepagents_agent_can_no_longer_run(tmp_path: Path, upstream: Upstream) -> None:
     evaluation_set = make_evaluation_set(upstream)
 
@@ -226,3 +241,60 @@ def test_the_skill_never_gets_the_rubric_prompt(
 
     argv = fake_claude.call()["argv"]
     assert "Ask each its own question." not in argv[argv.index("-p") + 1]
+
+
+def test_the_measures_alone_need_the_mcp_servers_backend(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    options = replace(fake_claude.options(tmp_path), mcp_server_backend_directory=None)
+
+    with pytest.raises(ValueError, match="claude-code-measures-only"):
+        run_approach(
+            Approach.CLAUDE_CODE_MEASURES_ONLY,
+            make_evaluation_set(upstream),
+            tmp_path / "checkouts",
+            tmp_path / "out",
+            claude_code_options=options,
+        )
+
+
+def test_the_measures_alone_run_claude_with_the_server_but_without_the_plugin(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    answer_every_characteristic(fake_claude)
+    options = replace(fake_claude.options(tmp_path), rubric="Ask each its own question.")
+
+    run_approach(
+        Approach.CLAUDE_CODE_MEASURES_ONLY,
+        make_evaluation_set(upstream)[:1],
+        tmp_path / "checkouts",
+        tmp_path / "out",
+        claude_code_options=options,
+    )
+
+    recorded = load_recorded_findings(tmp_path / "out" / "claude-code-measures-only.jsonl")
+    assert [entry.approach for entry in recorded] == [Approach.CLAUDE_CODE_MEASURES_ONLY]
+    argv = fake_claude.call()["argv"]
+    prompt = argv[argv.index("-p") + 1]
+    assert "--plugin-dir" not in argv
+    assert list(json.loads(fake_claude.mcp_file.read_text())["mcpServers"]) == [
+        "maintainability-lens"
+    ]
+    assert "Ask each its own question." not in prompt
+    assert "/maintainability-lens:evaluate" not in prompt
+
+
+def test_claude_code_without_the_plugin_never_gets_the_mcp_server(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    answer_every_characteristic(fake_claude)
+
+    run_approach(
+        Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
+        make_evaluation_set(upstream)[:1],
+        tmp_path / "checkouts",
+        tmp_path / "out",
+        claude_code_options=fake_claude.options(tmp_path),
+    )
+
+    assert json.loads(fake_claude.mcp_file.read_text())["mcpServers"] == {}
