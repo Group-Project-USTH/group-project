@@ -84,15 +84,20 @@ A second held-out set, chosen and planted as the first
 ([`held-out-study.md`](held-out-study.md)), with these changes:
 
 - **Projects:** the 2026-11-01 snapshot from rank 222 on, after the first held-out set's last
-  project, with the same filters and licences. No project of any earlier set.
+  project, with the same filters and licences. No project of any earlier set:
+  `scripts/select_held_out_projects.py --first-rank 222 --exclude-projects
+  backend/evaluation/held_out_projects.json`.
 - **Originals:** drawn with seed 20261222, fixed here before the draw, 5 per project, ids
-  `L01` onwards.
+  `L01` onwards; a later draw on added projects continues the ids with
+  `scripts/select_evaluation_set.py --first-id-number`.
   Projects are taken in rank order **until 60 originals carry a Planted defect**, instead of
   a fixed 12 projects. The first set lost 11 of 52 to files too small for their kind, and
   ended with 41. The stopping rule depends only on whether a patch can be written, never on
   any Run.
 - **Kinds:** the same 12, dealt in a seeded order; the same swap rule (deviation 4 of the
-  first study).
+  first study). The kinds and Benign controls are dealt by
+  `scripts/assign_held_out_kinds.py --seed 20261222`, the same seed as the draw, as the first
+  study used one seed for both.
 - **Benign controls:** 12, 4 per kind, as planned for the first study. They go to originals
   that can take them, found from the writers' feasibility tables before any control is
   written; the first set got 3, because it assigned them first and checked after.
@@ -102,8 +107,8 @@ A second held-out set, chosen and planted as the first
 ## What is scored
 
 `score-planted-defects` under the rule of 2026-12-17, with `--planted-repetitions 3
---baseline-repetitions 0 1 2`: a paired sign-flip test over the originals, 10,000 swaps,
-seed 0. The baseline is all 3 Runs on each original.
+--baseline-repetitions 0 1 2 --targeted-kinds-and-guard`: a paired sign-flip test over the
+originals, 10,000 swaps, seed 0. The baseline is all 3 Runs on each original.
 
 - **Primary, judged at p < 0.05:** detection overall, the light-touch plugin against without
   the plugin.
