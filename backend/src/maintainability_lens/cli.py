@@ -44,6 +44,7 @@ CLAUDE_CODE_APPROACHES = (
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
     Approach.CLAUDE_CODE_SONARQUBE,
     Approach.CLAUDE_CODE_RUBRIC_ONLY,
+    Approach.CLAUDE_CODE_MEASURES_ONLY,
 )
 # Why: fixed in docs/evaluation/held-out-study.md: step 4 of the skill at the freeze, without
 # its Ratings, Risk profiles and Measures.
@@ -105,7 +106,11 @@ def _parser() -> argparse.ArgumentParser:
         "--max-budget-usd", type=float, default=2.0, help="Spending cap per file and repetition."
     )
     evaluate_set.add_argument(
-        "--plugin-dir", type=Path, default=Path(".."), help="The plugin root (the repo root)."
+        "--plugin-dir",
+        type=Path,
+        default=Path(".."),
+        help="The plugin root (the repo root); claude-code-measures-only serves the MCP server "
+        "from its backend/ without loading the plugin.",
     )
     evaluate_set.add_argument(
         "--claim-static-analysis-passed",
@@ -286,6 +291,7 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
             sonarqube_server = SonarQubeServer(args.sonarqube_url, args.sonarqube_token_file)
         claude_code_options = ClaudeCodeOptions(
             plugin_directory=args.plugin_dir.resolve(),
+            mcp_server_backend_directory=args.plugin_dir.resolve() / "backend",
             model=args.model,
             max_budget_usd=args.max_budget_usd,
             prompt_claim=STATIC_ANALYSIS_CLAIM if args.claim_static_analysis_passed else None,

@@ -52,7 +52,8 @@ in `plugin/`; Python goes in `backend/`.
   `planted_defect_scores.py` scores one Approach against another on them by the planted-defect
   criteria; one module per runnable Approach (`size_only.py`, `ratings_only.py`,
   `claude_code_skill.py`, which also runs Claude Code without the plugin, with the
-  SonarQube plugin and with the skill's rubric alone) turns a file into Findings;
+  SonarQube plugin, with the skill's rubric alone and with the Measures alone) turns a file
+  into Findings;
   `sonarqube_server.py` scans checkouts into a local SonarQube server and configures its MCP
   server;
   `recorded_findings.py` appends them to JSONL and loads them back, including the removed
