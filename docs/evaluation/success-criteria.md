@@ -103,3 +103,14 @@ three things:
 The wording does not name any planted-defect kind. Both planted sets have now been read, so
 they are development data: neither can show whether this change helps. That needs a new set
 from projects outside both, registered before any Run.
+
+## Changed on 2026-12-21
+
+The `evaluate` skill is now the light-touch skill of
+[`light-touch-study.md`](light-touch-study.md). Step 4 asks the same question, word for word,
+as the prompt for Claude Code without the plugin, and drops the per-Characteristic questions
+of 2026-12-17. The Measures point Claude at code to read. A Measure can support a `fail` only
+for the defect it measures, on the Characteristics listed for it, and only through rework
+the code shows. It is never the reason to `pass`. The held-out study
+([`held-out-study-results.md`](held-out-study-results.md)) found that the 2026-12-17 wording
+made Claude stricter on clean code without detecting more.
