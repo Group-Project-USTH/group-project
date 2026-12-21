@@ -1,0 +1,179 @@
+diff --git a/sentry_sdk/_types.py b/sentry_sdk/_types.py
+index 40efa2d..f78ee36 100644
+--- a/sentry_sdk/_types.py
++++ b/sentry_sdk/_types.py
+@@ -21,9 +21,24 @@ class AnnotatedValue:
+ 
+     __slots__ = ("value", "metadata")
+ 
+-    def __init__(self, value: "Optional[Any]", metadata: "Dict[str, Any]") -> None:
++    def __init__(
++        self,
++        value: "Optional[Any]",
++        original_length: "Optional[int]" = None,
++        remark_rule: "Optional[str]" = None,
++        remark_type: "Optional[str]" = None,
++        range_start: "Optional[int]" = None,
++        range_end: "Optional[int]" = None,
++    ) -> None:
+         self.value = value
+-        self.metadata = metadata
++        self.metadata: "Dict[str, Any]" = {}
++        if original_length is not None:
++            self.metadata["len"] = original_length
++        if remark_rule is not None:
++            remark: "List[Any]" = [remark_rule, remark_type]
++            if range_start is not None:
++                remark.extend([range_start, range_end])
++            self.metadata["rem"] = [remark]
+ 
+     def __eq__(self, other: "Any") -> bool:
+         if not isinstance(other, AnnotatedValue):
+@@ -47,14 +62,8 @@ class AnnotatedValue:
+         # to span-first
+         return AnnotatedValue(
+             value="",
+-            metadata={
+-                "rem": [  # Remark
+-                    [
+-                        "!raw",  # Unparsable raw data
+-                        "x",  # The fields original value was removed
+-                    ]
+-                ]
+-            },
++            remark_rule="!raw",  # Unparsable raw data
++            remark_type="x",  # The fields original value was removed
+         )
+ 
+     @classmethod
+@@ -62,14 +71,8 @@ class AnnotatedValue:
+         """The value was replaced because it could not be parsed. This is done for request body values that are not json nor a form."""
+         return AnnotatedValue(
+             value=UNPARSABLE_RAW_DATA_SUBSTITUTE,
+-            metadata={
+-                "rem": [  # Remark
+-                    [
+-                        "!raw",  # Unparsable raw data
+-                        "s",  # The fields original value was substituted
+-                    ]
+-                ]
+-            },
++            remark_rule="!raw",  # Unparsable raw data
++            remark_type="s",  # The fields original value was substituted
+         )
+ 
+     @classmethod
+@@ -82,14 +85,8 @@ class AnnotatedValue:
+         # to span-first
+         return AnnotatedValue(
+             value=value,
+-            metadata={
+-                "rem": [  # Remark
+-                    [
+-                        "!config",  # Because of configured maximum size
+-                        "x",  # The fields original value was removed
+-                    ]
+-                ]
+-            },
++            remark_rule="!config",  # Because of configured maximum size
++            remark_type="x",  # The fields original value was removed
+         )
+ 
+     @classmethod
+@@ -102,14 +99,8 @@ class AnnotatedValue:
+         """
+         return AnnotatedValue(
+             value=value,
+-            metadata={
+-                "rem": [  # Remark
+-                    [
+-                        "!config",  # Because of configured maximum size
+-                        "s",  # The fields original value was substituted
+-                    ]
+-                ]
+-            },
++            remark_rule="!config",  # Because of configured maximum size
++            remark_type="s",  # The fields original value was substituted
+         )
+ 
+ 
+diff --git a/sentry_sdk/client.py b/sentry_sdk/client.py
+index 7f84cea..6869157 100644
+--- a/sentry_sdk/client.py
++++ b/sentry_sdk/client.py
+@@ -531,7 +531,7 @@ class _Client(BaseClient):
+         if previous_total_breadcrumbs is not None:
+             event["breadcrumbs"] = AnnotatedValue(
+                 event.get("breadcrumbs", {"values": []}),
+-                {"len": previous_total_breadcrumbs},
++                original_length=previous_total_breadcrumbs,
+             )
+ 
+         # Postprocess the event here so that annotated types do
+diff --git a/sentry_sdk/utils.py b/sentry_sdk/utils.py
+index e64d7a3..ac9870e 100644
+--- a/sentry_sdk/utils.py
++++ b/sentry_sdk/utils.py
+@@ -1242,10 +1242,11 @@ def strip_string(
+ 
+     return AnnotatedValue(
+         value=truncated_value,
+-        metadata={
+-            "len": byte_size or text_size,
+-            "rem": [["!limit", "x", max_length - 3, max_length]],
+-        },
++        original_length=byte_size or text_size,
++        remark_rule="!limit",
++        remark_type="x",
++        range_start=max_length - 3,
++        range_end=max_length,
+     )
+ 
+ 
+diff --git a/tests/utils/test_general.py b/tests/utils/test_general.py
+index d518717..9e4d4fa 100644
+--- a/tests/utils/test_general.py
++++ b/tests/utils/test_general.py
+@@ -559,7 +559,11 @@ def test_iter_stacktraces():
+             256,
+             AnnotatedValue(
+                 value="a" * 253 + "...",
+-                metadata={"len": 257, "rem": [["!limit", "x", 253, 256]]},
++                original_length=257,
++                remark_rule="!limit",
++                remark_type="x",
++                range_start=253,
++                range_end=256,
+             ),
+         ],
+         ["éééé", None, "éééé"],
+@@ -567,7 +571,12 @@ def test_iter_stacktraces():
+             "éééé",
+             5,
+             AnnotatedValue(
+-                value="é...", metadata={"len": 8, "rem": [["!limit", "x", 2, 5]]}
++                value="é...",
++                original_length=8,
++                remark_rule="!limit",
++                remark_type="x",
++                range_start=2,
++                range_end=5,
+             ),
+         ],
+         [
+@@ -575,10 +584,11 @@ def test_iter_stacktraces():
+             5,
+             AnnotatedValue(
+                 value="\udfff\udfff...",
+-                metadata={
+-                    "len": 6,
+-                    "rem": [["!limit", "x", 5 - 3, 5]],
+-                },
++                original_length=6,
++                remark_rule="!limit",
++                remark_type="x",
++                range_start=5 - 3,
++                range_end=5,
+             ),
+         ],
+     ],

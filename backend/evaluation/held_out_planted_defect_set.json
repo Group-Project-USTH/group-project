@@ -1,0 +1,1314 @@
+[
+  {
+    "planted_id": "HB02",
+    "file_id": "H02",
+    "kind": "benign_long_mapping",
+    "patch": "held_out_planted_defects/HB02.patch",
+    "planted_lines": [
+      {
+        "file": "mpmath/ctx_iv.py",
+        "line_start": 334,
+        "line_end": 364
+      }
+    ]
+  },
+  {
+    "planted_id": "HB26",
+    "file_id": "H26",
+    "kind": "benign_many_fields",
+    "patch": "held_out_planted_defects/HB26.patch",
+    "planted_lines": [
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py",
+        "line_start": 41,
+        "line_end": 69
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py",
+        "line_start": 76,
+        "line_end": 76
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py",
+        "line_start": 90,
+        "line_end": 90
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py",
+        "line_start": 94,
+        "line_end": 102
+      }
+    ]
+  },
+  {
+    "planted_id": "HB28",
+    "file_id": "H28",
+    "kind": "benign_many_fields",
+    "patch": "held_out_planted_defects/HB28.patch",
+    "planted_lines": [
+      {
+        "file": "lib/contourpy/util/mpl_renderer.py",
+        "line_start": 27,
+        "line_end": 45
+      },
+      {
+        "file": "lib/contourpy/util/mpl_renderer.py",
+        "line_start": 344,
+        "line_end": 351
+      }
+    ]
+  },
+  {
+    "planted_id": "HP01",
+    "file_id": "H01",
+    "kind": "long_function",
+    "patch": "held_out_planted_defects/HP01.patch",
+    "planted_lines": [
+      {
+        "file": "google/genai/_gaos/utils/url.py",
+        "line_start": 56,
+        "line_end": 127
+      }
+    ]
+  },
+  {
+    "planted_id": "HP02",
+    "file_id": "H02",
+    "kind": "message_chain",
+    "patch": "held_out_planted_defects/HP02.patch",
+    "planted_lines": [
+      {
+        "file": "mpmath/ctx_iv.py",
+        "line_start": 220,
+        "line_end": 221
+      }
+    ]
+  },
+  {
+    "planted_id": "HP03",
+    "file_id": "H03",
+    "kind": "copied_block",
+    "patch": "held_out_planted_defects/HP03.patch",
+    "planted_lines": [
+      {
+        "file": "lib/contourpy/array.py",
+        "line_start": 18,
+        "line_end": 25
+      }
+    ]
+  },
+  {
+    "planted_id": "HP04",
+    "file_id": "H04",
+    "kind": "hard_coded_specialisation",
+    "patch": "held_out_planted_defects/HP04.patch",
+    "planted_lines": [
+      {
+        "file": "libs/core/langchain_core/language_models/_utils.py",
+        "line_start": 334,
+        "line_end": 334
+      },
+      {
+        "file": "libs/core/langchain_core/language_models/_utils.py",
+        "line_start": 340,
+        "line_end": 340
+      },
+      {
+        "file": "libs/core/langchain_core/language_models/chat_models.py",
+        "line_start": 935,
+        "line_end": 935
+      },
+      {
+        "file": "libs/core/langchain_core/language_models/chat_models.py",
+        "line_start": 1076,
+        "line_end": 1076
+      },
+      {
+        "file": "libs/core/langchain_core/language_models/chat_models.py",
+        "line_start": 2210,
+        "line_end": 2210
+      },
+      {
+        "file": "libs/core/langchain_core/language_models/chat_models.py",
+        "line_start": 2260,
+        "line_end": 2260
+      },
+      {
+        "file": "libs/core/langchain_core/language_models/chat_models.py",
+        "line_start": 2375,
+        "line_end": 2375
+      },
+      {
+        "file": "libs/core/langchain_core/language_models/chat_models.py",
+        "line_start": 2427,
+        "line_end": 2427
+      }
+    ]
+  },
+  {
+    "planted_id": "HP05",
+    "file_id": "H05",
+    "kind": "private_reach_in",
+    "patch": "held_out_planted_defects/HP05.patch",
+    "planted_lines": [
+      {
+        "file": "git/index/fun.py",
+        "line_start": 69,
+        "line_end": 69
+      }
+    ]
+  },
+  {
+    "planted_id": "HP06",
+    "file_id": "H06",
+    "kind": "hard_coded_specialisation",
+    "patch": "held_out_planted_defects/HP06.patch",
+    "planted_lines": [
+      {
+        "file": "mpmath/calculus/polynomials.py",
+        "line_start": 65,
+        "line_end": 65
+      },
+      {
+        "file": "mpmath/calculus/polynomials.py",
+        "line_start": 223,
+        "line_end": 229
+      },
+      {
+        "file": "mpmath/tests/test_calculus.py",
+        "line_start": 98,
+        "line_end": 101
+      },
+      {
+        "file": "mpmath/tests/test_calculus.py",
+        "line_start": 163,
+        "line_end": 171
+      }
+    ]
+  },
+  {
+    "planted_id": "HP07",
+    "file_id": "H07",
+    "kind": "meaningless_names",
+    "patch": "held_out_planted_defects/HP07.patch",
+    "planted_lines": [
+      {
+        "file": "libs/langchain/langchain_classic/embeddings/base.py",
+        "line_start": 120,
+        "line_end": 126
+      },
+      {
+        "file": "libs/langchain/langchain_classic/embeddings/base.py",
+        "line_start": 207,
+        "line_end": 215
+      },
+      {
+        "file": "libs/langchain/langchain_classic/embeddings/base.py",
+        "line_start": 220,
+        "line_end": 256
+      }
+    ]
+  },
+  {
+    "planted_id": "HP08",
+    "file_id": "H08",
+    "kind": "scattered_literals",
+    "patch": "held_out_planted_defects/HP08.patch",
+    "planted_lines": [
+      {
+        "file": "pre_commit/languages/ruby.py",
+        "line_start": 77,
+        "line_end": 77
+      },
+      {
+        "file": "pre_commit/languages/ruby.py",
+        "line_start": 92,
+        "line_end": 92
+      },
+      {
+        "file": "pre_commit/languages/ruby.py",
+        "line_start": 118,
+        "line_end": 118
+      }
+    ]
+  },
+  {
+    "planted_id": "HP09",
+    "file_id": "H09",
+    "kind": "mutable_module_state",
+    "patch": "held_out_planted_defects/HP09.patch",
+    "planted_lines": [
+      {
+        "file": "gitdb/gitdb/fun.py",
+        "line_start": 56,
+        "line_end": 56
+      },
+      {
+        "file": "gitdb/gitdb/fun.py",
+        "line_start": 446,
+        "line_end": 447
+      },
+      {
+        "file": "gitdb/gitdb/fun.py",
+        "line_start": 458,
+        "line_end": 458
+      }
+    ]
+  },
+  {
+    "planted_id": "HP10",
+    "file_id": "H10",
+    "kind": "copied_block",
+    "patch": "held_out_planted_defects/HP10.patch",
+    "planted_lines": [
+      {
+        "file": "libs/langchain/langchain_classic/chains/conversational_retrieval/base.py",
+        "line_start": 6,
+        "line_end": 6
+      },
+      {
+        "file": "libs/langchain/langchain_classic/chains/conversational_retrieval/base.py",
+        "line_start": 13,
+        "line_end": 13
+      },
+      {
+        "file": "libs/langchain/langchain_classic/chains/conversational_retrieval/base.py",
+        "line_start": 254,
+        "line_end": 278
+      }
+    ]
+  },
+  {
+    "planted_id": "HP12",
+    "file_id": "H12",
+    "kind": "tangled_branching",
+    "patch": "held_out_planted_defects/HP12.patch",
+    "planted_lines": [
+      {
+        "file": "google/genai/_gaos/types/interactions/computeruse.py",
+        "line_start": 126,
+        "line_end": 126
+      },
+      {
+        "file": "google/genai/_gaos/types/interactions/computeruse.py",
+        "line_start": 131,
+        "line_end": 176
+      }
+    ]
+  },
+  {
+    "planted_id": "HP13",
+    "file_id": "H13",
+    "kind": "meaningless_names",
+    "patch": "held_out_planted_defects/HP13.patch",
+    "planted_lines": [
+      {
+        "file": "prometheus_client/mmap_dict.py",
+        "line_start": 27,
+        "line_end": 47
+      },
+      {
+        "file": "prometheus_client/mmap_dict.py",
+        "line_start": 106,
+        "line_end": 110
+      },
+      {
+        "file": "prometheus_client/mmap_dict.py",
+        "line_start": 114,
+        "line_end": 117
+      },
+      {
+        "file": "prometheus_client/mmap_dict.py",
+        "line_start": 123,
+        "line_end": 123
+      }
+    ]
+  },
+  {
+    "planted_id": "HP14",
+    "file_id": "H14",
+    "kind": "message_chain",
+    "patch": "held_out_planted_defects/HP14.patch",
+    "planted_lines": [
+      {
+        "file": "git/db.py",
+        "line_start": 32,
+        "line_end": 33
+      },
+      {
+        "file": "git/repo/fun.py",
+        "line_start": 133,
+        "line_end": 133
+      }
+    ]
+  },
+  {
+    "planted_id": "HP15",
+    "file_id": "H15",
+    "kind": "copied_block",
+    "patch": "held_out_planted_defects/HP15.patch",
+    "planted_lines": [
+      {
+        "file": "gitdb/gitdb/db/base.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "gitdb/gitdb/db/base.py",
+        "line_start": 24,
+        "line_end": 31
+      }
+    ]
+  },
+  {
+    "planted_id": "HP16",
+    "file_id": "H16",
+    "kind": "hard_wired_dependency",
+    "patch": "held_out_planted_defects/HP16.patch",
+    "planted_lines": [
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py",
+        "line_start": 544,
+        "line_end": 544
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py",
+        "line_start": 548,
+        "line_end": 548
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py",
+        "line_start": 733,
+        "line_end": 733
+      }
+    ]
+  },
+  {
+    "planted_id": "HP18",
+    "file_id": "H18",
+    "kind": "hard_wired_dependency",
+    "patch": "held_out_planted_defects/HP18.patch",
+    "planted_lines": [
+      {
+        "file": "pre_commit/git.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "pre_commit/git.py",
+        "line_start": 26,
+        "line_end": 26
+      },
+      {
+        "file": "pre_commit/git.py",
+        "line_start": 34,
+        "line_end": 36
+      },
+      {
+        "file": "pre_commit/languages/golang.py",
+        "line_start": 145,
+        "line_end": 145
+      },
+      {
+        "file": "tests/git_test.py",
+        "line_start": 4,
+        "line_end": 4
+      },
+      {
+        "file": "tests/git_test.py",
+        "line_start": 289,
+        "line_end": 290
+      }
+    ]
+  },
+  {
+    "planted_id": "HP19",
+    "file_id": "H19",
+    "kind": "scattered_literals",
+    "patch": "held_out_planted_defects/HP19.patch",
+    "planted_lines": [
+      {
+        "file": "pre_commit/clientlib.py",
+        "line_start": 472,
+        "line_end": 480
+      },
+      {
+        "file": "pre_commit/clientlib.py",
+        "line_start": 486,
+        "line_end": 486
+      }
+    ]
+  },
+  {
+    "planted_id": "HP20",
+    "file_id": "H20",
+    "kind": "long_function",
+    "patch": "held_out_planted_defects/HP20.patch",
+    "planted_lines": [
+      {
+        "file": "identify/identify.py",
+        "line_start": 141,
+        "line_end": 141
+      },
+      {
+        "file": "identify/identify.py",
+        "line_start": 157,
+        "line_end": 166
+      },
+      {
+        "file": "identify/identify.py",
+        "line_start": 173,
+        "line_end": 193
+      }
+    ]
+  },
+  {
+    "planted_id": "HP21",
+    "file_id": "H21",
+    "kind": "mutable_module_state",
+    "patch": "held_out_planted_defects/HP21.patch",
+    "planted_lines": [
+      {
+        "file": "xlsxwriter/url.py",
+        "line_start": 17,
+        "line_end": 17
+      },
+      {
+        "file": "xlsxwriter/url.py",
+        "line_start": 153,
+        "line_end": 157
+      },
+      {
+        "file": "xlsxwriter/url.py",
+        "line_start": 179,
+        "line_end": 179
+      }
+    ]
+  },
+  {
+    "planted_id": "HP23",
+    "file_id": "H23",
+    "kind": "long_parameter_list",
+    "patch": "held_out_planted_defects/HP23.patch",
+    "planted_lines": [
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 102,
+        "line_end": 104
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 113,
+        "line_end": 115
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 120,
+        "line_end": 121
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 126,
+        "line_end": 128
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 133,
+        "line_end": 133
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 138,
+        "line_end": 140
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 149,
+        "line_end": 151
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 159,
+        "line_end": 161
+      },
+      {
+        "file": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+        "line_start": 169,
+        "line_end": 176
+      }
+    ]
+  },
+  {
+    "planted_id": "HP24",
+    "file_id": "H24",
+    "kind": "hub",
+    "patch": "held_out_planted_defects/HP24.patch",
+    "planted_lines": [
+      {
+        "file": "pre_commit/commands/hook_impl.py",
+        "line_start": 10,
+        "line_end": 10
+      },
+      {
+        "file": "pre_commit/envcontext.py",
+        "line_start": 2,
+        "line_end": 3
+      },
+      {
+        "file": "pre_commit/envcontext.py",
+        "line_start": 26,
+        "line_end": 26
+      },
+      {
+        "file": "pre_commit/languages/conda.py",
+        "line_start": 9,
+        "line_end": 9
+      },
+      {
+        "file": "pre_commit/languages/conda.py",
+        "line_start": 14,
+        "line_end": 14
+      },
+      {
+        "file": "pre_commit/languages/coursier.py",
+        "line_start": 8,
+        "line_end": 8
+      },
+      {
+        "file": "pre_commit/languages/coursier.py",
+        "line_start": 12,
+        "line_end": 12
+      },
+      {
+        "file": "pre_commit/languages/dart.py",
+        "line_start": 10,
+        "line_end": 13
+      },
+      {
+        "file": "pre_commit/languages/dotnet.py",
+        "line_start": 12,
+        "line_end": 15
+      },
+      {
+        "file": "pre_commit/languages/golang.py",
+        "line_start": 22,
+        "line_end": 22
+      },
+      {
+        "file": "pre_commit/languages/golang.py",
+        "line_start": 26,
+        "line_end": 26
+      },
+      {
+        "file": "pre_commit/languages/haskell.py",
+        "line_start": 6,
+        "line_end": 6
+      },
+      {
+        "file": "pre_commit/languages/haskell.py",
+        "line_start": 10,
+        "line_end": 12
+      },
+      {
+        "file": "pre_commit/languages/haskell.py",
+        "line_start": 23,
+        "line_end": 55
+      },
+      {
+        "file": "pre_commit/languages/julia.py",
+        "line_start": 9,
+        "line_end": 12
+      },
+      {
+        "file": "pre_commit/languages/lua.py",
+        "line_start": 9,
+        "line_end": 12
+      },
+      {
+        "file": "pre_commit/languages/node.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "pre_commit/languages/node.py",
+        "line_start": 16,
+        "line_end": 16
+      },
+      {
+        "file": "pre_commit/languages/perl.py",
+        "line_start": 9,
+        "line_end": 12
+      },
+      {
+        "file": "pre_commit/languages/python.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "pre_commit/languages/python.py",
+        "line_start": 15,
+        "line_end": 15
+      },
+      {
+        "file": "pre_commit/languages/r.py",
+        "line_start": 12,
+        "line_end": 15
+      },
+      {
+        "file": "pre_commit/languages/ruby.py",
+        "line_start": 14,
+        "line_end": 14
+      },
+      {
+        "file": "pre_commit/languages/ruby.py",
+        "line_start": 18,
+        "line_end": 18
+      },
+      {
+        "file": "pre_commit/languages/rust.py",
+        "line_start": 15,
+        "line_end": 18
+      },
+      {
+        "file": "pre_commit/languages/swift.py",
+        "line_start": 8,
+        "line_end": 11
+      },
+      {
+        "file": "tests/color_test.py",
+        "line_start": 12,
+        "line_end": 12
+      },
+      {
+        "file": "tests/color_test.py",
+        "line_start": 43,
+        "line_end": 43
+      },
+      {
+        "file": "tests/color_test.py",
+        "line_start": 52,
+        "line_end": 52
+      },
+      {
+        "file": "tests/color_test.py",
+        "line_start": 61,
+        "line_end": 61
+      },
+      {
+        "file": "tests/commands/autoupdate_test.py",
+        "line_start": 8,
+        "line_end": 8
+      },
+      {
+        "file": "tests/commands/autoupdate_test.py",
+        "line_start": 15,
+        "line_end": 15
+      },
+      {
+        "file": "tests/commands/autoupdate_test.py",
+        "line_start": 203,
+        "line_end": 203
+      },
+      {
+        "file": "tests/commands/hook_impl_test.py",
+        "line_start": 13,
+        "line_end": 13
+      },
+      {
+        "file": "tests/commands/init_templatedir_test.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "tests/conftest.py",
+        "line_start": 12,
+        "line_end": 12
+      },
+      {
+        "file": "tests/envcontext_test.py",
+        "line_start": 7,
+        "line_end": 10
+      },
+      {
+        "file": "tests/languages/conda_test.py",
+        "line_start": 9,
+        "line_end": 9
+      },
+      {
+        "file": "tests/languages/conda_test.py",
+        "line_start": 44,
+        "line_end": 44
+      },
+      {
+        "file": "tests/languages/golang_test.py",
+        "line_start": 11,
+        "line_end": 13
+      },
+      {
+        "file": "tests/languages/node_test.py",
+        "line_start": 14,
+        "line_end": 14
+      },
+      {
+        "file": "tests/languages/node_test.py",
+        "line_start": 91,
+        "line_end": 91
+      },
+      {
+        "file": "tests/languages/node_test.py",
+        "line_start": 161,
+        "line_end": 161
+      },
+      {
+        "file": "tests/languages/node_test.py",
+        "line_start": 174,
+        "line_end": 174
+      },
+      {
+        "file": "tests/languages/python_test.py",
+        "line_start": 9,
+        "line_end": 11
+      },
+      {
+        "file": "tests/languages/r_test.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "tests/languages/r_test.py",
+        "line_start": 125,
+        "line_end": 125
+      },
+      {
+        "file": "tests/languages/r_test.py",
+        "line_start": 130,
+        "line_end": 130
+      },
+      {
+        "file": "tests/languages/ruby_test.py",
+        "line_start": 10,
+        "line_end": 12
+      },
+      {
+        "file": "tests/parse_shebang_test.py",
+        "line_start": 10,
+        "line_end": 12
+      }
+    ]
+  },
+  {
+    "planted_id": "HP25",
+    "file_id": "H25",
+    "kind": "meaningless_names",
+    "patch": "held_out_planted_defects/HP25.patch",
+    "planted_lines": [
+      {
+        "file": "google/genai/_gaos/utils/eventstreaming.py",
+        "line_start": 273,
+        "line_end": 346
+      }
+    ]
+  },
+  {
+    "planted_id": "HP26",
+    "file_id": "H26",
+    "kind": "message_chain",
+    "patch": "held_out_planted_defects/HP26.patch",
+    "planted_lines": [
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py",
+        "line_start": 54,
+        "line_end": 54
+      }
+    ]
+  },
+  {
+    "planted_id": "HP27",
+    "file_id": "H27",
+    "kind": "long_parameter_list",
+    "patch": "held_out_planted_defects/HP27.patch",
+    "planted_lines": [
+      {
+        "file": "xlsxwriter/vml.py",
+        "line_start": 15,
+        "line_end": 15
+      },
+      {
+        "file": "xlsxwriter/vml.py",
+        "line_start": 164,
+        "line_end": 174
+      },
+      {
+        "file": "xlsxwriter/vml.py",
+        "line_start": 510,
+        "line_end": 521
+      },
+      {
+        "file": "xlsxwriter/vml.py",
+        "line_start": 527,
+        "line_end": 527
+      }
+    ]
+  },
+  {
+    "planted_id": "HP28",
+    "file_id": "H28",
+    "kind": "mutable_module_state",
+    "patch": "held_out_planted_defects/HP28.patch",
+    "planted_lines": [
+      {
+        "file": "lib/contourpy/util/mpl_renderer.py",
+        "line_start": 27,
+        "line_end": 29
+      },
+      {
+        "file": "lib/contourpy/util/mpl_renderer.py",
+        "line_start": 154,
+        "line_end": 156
+      },
+      {
+        "file": "lib/contourpy/util/mpl_renderer.py",
+        "line_start": 161,
+        "line_end": 161
+      },
+      {
+        "file": "lib/contourpy/util/mpl_renderer.py",
+        "line_start": 167,
+        "line_end": 167
+      }
+    ]
+  },
+  {
+    "planted_id": "HP29",
+    "file_id": "H29",
+    "kind": "private_reach_in",
+    "patch": "held_out_planted_defects/HP29.patch",
+    "planted_lines": [
+      {
+        "file": "prometheus_client/multiprocess.py",
+        "line_start": 125,
+        "line_end": 125
+      }
+    ]
+  },
+  {
+    "planted_id": "HP30",
+    "file_id": "H30",
+    "kind": "hard_coded_specialisation",
+    "patch": "held_out_planted_defects/HP30.patch",
+    "planted_lines": [
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py",
+        "line_start": 195,
+        "line_end": 195
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py",
+        "line_start": 199,
+        "line_end": 199
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py",
+        "line_start": 210,
+        "line_end": 210
+      }
+    ]
+  },
+  {
+    "planted_id": "HP32",
+    "file_id": "H32",
+    "kind": "long_function",
+    "patch": "held_out_planted_defects/HP32.patch",
+    "planted_lines": [
+      {
+        "file": "git/objects/tree.py",
+        "line_start": 270,
+        "line_end": 278
+      }
+    ]
+  },
+  {
+    "planted_id": "HP33",
+    "file_id": "H33",
+    "kind": "hard_wired_dependency",
+    "patch": "held_out_planted_defects/HP33.patch",
+    "planted_lines": [
+      {
+        "file": "sentry_sdk/integrations/pydantic_ai/__init__.py",
+        "line_start": 37,
+        "line_end": 37
+      },
+      {
+        "file": "sentry_sdk/integrations/pydantic_ai/__init__.py",
+        "line_start": 47,
+        "line_end": 47
+      },
+      {
+        "file": "sentry_sdk/integrations/pydantic_ai/__init__.py",
+        "line_start": 51,
+        "line_end": 53
+      },
+      {
+        "file": "sentry_sdk/integrations/pydantic_ai/__init__.py",
+        "line_start": 203,
+        "line_end": 205
+      }
+    ]
+  },
+  {
+    "planted_id": "HP34",
+    "file_id": "H34",
+    "kind": "long_parameter_list",
+    "patch": "held_out_planted_defects/HP34.patch",
+    "planted_lines": [
+      {
+        "file": "prometheus_client/exposition.py",
+        "line_start": 300,
+        "line_end": 301
+      },
+      {
+        "file": "prometheus_client/exposition.py",
+        "line_start": 306,
+        "line_end": 306
+      },
+      {
+        "file": "prometheus_client/exposition.py",
+        "line_start": 310,
+        "line_end": 316
+      },
+      {
+        "file": "prometheus_client/exposition.py",
+        "line_start": 320,
+        "line_end": 320
+      },
+      {
+        "file": "prometheus_client/exposition.py",
+        "line_start": 354,
+        "line_end": 357
+      }
+    ]
+  },
+  {
+    "planted_id": "HP35",
+    "file_id": "H35",
+    "kind": "tangled_branching",
+    "patch": "held_out_planted_defects/HP35.patch",
+    "planted_lines": [
+      {
+        "file": "mpmath/libmp/libintmath.py",
+        "line_start": 494,
+        "line_end": 532
+      }
+    ]
+  },
+  {
+    "planted_id": "HP36",
+    "file_id": "H36",
+    "kind": "tangled_branching",
+    "patch": "held_out_planted_defects/HP36.patch",
+    "planted_lines": [
+      {
+        "file": "sentry_sdk/integrations/openai_agents/spans/ai_client.py",
+        "line_start": 225,
+        "line_end": 234
+      },
+      {
+        "file": "sentry_sdk/integrations/openai_agents/spans/ai_client.py",
+        "line_start": 248,
+        "line_end": 278
+      }
+    ]
+  },
+  {
+    "planted_id": "HP37",
+    "file_id": "H37",
+    "kind": "long_function",
+    "patch": "held_out_planted_defects/HP37.patch",
+    "planted_lines": [
+      {
+        "file": "prometheus_client/metrics.py",
+        "line_start": 638,
+        "line_end": 649
+      },
+      {
+        "file": "prometheus_client/metrics.py",
+        "line_start": 661,
+        "line_end": 661
+      }
+    ]
+  },
+  {
+    "planted_id": "HP38",
+    "file_id": "H38",
+    "kind": "message_chain",
+    "patch": "held_out_planted_defects/HP38.patch",
+    "planted_lines": [
+      {
+        "file": "xlsxwriter/contenttypes.py",
+        "line_start": 11,
+        "line_end": 11
+      },
+      {
+        "file": "xlsxwriter/contenttypes.py",
+        "line_start": 137,
+        "line_end": 139
+      },
+      {
+        "file": "xlsxwriter/packager.py",
+        "line_start": 453,
+        "line_end": 453
+      }
+    ]
+  },
+  {
+    "planted_id": "HP43",
+    "file_id": "H43",
+    "kind": "scattered_literals",
+    "patch": "held_out_planted_defects/HP43.patch",
+    "planted_lines": [
+      {
+        "file": "dev/fuzzing/xlsx_fuzzer.py",
+        "line_start": 1,
+        "line_end": 1
+      },
+      {
+        "file": "dev/fuzzing/xlsx_fuzzer.py",
+        "line_start": 14,
+        "line_end": 14
+      },
+      {
+        "file": "dev/fuzzing/xlsx_fuzzer.py",
+        "line_start": 30,
+        "line_end": 32
+      }
+    ]
+  },
+  {
+    "planted_id": "HP44",
+    "file_id": "H44",
+    "kind": "meaningless_names",
+    "patch": "held_out_planted_defects/HP44.patch",
+    "planted_lines": [
+      {
+        "file": "libs/partners/anthropic/langchain_anthropic/output_parsers.py",
+        "line_start": 43,
+        "line_end": 56
+      },
+      {
+        "file": "libs/partners/anthropic/langchain_anthropic/output_parsers.py",
+        "line_start": 61,
+        "line_end": 68
+      }
+    ]
+  },
+  {
+    "planted_id": "HP45",
+    "file_id": "H45",
+    "kind": "mutable_module_state",
+    "patch": "held_out_planted_defects/HP45.patch",
+    "planted_lines": [
+      {
+        "file": "mpmath/functions/qfunctions.py",
+        "line_start": 209,
+        "line_end": 210
+      },
+      {
+        "file": "mpmath/functions/qfunctions.py",
+        "line_start": 257,
+        "line_end": 262
+      },
+      {
+        "file": "mpmath/functions/qfunctions.py",
+        "line_start": 273,
+        "line_end": 276
+      }
+    ]
+  },
+  {
+    "planted_id": "HP46",
+    "file_id": "H46",
+    "kind": "long_parameter_list",
+    "patch": "held_out_planted_defects/HP46.patch",
+    "planted_lines": [
+      {
+        "file": "sentry_sdk/_types.py",
+        "line_start": 24,
+        "line_end": 41
+      },
+      {
+        "file": "sentry_sdk/_types.py",
+        "line_start": 65,
+        "line_end": 66
+      },
+      {
+        "file": "sentry_sdk/_types.py",
+        "line_start": 74,
+        "line_end": 75
+      },
+      {
+        "file": "sentry_sdk/_types.py",
+        "line_start": 88,
+        "line_end": 89
+      },
+      {
+        "file": "sentry_sdk/_types.py",
+        "line_start": 102,
+        "line_end": 103
+      },
+      {
+        "file": "sentry_sdk/client.py",
+        "line_start": 534,
+        "line_end": 534
+      },
+      {
+        "file": "sentry_sdk/utils.py",
+        "line_start": 1245,
+        "line_end": 1249
+      },
+      {
+        "file": "tests/utils/test_general.py",
+        "line_start": 562,
+        "line_end": 566
+      },
+      {
+        "file": "tests/utils/test_general.py",
+        "line_start": 574,
+        "line_end": 579
+      },
+      {
+        "file": "tests/utils/test_general.py",
+        "line_start": 587,
+        "line_end": 591
+      }
+    ]
+  },
+  {
+    "planted_id": "HP47",
+    "file_id": "H47",
+    "kind": "hub",
+    "patch": "held_out_planted_defects/HP47.patch",
+    "planted_lines": [
+      {
+        "file": "libs/langchain/langchain_classic/__init__.py",
+        "line_start": 4,
+        "line_end": 6
+      },
+      {
+        "file": "libs/langchain/langchain_classic/__init__.py",
+        "line_start": 10,
+        "line_end": 12
+      },
+      {
+        "file": "libs/langchain/langchain_classic/__init__.py",
+        "line_start": 45,
+        "line_end": 60
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/chat/base.py",
+        "line_start": 18,
+        "line_end": 18
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/chat/base.py",
+        "line_start": 27,
+        "line_end": 27
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/conversational/base.py",
+        "line_start": 16,
+        "line_end": 16
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/conversational/base.py",
+        "line_start": 25,
+        "line_end": 25
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/conversational_chat/base.py",
+        "line_start": 25,
+        "line_end": 25
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/conversational_chat/base.py",
+        "line_start": 32,
+        "line_end": 32
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/mrkl/base.py",
+        "line_start": 17,
+        "line_end": 17
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/mrkl/base.py",
+        "line_start": 22,
+        "line_end": 22
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/react/base.py",
+        "line_start": 16,
+        "line_end": 16
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/react/base.py",
+        "line_start": 22,
+        "line_end": 22
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/self_ask_with_search/base.py",
+        "line_start": 16,
+        "line_end": 16
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/self_ask_with_search/base.py",
+        "line_start": 23,
+        "line_end": 23
+      },
+      {
+        "file": "libs/langchain/langchain_classic/agents/utils.py",
+        "line_start": 1,
+        "line_end": 3
+      }
+    ]
+  },
+  {
+    "planted_id": "HP48",
+    "file_id": "H48",
+    "kind": "tangled_branching",
+    "patch": "held_out_planted_defects/HP48.patch",
+    "planted_lines": [
+      {
+        "file": "prometheus_client/openmetrics/exposition.py",
+        "line_start": 202,
+        "line_end": 202
+      },
+      {
+        "file": "prometheus_client/openmetrics/exposition.py",
+        "line_start": 206,
+        "line_end": 206
+      },
+      {
+        "file": "prometheus_client/openmetrics/exposition.py",
+        "line_start": 210,
+        "line_end": 235
+      }
+    ]
+  },
+  {
+    "planted_id": "HP51",
+    "file_id": "H51",
+    "kind": "private_reach_in",
+    "patch": "held_out_planted_defects/HP51.patch",
+    "planted_lines": [
+      {
+        "file": "sentry_sdk/integrations/gnu_backtrace.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "sentry_sdk/integrations/gnu_backtrace.py",
+        "line_start": 36,
+        "line_end": 36
+      }
+    ]
+  }
+]

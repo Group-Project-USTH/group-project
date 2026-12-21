@@ -1,0 +1,27 @@
+diff --git a/git/db.py b/git/db.py
+index 63dcd9f..c9708c4 100644
+--- a/git/db.py
++++ b/git/db.py
+@@ -29,6 +29,9 @@ class GitCmdObjectDB:
+     def root_path(self) -> PathLike:
+         return self._root_path
+ 
++    def git(self) -> "Git":
++        return self._git
++
+     def info(self, binsha: bytes) -> OInfo:
+         try:
+             hexsha, typename, size = self._git.get_object_header(bin_to_hex(binsha))
+diff --git a/git/repo/fun.py b/git/repo/fun.py
+index be1503b..c440984 100644
+--- a/git/repo/fun.py
++++ b/git/repo/fun.py
+@@ -130,7 +130,7 @@ def _tree_path(repo: "Repo", rev: str) -> Optional[tuple[str, str]]:
+         if char != ":":
+             continue
+         try:
+-            tree = repo.git._call_process_safe(
++            tree = repo.odb.git()._call_process_safe(
+                 "rev_parse", "--verify", "--quiet", "--end-of-options", rev[:index] + "^{tree}"
+             )
+         except GitCommandError as exc:

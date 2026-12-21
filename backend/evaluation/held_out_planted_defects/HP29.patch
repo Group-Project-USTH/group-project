@@ -1,0 +1,13 @@
+diff --git a/prometheus_client/multiprocess.py b/prometheus_client/multiprocess.py
+index a59a480..af938d2 100644
+--- a/prometheus_client/multiprocess.py
++++ b/prometheus_client/multiprocess.py
+@@ -122,7 +122,7 @@ class MultiProcessCollector:
+                             samples[labels][(name, labels)] = value
+                     elif metric._multiprocess_mode in ('sum', 'livesum'):
+                         samples[labels][(name, labels)] += value
+-                    elif metric._multiprocess_mode in ('mostrecent', 'livemostrecent'):
++                    elif metric._multiprocess_mode in Gauge._MOST_RECENT_MODES:
+                         current_timestamp = sample_timestamps[labels][name]
+                         timestamp = float(timestamp or 0)
+                         if (name, labels) not in samples[labels] or current_timestamp < timestamp:

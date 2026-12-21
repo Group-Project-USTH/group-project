@@ -1,0 +1,30 @@
+diff --git a/pre_commit/clientlib.py b/pre_commit/clientlib.py
+index 51f14d2..aa00f0d 100644
+--- a/pre_commit/clientlib.py
++++ b/pre_commit/clientlib.py
+@@ -469,21 +469,21 @@ CONFIG_REPO_DICT = cfgv.Map(
+ 
+     cfgv.ConditionalRecurse(
+         'hooks', cfgv.Array(CONFIG_HOOK_DICT),
+-        'repo', cfgv.NotIn(LOCAL, META),
++        'repo', cfgv.NotIn('local', 'meta'),
+     ),
+     cfgv.ConditionalRecurse(
+         'hooks', cfgv.Array(LOCAL_HOOK_DICT),
+-        'repo', LOCAL,
++        'repo', 'local',
+     ),
+     cfgv.ConditionalRecurse(
+         'hooks', cfgv.Array(META_HOOK_DICT),
+-        'repo', META,
++        'repo', 'meta',
+     ),
+ 
+     WarnMutableRev(
+         'rev', cfgv.check_string,
+         condition_key='repo',
+-        condition_value=cfgv.NotIn(LOCAL, META),
++        condition_value=cfgv.NotIn('local', 'meta'),
+         ensure_absent=True,
+     ),
+     cfgv.WarnAdditionalKeys(('repo', 'rev', 'hooks'), warn_unknown_keys_repo),

@@ -1,0 +1,22 @@
+diff --git a/sentry_sdk/integrations/gnu_backtrace.py b/sentry_sdk/integrations/gnu_backtrace.py
+index 4be0f47..5da3389 100644
+--- a/sentry_sdk/integrations/gnu_backtrace.py
++++ b/sentry_sdk/integrations/gnu_backtrace.py
+@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
+ import sentry_sdk
+ from sentry_sdk.integrations import Integration
+ from sentry_sdk.scope import add_global_event_processor
+-from sentry_sdk.utils import capture_internal_exceptions
++from sentry_sdk.utils import _CAPTURE_INTERNAL_EXCEPTION
+ 
+ if TYPE_CHECKING:
+     from typing import Any
+@@ -33,7 +33,7 @@ class GnuBacktraceIntegration(Integration):
+     def setup_once() -> None:
+         @add_global_event_processor
+         def process_gnu_backtrace(event: "Event", hint: "dict[str, Any]") -> "Event":
+-            with capture_internal_exceptions():
++            with _CAPTURE_INTERNAL_EXCEPTION:
+                 return _process_gnu_backtrace(event, hint)
+ 
+ 

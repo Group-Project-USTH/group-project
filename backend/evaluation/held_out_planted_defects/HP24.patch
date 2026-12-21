@@ -1,0 +1,605 @@
+diff --git a/pre_commit/commands/hook_impl.py b/pre_commit/commands/hook_impl.py
+index 0ec3035..2601f85 100644
+--- a/pre_commit/commands/hook_impl.py
++++ b/pre_commit/commands/hook_impl.py
+@@ -7,7 +7,7 @@ import sys
+ from collections.abc import Sequence
+ 
+ from pre_commit.commands.run import run
+-from pre_commit.envcontext import envcontext
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.parse_shebang import normalize_cmd
+ from pre_commit.store import Store
+ 
+diff --git a/pre_commit/envcontext.py b/pre_commit/envcontext.py
+index d4d2411..1fa3df7 100644
+--- a/pre_commit/envcontext.py
++++ b/pre_commit/envcontext.py
+@@ -1,9 +1,6 @@
+ from __future__ import annotations
+ 
+-import contextlib
+ import enum
+-import os
+-from collections.abc import Generator
+ from collections.abc import MutableMapping
+ from typing import NamedTuple
+ from typing import Union
+@@ -27,36 +24,3 @@ def format_env(parts: SubstitutionT, env: MutableMapping[str, str]) -> str:
+         env.get(part.name, part.default) if isinstance(part, Var) else part
+         for part in parts
+     )
+-
+-
+-@contextlib.contextmanager
+-def envcontext(
+-        patch: PatchesT,
+-        _env: MutableMapping[str, str] | None = None,
+-) -> Generator[None]:
+-    """In this context, `os.environ` is modified according to `patch`.
+-
+-    `patch` is an iterable of 2-tuples (key, value):
+-        `key`: string
+-        `value`:
+-            - string: `environ[key] == value` inside the context.
+-            - UNSET: `key not in environ` inside the context.
+-            - template: A template is a tuple of strings and Var which will be
+-              replaced with the previous environment
+-    """
+-    env = os.environ if _env is None else _env
+-    before = dict(env)
+-
+-    for k, v in patch:
+-        if v is UNSET:
+-            env.pop(k, None)
+-        elif isinstance(v, tuple):
+-            env[k] = format_env(v, before)
+-        else:
+-            env[k] = v
+-
+-    try:
+-        yield
+-    finally:
+-        env.clear()
+-        env.update(before)
+diff --git a/pre_commit/languages/conda.py b/pre_commit/languages/conda.py
+index d397ebe..00f699a 100644
+--- a/pre_commit/languages/conda.py
++++ b/pre_commit/languages/conda.py
+@@ -7,11 +7,11 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import SubstitutionT
+ from pre_commit.envcontext import UNSET
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output_b
+ 
+diff --git a/pre_commit/languages/coursier.py b/pre_commit/languages/coursier.py
+index 08f9a95..4ef1c82 100644
+--- a/pre_commit/languages/coursier.py
++++ b/pre_commit/languages/coursier.py
+@@ -6,10 +6,10 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
+ from pre_commit.errors import FatalError
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.parse_shebang import find_executable
+ from pre_commit.prefix import Prefix
+ 
+diff --git a/pre_commit/languages/dart.py b/pre_commit/languages/dart.py
+index 52a229e..f173cd6 100644
+--- a/pre_commit/languages/dart.py
++++ b/pre_commit/languages/dart.py
+@@ -8,9 +8,9 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import win_exe
+ from pre_commit.yaml import yaml_load
+diff --git a/pre_commit/languages/dotnet.py b/pre_commit/languages/dotnet.py
+index ffc65d1..07e38ff 100644
+--- a/pre_commit/languages/dotnet.py
++++ b/pre_commit/languages/dotnet.py
+@@ -10,9 +10,9 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ 
+ ENVIRONMENT_DIR = 'dotnetenv'
+diff --git a/pre_commit/languages/golang.py b/pre_commit/languages/golang.py
+index bedbd11..ee13f21 100644
+--- a/pre_commit/languages/golang.py
++++ b/pre_commit/languages/golang.py
+@@ -20,10 +20,10 @@ from typing import Protocol
+ 
+ import pre_commit.constants as C
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
+ from pre_commit.git import no_git_env
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output
+ from pre_commit.util import rmtree
+diff --git a/pre_commit/languages/haskell.py b/pre_commit/languages/haskell.py
+index 28bca08..4206799 100644
+--- a/pre_commit/languages/haskell.py
++++ b/pre_commit/languages/haskell.py
+@@ -3,11 +3,13 @@ from __future__ import annotations
+ import contextlib
+ import os.path
+ from collections.abc import Generator
++from collections.abc import MutableMapping
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
++from pre_commit.envcontext import format_env
+ from pre_commit.envcontext import PatchesT
++from pre_commit.envcontext import UNSET
+ from pre_commit.envcontext import Var
+ from pre_commit.errors import FatalError
+ from pre_commit.prefix import Prefix
+@@ -18,6 +20,39 @@ health_check = lang_base.basic_health_check
+ run_hook = lang_base.basic_run_hook
+ 
+ 
++@contextlib.contextmanager
++def envcontext(
++        patch: PatchesT,
++        _env: MutableMapping[str, str] | None = None,
++) -> Generator[None]:
++    """In this context, `os.environ` is modified according to `patch`.
++
++    `patch` is an iterable of 2-tuples (key, value):
++        `key`: string
++        `value`:
++            - string: `environ[key] == value` inside the context.
++            - UNSET: `key not in environ` inside the context.
++            - template: A template is a tuple of strings and Var which will be
++              replaced with the previous environment
++    """
++    env = os.environ if _env is None else _env
++    before = dict(env)
++
++    for k, v in patch:
++        if v is UNSET:
++            env.pop(k, None)
++        elif isinstance(v, tuple):
++            env[k] = format_env(v, before)
++        else:
++            env[k] = v
++
++    try:
++        yield
++    finally:
++        env.clear()
++        env.update(before)
++
++
+ def get_env_patch(target_dir: str) -> PatchesT:
+     bin_path = os.path.join(target_dir, 'bin')
+     return (('PATH', (bin_path, os.pathsep, Var('PATH'))),)
+diff --git a/pre_commit/languages/julia.py b/pre_commit/languages/julia.py
+index 5122c3f..05f0c73 100644
+--- a/pre_commit/languages/julia.py
++++ b/pre_commit/languages/julia.py
+@@ -7,9 +7,9 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import UNSET
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output_b
+ 
+diff --git a/pre_commit/languages/lua.py b/pre_commit/languages/lua.py
+index 15ac1a2..1c4c780 100644
+--- a/pre_commit/languages/lua.py
++++ b/pre_commit/languages/lua.py
+@@ -7,9 +7,9 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output
+ 
+diff --git a/pre_commit/languages/node.py b/pre_commit/languages/node.py
+index 3ab6e2b..c2b64dd 100644
+--- a/pre_commit/languages/node.py
++++ b/pre_commit/languages/node.py
+@@ -9,11 +9,11 @@ from collections.abc import Sequence
+ 
+ import pre_commit.constants as C
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import UNSET
+ from pre_commit.envcontext import Var
+ from pre_commit.git import no_git_env
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.languages.python import bin_dir
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output
+diff --git a/pre_commit/languages/perl.py b/pre_commit/languages/perl.py
+index a07d442..fda08dc 100644
+--- a/pre_commit/languages/perl.py
++++ b/pre_commit/languages/perl.py
+@@ -7,9 +7,9 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ 
+ ENVIRONMENT_DIR = 'perl_env'
+diff --git a/pre_commit/languages/python.py b/pre_commit/languages/python.py
+index 88ececc..15042a3 100644
+--- a/pre_commit/languages/python.py
++++ b/pre_commit/languages/python.py
+@@ -9,10 +9,10 @@ from collections.abc import Sequence
+ 
+ import pre_commit.constants as C
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import UNSET
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.parse_shebang import find_executable
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import CalledProcessError
+diff --git a/pre_commit/languages/r.py b/pre_commit/languages/r.py
+index f70d2fd..7f3294c 100644
+--- a/pre_commit/languages/r.py
++++ b/pre_commit/languages/r.py
+@@ -10,9 +10,9 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import UNSET
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output
+ from pre_commit.util import win_exe
+diff --git a/pre_commit/languages/ruby.py b/pre_commit/languages/ruby.py
+index f32fea3..9bf55bc 100644
+--- a/pre_commit/languages/ruby.py
++++ b/pre_commit/languages/ruby.py
+@@ -12,10 +12,10 @@ from typing import IO
+ 
+ import pre_commit.constants as C
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import UNSET
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import CalledProcessError
+ 
+diff --git a/pre_commit/languages/rust.py b/pre_commit/languages/rust.py
+index fd77a9d..0c92e08 100644
+--- a/pre_commit/languages/rust.py
++++ b/pre_commit/languages/rust.py
+@@ -13,9 +13,9 @@ from collections.abc import Sequence
+ import pre_commit.constants as C
+ from pre_commit import lang_base
+ from pre_commit import parse_shebang
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output_b
+ from pre_commit.util import make_executable
+diff --git a/pre_commit/languages/swift.py b/pre_commit/languages/swift.py
+index 08a9c39..3798182 100644
+--- a/pre_commit/languages/swift.py
++++ b/pre_commit/languages/swift.py
+@@ -6,9 +6,9 @@ from collections.abc import Generator
+ from collections.abc import Sequence
+ 
+ from pre_commit import lang_base
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import PatchesT
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.util import cmd_output_b
+ 
+diff --git a/tests/color_test.py b/tests/color_test.py
+index e8da98a..2de9bc6 100644
+--- a/tests/color_test.py
++++ b/tests/color_test.py
+@@ -9,6 +9,7 @@ from pre_commit import envcontext
+ from pre_commit.color import format_color
+ from pre_commit.color import GREEN
+ from pre_commit.color import use_color
++from pre_commit.languages import haskell
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -39,7 +40,7 @@ def test_use_color_tty_with_color_support():
+     with (
+             mock.patch.object(sys.stderr, 'isatty', return_value=True),
+             mock.patch('pre_commit.color.terminal_supports_color', True),
+-            envcontext.envcontext((('TERM', envcontext.UNSET),)),
++            haskell.envcontext((('TERM', envcontext.UNSET),)),
+     ):
+         assert use_color('auto') is True
+ 
+@@ -48,7 +49,7 @@ def test_use_color_tty_without_color_support():
+     with (
+             mock.patch.object(sys.stderr, 'isatty', return_value=True),
+             mock.patch('pre_commit.color.terminal_supports_color', False),
+-            envcontext.envcontext((('TERM', envcontext.UNSET),)),
++            haskell.envcontext((('TERM', envcontext.UNSET),)),
+     ):
+         assert use_color('auto') is False
+ 
+@@ -57,7 +58,7 @@ def test_use_color_dumb_term():
+     with (
+             mock.patch.object(sys.stderr, 'isatty', return_value=True),
+             mock.patch('pre_commit.color.terminal_supports_color', True),
+-            envcontext.envcontext((('TERM', 'dumb'),)),
++            haskell.envcontext((('TERM', 'dumb'),)),
+     ):
+         assert use_color('auto') is False
+ 
+diff --git a/tests/commands/autoupdate_test.py b/tests/commands/autoupdate_test.py
+index cbf22f3..a1760cc 100644
+--- a/tests/commands/autoupdate_test.py
++++ b/tests/commands/autoupdate_test.py
+@@ -6,13 +6,13 @@ from unittest import mock
+ import pytest
+ 
+ import pre_commit.constants as C
+-from pre_commit import envcontext
+ from pre_commit import git
+ from pre_commit import yaml
+ from pre_commit.commands.autoupdate import _check_hooks_still_exist_at_rev
+ from pre_commit.commands.autoupdate import autoupdate
+ from pre_commit.commands.autoupdate import RepositoryCannotBeUpdatedError
+ from pre_commit.commands.autoupdate import RevInfo
++from pre_commit.languages import haskell
+ from pre_commit.util import cmd_output
+ from testing.auto_namedtuple import auto_namedtuple
+ from testing.fixtures import add_config_to_repo
+@@ -200,7 +200,7 @@ def test_autoupdate_with_core_useBuiltinFSMonitor(out_of_date, tmpdir):
+     # force the setting on "globally" for git
+     home = tmpdir.join('fakehome').ensure_dir()
+     home.join('.gitconfig').write('[core]\nuseBuiltinFSMonitor = true\n')
+-    with envcontext.envcontext((('HOME', str(home)),)):
++    with haskell.envcontext((('HOME', str(home)),)):
+         test_autoupdate_out_of_date_repo(out_of_date, tmpdir)
+ 
+ 
+diff --git a/tests/commands/hook_impl_test.py b/tests/commands/hook_impl_test.py
+index 0c85293..9710516 100644
+--- a/tests/commands/hook_impl_test.py
++++ b/tests/commands/hook_impl_test.py
+@@ -10,7 +10,7 @@ import pytest
+ import pre_commit.constants as C
+ from pre_commit import git
+ from pre_commit.commands import hook_impl
+-from pre_commit.envcontext import envcontext
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.util import cmd_output
+ from pre_commit.util import make_executable
+ from testing.fixtures import git_dir
+diff --git a/tests/commands/init_templatedir_test.py b/tests/commands/init_templatedir_test.py
+index d723015..ea65ff4 100644
+--- a/tests/commands/init_templatedir_test.py
++++ b/tests/commands/init_templatedir_test.py
+@@ -8,7 +8,7 @@ import pytest
+ 
+ import pre_commit.constants as C
+ from pre_commit.commands.init_templatedir import init_templatedir
+-from pre_commit.envcontext import envcontext
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.util import cmd_output
+ from testing.fixtures import git_dir
+ from testing.fixtures import make_consuming_repo
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 7bf720f..a051da4 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -9,7 +9,7 @@ from unittest import mock
+ import pytest
+ 
+ from pre_commit import output
+-from pre_commit.envcontext import envcontext
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.logging_handler import logging_handler
+ from pre_commit.store import Store
+ from pre_commit.util import cmd_output
+diff --git a/tests/envcontext_test.py b/tests/envcontext_test.py
+index c82d326..b024b5c 100644
+--- a/tests/envcontext_test.py
++++ b/tests/envcontext_test.py
+@@ -5,9 +5,9 @@ from unittest import mock
+ 
+ import pytest
+ 
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import UNSET
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ 
+ 
+ def _test(*, before, patch, expected):
+diff --git a/tests/languages/conda_test.py b/tests/languages/conda_test.py
+index 83aaebe..3fe88b5 100644
+--- a/tests/languages/conda_test.py
++++ b/tests/languages/conda_test.py
+@@ -6,6 +6,7 @@ import pytest
+ 
+ from pre_commit import envcontext
+ from pre_commit.languages import conda
++from pre_commit.languages import haskell
+ from pre_commit.store import _make_local_repo
+ from testing.language_helpers import run_language
+ 
+@@ -40,7 +41,7 @@ from testing.language_helpers import run_language
+     ),
+ )
+ def test_conda_exe(ctx, expected):
+-    with envcontext.envcontext(ctx):
++    with haskell.envcontext(ctx):
+         assert conda._conda_exe() == expected
+ 
+ 
+diff --git a/tests/languages/golang_test.py b/tests/languages/golang_test.py
+index 3a1c83a..9e633a0 100644
+--- a/tests/languages/golang_test.py
++++ b/tests/languages/golang_test.py
+@@ -9,8 +9,8 @@ import re_assert
+ import pre_commit.constants as C
+ from pre_commit import lang_base
+ from pre_commit.commands.install_uninstall import install
+-from pre_commit.envcontext import envcontext
+ from pre_commit.languages import golang
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.store import _make_local_repo
+ from pre_commit.util import CalledProcessError
+ from pre_commit.util import cmd_output
+diff --git a/tests/languages/node_test.py b/tests/languages/node_test.py
+index b2df9f6..1626cd5 100644
+--- a/tests/languages/node_test.py
++++ b/tests/languages/node_test.py
+@@ -11,6 +11,7 @@ import pytest
+ import pre_commit.constants as C
+ from pre_commit import envcontext
+ from pre_commit import parse_shebang
++from pre_commit.languages import haskell
+ from pre_commit.languages import node
+ from pre_commit.prefix import Prefix
+ from pre_commit.store import _make_local_repo
+@@ -87,7 +88,7 @@ def test_unhealthy_if_system_node_goes_missing(tmpdir):
+     _make_repo(str(prefix_dir))
+ 
+     path = ('PATH', (str(bin_dir), os.pathsep, envcontext.Var('PATH')))
+-    with envcontext.envcontext((path,)):
++    with haskell.envcontext((path,)):
+         prefix = Prefix(str(prefix_dir))
+         node.install_environment(prefix, 'system', ())
+         assert node.health_check(prefix, 'system') is None
+@@ -157,7 +158,7 @@ def test_node_hook_install_does_not_write_callers_index(tmp_path):
+     cmd_output_b('git', 'add', 'f', cwd=user_repo)
+ 
+     git_dir = user_repo.joinpath('.git')
+-    with envcontext.envcontext((
++    with haskell.envcontext((
+             ('GIT_DIR', str(git_dir)),
+             ('GIT_INDEX_FILE', str(git_dir.joinpath('index'))),
+     )):
+@@ -170,7 +171,7 @@ def test_node_hook_install_does_not_write_callers_index(tmp_path):
+ def test_node_with_user_config_set(tmp_path):
+     cfg = tmp_path.joinpath('cfg')
+     cfg.write_text('cache=/dne\n')
+-    with envcontext.envcontext((('NPM_CONFIG_USERCONFIG', str(cfg)),)):
++    with haskell.envcontext((('NPM_CONFIG_USERCONFIG', str(cfg)),)):
+         test_node_hook_system(tmp_path)
+ 
+ 
+diff --git a/tests/languages/python_test.py b/tests/languages/python_test.py
+index 593634b..3eef9da 100644
+--- a/tests/languages/python_test.py
++++ b/tests/languages/python_test.py
+@@ -7,8 +7,8 @@ from unittest import mock
+ import pytest
+ 
+ import pre_commit.constants as C
+-from pre_commit.envcontext import envcontext
+ from pre_commit.languages import python
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.prefix import Prefix
+ from pre_commit.store import _make_local_repo
+ from pre_commit.util import cmd_output_b
+diff --git a/tests/languages/r_test.py b/tests/languages/r_test.py
+index 9e73129..5379d02 100644
+--- a/tests/languages/r_test.py
++++ b/tests/languages/r_test.py
+@@ -8,6 +8,7 @@ import pytest
+ import pre_commit.constants as C
+ from pre_commit import envcontext
+ from pre_commit import lang_base
++from pre_commit.languages import haskell
+ from pre_commit.languages import r
+ from pre_commit.prefix import Prefix
+ from pre_commit.store import _make_local_repo
+@@ -121,12 +122,12 @@ def test_r_parsing_expr_non_Rscirpt():
+ 
+ def test_rscript_exec_relative_to_r_home():
+     expected = os.path.join('r_home_dir', 'bin', win_exe('Rscript'))
+-    with envcontext.envcontext((('R_HOME', 'r_home_dir'),)):
++    with haskell.envcontext((('R_HOME', 'r_home_dir'),)):
+         assert r._rscript_exec() == expected
+ 
+ 
+ def test_path_rscript_exec_no_r_home_set():
+-    with envcontext.envcontext((('R_HOME', envcontext.UNSET),)):
++    with haskell.envcontext((('R_HOME', envcontext.UNSET),)):
+         assert r._rscript_exec() == 'Rscript'
+ 
+ 
+diff --git a/tests/languages/ruby_test.py b/tests/languages/ruby_test.py
+index c030a9a..5436e00 100644
+--- a/tests/languages/ruby_test.py
++++ b/tests/languages/ruby_test.py
+@@ -8,8 +8,8 @@ import pytest
+ 
+ import pre_commit.constants as C
+ from pre_commit import parse_shebang
+-from pre_commit.envcontext import envcontext
+ from pre_commit.languages import ruby
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.languages.ruby import _resource_bytesio
+ from pre_commit.store import _make_local_repo
+ from testing.language_helpers import run_language
+diff --git a/tests/parse_shebang_test.py b/tests/parse_shebang_test.py
+index bd4384d..42a5a93 100644
+--- a/tests/parse_shebang_test.py
++++ b/tests/parse_shebang_test.py
+@@ -8,8 +8,8 @@ import sys
+ import pytest
+ 
+ from pre_commit import parse_shebang
+-from pre_commit.envcontext import envcontext
+ from pre_commit.envcontext import Var
++from pre_commit.languages.haskell import envcontext
+ from pre_commit.util import make_executable
+ 
+ 

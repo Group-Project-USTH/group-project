@@ -1,0 +1,82 @@
+diff --git a/sentry_sdk/integrations/openai_agents/spans/ai_client.py b/sentry_sdk/integrations/openai_agents/spans/ai_client.py
+index f759de1..9cfa115 100644
+--- a/sentry_sdk/integrations/openai_agents/spans/ai_client.py
++++ b/sentry_sdk/integrations/openai_agents/spans/ai_client.py
+@@ -222,8 +222,16 @@ def ai_client_context(
+     context.span.set_attribute(ATTRIBUTE.GEN_AI_AGENT_NAME, agent.name)
+ 
+     request_model_name: "Optional[str]" = None
+-    if isinstance(agent.model, Model) and hasattr(agent.model, "model"):
+-        request_model_name = agent.model.model
++    if agent.model:
++        if isinstance(agent.model, Model):
++            if hasattr(agent.model, "model"):
++                request_model_name = agent.model.model
++            elif hasattr(agent, "_sentry_request_model"):
++                request_model_name = agent._sentry_request_model
++        elif isinstance(agent.model, str):
++            request_model_name = agent.model
++        elif hasattr(agent, "_sentry_request_model"):
++            request_model_name = agent._sentry_request_model
+     elif isinstance(agent.model, str):
+         request_model_name = agent.model
+     elif hasattr(agent, "_sentry_request_model"):
+@@ -237,27 +245,37 @@ def ai_client_context(
+             ATTRIBUTE.GEN_AI_REQUEST_MAX_TOKENS, agent.model_settings.max_tokens
+         )
+ 
+-    if agent.model_settings.presence_penalty:
+-        context.span.set_attribute(
+-            ATTRIBUTE.GEN_AI_REQUEST_PRESENCE_PENALTY,
+-            agent.model_settings.presence_penalty,
+-        )
+-
+-    if agent.model_settings.temperature:
+-        context.span.set_attribute(
+-            ATTRIBUTE.GEN_AI_REQUEST_TEMPERATURE, agent.model_settings.temperature
+-        )
+-
+-    if agent.model_settings.top_p:
+-        context.span.set_attribute(
+-            ATTRIBUTE.GEN_AI_REQUEST_TOP_P, agent.model_settings.top_p
+-        )
+-
+-    if agent.model_settings.frequency_penalty:
+-        context.span.set_attribute(
+-            ATTRIBUTE.GEN_AI_REQUEST_FREQUENCY_PENALTY,
+-            agent.model_settings.frequency_penalty,
+-        )
++    if (
++        agent.model_settings.presence_penalty
++        or agent.model_settings.frequency_penalty
++    ):
++        if agent.model_settings.presence_penalty:
++            context.span.set_attribute(
++                ATTRIBUTE.GEN_AI_REQUEST_PRESENCE_PENALTY,
++                agent.model_settings.presence_penalty,
++            )
++        if agent.model_settings.temperature:
++            context.span.set_attribute(
++                ATTRIBUTE.GEN_AI_REQUEST_TEMPERATURE, agent.model_settings.temperature
++            )
++        if agent.model_settings.top_p:
++            context.span.set_attribute(
++                ATTRIBUTE.GEN_AI_REQUEST_TOP_P, agent.model_settings.top_p
++            )
++        if agent.model_settings.frequency_penalty:
++            context.span.set_attribute(
++                ATTRIBUTE.GEN_AI_REQUEST_FREQUENCY_PENALTY,
++                agent.model_settings.frequency_penalty,
++            )
++    else:
++        if agent.model_settings.temperature:
++            context.span.set_attribute(
++                ATTRIBUTE.GEN_AI_REQUEST_TEMPERATURE, agent.model_settings.temperature
++            )
++        if agent.model_settings.top_p:
++            context.span.set_attribute(
++                ATTRIBUTE.GEN_AI_REQUEST_TOP_P, agent.model_settings.top_p
++            )
+ 
+     if client_options["data_collection"]["gen_ai"]["inputs"]:
+         context.span.set_attribute(

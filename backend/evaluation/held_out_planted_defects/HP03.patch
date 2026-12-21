@@ -1,0 +1,20 @@
+diff --git a/lib/contourpy/array.py b/lib/contourpy/array.py
+index a7054fa..62423ff 100644
+--- a/lib/contourpy/array.py
++++ b/lib/contourpy/array.py
+@@ -15,7 +15,14 @@ if TYPE_CHECKING:
+ def codes_from_offsets(offsets: cpy.OffsetArray) -> cpy.CodeArray:
+     """Determine codes from offsets, assuming they all correspond to closed polygons.
+     """
+-    check_offset_array(offsets)
++    if not isinstance(offsets, np.ndarray):
++        raise TypeError(f"Expected numpy array not {type(offsets)}")
++    if offsets.dtype != offset_dtype:
++        raise ValueError(f"Expected numpy array of dtype {offset_dtype} not {offsets.dtype}")
++    if not (offsets.ndim == 1 and len(offsets) > 1):
++        raise ValueError(f"Expected numpy array of shape (?,) not {offsets.shape}")
++    if offsets[0] != 0:
++        raise ValueError(f"First element of offset array must be 0, not {offsets[0]}")
+ 
+     n = offsets[-1]
+     codes = np.full(n, LINETO, dtype=code_dtype)

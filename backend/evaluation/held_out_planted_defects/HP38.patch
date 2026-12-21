@@ -1,0 +1,38 @@
+diff --git a/xlsxwriter/contenttypes.py b/xlsxwriter/contenttypes.py
+index 4e58438..60c8d8d 100644
+--- a/xlsxwriter/contenttypes.py
++++ b/xlsxwriter/contenttypes.py
+@@ -8,7 +8,7 @@
+ #
+ 
+ import copy
+-from typing import Dict, Tuple
++from typing import Tuple
+ 
+ from xlsxwriter import xmlwriter
+ 
+@@ -134,9 +134,9 @@ class ContentTypes(xmlwriter.XMLwriter):
+             ("/xl/calcChain.xml", APP_DOCUMENT + "spreadsheetml.calcChain+xml")
+         )
+ 
+-    def _add_image_types(self, image_types: Dict[str, bool]) -> None:
++    def _add_image_types(self, packager) -> None:
+         # Add the image default types.
+-        for image_type in image_types:
++        for image_type in packager.workbook.image_types:
+             extension = image_type
+ 
+             if image_type in ("wmf", "emf"):
+diff --git a/xlsxwriter/packager.py b/xlsxwriter/packager.py
+index 577e132..1c2fecd 100644
+--- a/xlsxwriter/packager.py
++++ b/xlsxwriter/packager.py
+@@ -450,7 +450,7 @@ class Packager:
+     def _write_content_types_file(self) -> None:
+         # Write the ContentTypes.xml file.
+         content = ContentTypes()
+-        content._add_image_types(self.workbook.image_types)
++        content._add_image_types(self)
+ 
+         self._get_table_count()
+ 

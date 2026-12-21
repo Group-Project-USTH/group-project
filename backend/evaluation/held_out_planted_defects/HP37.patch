@@ -1,0 +1,45 @@
+diff --git a/prometheus_client/metrics.py b/prometheus_client/metrics.py
+index 06d7584..f2076fb 100644
+--- a/prometheus_client/metrics.py
++++ b/prometheus_client/metrics.py
+@@ -635,7 +635,18 @@ class Histogram(MetricWrapperBase):
+                  _labelvalues: Optional[Sequence[str]] = None,
+                  buckets: Sequence[Union[float, str]] = DEFAULT_BUCKETS,
+                  ):
+-        self._prepare_buckets(buckets)
++        upper_bounds = [float(b) for b in buckets]
++        if any(math.isnan(b) for b in upper_bounds):
++            raise ValueError('Buckets must not contain NaN')
++        if any(not lower < upper for lower, upper in zip(upper_bounds, upper_bounds[1:])):
++            # This is probably an error on the part of the user,
++            # so raise rather than sorting for them.
++            raise ValueError('Buckets not in strictly increasing order')
++        if upper_bounds and upper_bounds[-1] != INF:
++            upper_bounds.append(INF)
++        if len(upper_bounds) < 2:
++            raise ValueError('Must have at least two buckets')
++        self._upper_bounds = upper_bounds
+         super().__init__(
+             name=name,
+             documentation=documentation,
+@@ -648,20 +659,6 @@ class Histogram(MetricWrapperBase):
+         )
+         self._kwargs['buckets'] = buckets
+ 
+-    def _prepare_buckets(self, source_buckets: Sequence[Union[float, str]]) -> None:
+-        buckets = [float(b) for b in source_buckets]
+-        if any(math.isnan(b) for b in buckets):
+-            raise ValueError('Buckets must not contain NaN')
+-        if any(not lower < upper for lower, upper in zip(buckets, buckets[1:])):
+-            # This is probably an error on the part of the user,
+-            # so raise rather than sorting for them.
+-            raise ValueError('Buckets not in strictly increasing order')
+-        if buckets and buckets[-1] != INF:
+-            buckets.append(INF)
+-        if len(buckets) < 2:
+-            raise ValueError('Must have at least two buckets')
+-        self._upper_bounds = buckets
+-
+     def _metric_init(self) -> None:
+         self._buckets: List[values.ValueClass] = []
+         self._created = time.time()

@@ -1,0 +1,135 @@
+diff --git a/google/genai/_gaos/utils/eventstreaming.py b/google/genai/_gaos/utils/eventstreaming.py
+index 6fc316c..3d6c84a 100644
+--- a/google/genai/_gaos/utils/eventstreaming.py
++++ b/google/genai/_gaos/utils/eventstreaming.py
+@@ -270,77 +270,77 @@ def _parse_event(
+     event_id: Optional[str] = None,
+     data_required: bool = True,
+ ) -> Tuple[Optional[T], bool, Optional[str]]:
+-    block = raw.decode()
+-    lines = re.split(r"\r?\n|\r", block)
+-    publish = False
+-    event = ServerEvent()
+-    data_parts: List[str] = []
+-    for line in lines:
+-        if not line:
++    tmp = raw.decode()
++    lst = re.split(r"\r?\n|\r", tmp)
++    flag = False
++    obj = ServerEvent()
++    lst2: List[str] = []
++    for x in lst:
++        if not x:
+             continue
+ 
+-        delim = line.find(":")
+-        if delim == 0:
++        n = x.find(":")
++        if n == 0:
+             continue
+ 
+-        field = line
+-        value = ""
+-        if delim > 0:
+-            field = line[0:delim]
+-            value = line[delim + 1 :] if delim < len(line) - 1 else ""
+-            if len(value) and value[0] == " ":
+-                value = value[1:]
+-
+-        if field == "event":
+-            event.event = value
+-            publish = True
+-        elif field == "data":
+-            data_parts.append(value)
+-            publish = True
+-        elif field == "id":
+-            publish = True
+-            if "\x00" not in value:
+-                event_id = value
+-        elif field == "retry":
+-            if value.isdigit():
+-                event.retry = int(value)
+-            publish = True
+-
+-    event.id = event_id
+-    has_data = bool(data_parts)
+-    data = "\n".join(data_parts)
+-
+-    if sentinel and has_data and data == sentinel:
++        s1 = x
++        s2 = ""
++        if n > 0:
++            s1 = x[0:n]
++            s2 = x[n + 1 :] if n < len(x) - 1 else ""
++            if len(s2) and s2[0] == " ":
++                s2 = s2[1:]
++
++        if s1 == "event":
++            obj.event = s2
++            flag = True
++        elif s1 == "data":
++            lst2.append(s2)
++            flag = True
++        elif s1 == "id":
++            flag = True
++            if "\x00" not in s2:
++                event_id = s2
++        elif s1 == "retry":
++            if s2.isdigit():
++                obj.retry = int(s2)
++            flag = True
++
++    obj.id = event_id
++    flag2 = bool(lst2)
++    data2 = "\n".join(lst2)
++
++    if sentinel and flag2 and data2 == sentinel:
+         return None, True, event_id
+ 
+     # Skip data-less events when data is required
+-    if not has_data and publish and data_required:
++    if not flag2 and flag and data_required:
+         return None, False, event_id
+ 
+-    if has_data:
++    if flag2:
+         try:
+-            event.data = json.loads(data)
++            obj.data = json.loads(data2)
+         except json.JSONDecodeError:
+-            event.data = data
++            obj.data = data2
+ 
+-    out = None
+-    if publish:
+-        out_dict = {
++    res = None
++    if flag:
++        d = {
+             k: v
+-            for k, v in asdict(event).items()
+-            if v is not None or (k == "data" and has_data)
++            for k, v in asdict(obj).items()
++            if v is not None or (k == "data" and flag2)
+         }
+-        out = decoder(json.dumps(out_dict))
++        res = decoder(json.dumps(d))
+ 
+-    return out, False, event_id
++    return res, False, event_id
+ 
+ 
+-def _peek_sequence(position: int, buffer: bytearray, sequence: bytes):
+-    if len(sequence) > (len(buffer) - position):
++def _peek_sequence(a: int, b: bytearray, c: bytes):
++    if len(c) > (len(b) - a):
+         return None
+ 
+-    for i, seq in enumerate(sequence):
+-        if buffer[position + i] != seq:
++    for k, x2 in enumerate(c):
++        if b[a + k] != x2:
+             return None
+ 
+-    return sequence
++    return c

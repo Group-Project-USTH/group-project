@@ -1,0 +1,29 @@
+diff --git a/gitdb/gitdb/db/base.py b/gitdb/gitdb/db/base.py
+index 7312fe0..5b24a89 100644
+--- a/gitdb/gitdb/db/base.py
++++ b/gitdb/gitdb/db/base.py
+@@ -9,7 +9,6 @@ from gitdb.util import (
+     hex_to_bin
+ )
+ 
+-from gitdb.utils.encoding import force_text
+ from gitdb.exc import (
+     BadObject,
+     AmbiguousObjectName
+@@ -22,6 +21,16 @@ from functools import reduce
+ __all__ = ('ObjectDBR', 'ObjectDBW', 'FileDBBase', 'CompoundDB', 'CachingDB')
+ 
+ 
++def force_text(data, encoding="utf-8"):
++    if isinstance(data, str):
++        return data
++
++    if isinstance(data, bytes):
++        return data.decode(encoding)
++
++    return str(data, encoding)
++
++
+ class ObjectDBR:
+ 
+     """Defines an interface for object database lookup.

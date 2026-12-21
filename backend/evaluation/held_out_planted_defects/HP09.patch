@@ -1,0 +1,32 @@
+diff --git a/gitdb/gitdb/fun.py b/gitdb/gitdb/fun.py
+index a272e5c..27815bd 100644
+--- a/gitdb/gitdb/fun.py
++++ b/gitdb/gitdb/fun.py
+@@ -53,6 +53,8 @@ type_to_type_id_map = {
+ # used when dealing with larger streams
+ chunk_size = 1000 * mmap.PAGESIZE
+ 
++_pack_header_buffer = bytearray()
++
+ __all__ = ('is_loose_object', 'loose_object_header_info', 'msb_size', 'pack_object_header_info',
+            'write_object', 'loose_object_header', 'stream_copy', 'apply_delta_data',
+            'is_equal_canonical_sha', 'connect_deltas', 'DeltaChunkList', 'create_pack_object_header')
+@@ -441,7 +443,8 @@ def create_pack_object_header(obj_type, obj_size):
+     :param obj_type: pack type_id of the object
+     :param obj_size: uncompressed size in bytes of the following object stream"""
+     c = 0       # 1 byte
+-    hdr = bytearray()  # output string
++    hdr = _pack_header_buffer  # output string
++    del hdr[:]
+ 
+     c = (obj_type << 4) | (obj_size & 0xf)
+     obj_size >>= 4
+@@ -452,7 +455,7 @@ def create_pack_object_header(obj_type, obj_size):
+     # END until size is consumed
+     hdr.append(c)
+     # end handle interpreter
+-    return hdr
++    return hdr[:]
+ 
+ 
+ def msb_size(data, offset=0):

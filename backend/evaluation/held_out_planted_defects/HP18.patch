@@ -1,0 +1,67 @@
+diff --git a/pre_commit/git.py b/pre_commit/git.py
+index 3d3f580..7e8b4fc 100644
+--- a/pre_commit/git.py
++++ b/pre_commit/git.py
+@@ -3,7 +3,6 @@ from __future__ import annotations
+ import logging
+ import os.path
+ import sys
+-from collections.abc import Mapping
+ 
+ from pre_commit.errors import FatalError
+ from pre_commit.util import CalledProcessError
+@@ -24,7 +23,7 @@ def zsplit(s: str) -> list[str]:
+         return []
+ 
+ 
+-def no_git_env(_env: Mapping[str, str] | None = None) -> dict[str, str]:
++def no_git_env() -> dict[str, str]:
+     # Too many bugs dealing with environment variables and GIT:
+     # https://github.com/pre-commit/pre-commit/issues/300
+     # In git 2.6.3 (maybe others), git exports GIT_WORK_TREE while running
+@@ -33,9 +32,8 @@ def no_git_env(_env: Mapping[str, str] | None = None) -> dict[str, str]:
+     # while running pre-commit hooks in submodules.
+     # GIT_DIR: Causes git clone to clone wrong thing
+     # GIT_INDEX_FILE: Causes 'error invalid object ...' during commit
+-    _env = _env if _env is not None else os.environ
+     return {
+-        k: v for k, v in _env.items()
++        k: v for k, v in os.environ.items()
+         if not k.startswith('GIT_') or
+         k.startswith(('GIT_CONFIG_KEY_', 'GIT_CONFIG_VALUE_')) or
+         k in {
+diff --git a/pre_commit/languages/golang.py b/pre_commit/languages/golang.py
+index bedbd11..b0f5171 100644
+--- a/pre_commit/languages/golang.py
++++ b/pre_commit/languages/golang.py
+@@ -142,7 +142,7 @@ def install_environment(
+     else:
+         gopath = env_dir
+ 
+-    env = no_git_env(dict(os.environ, GOPATH=gopath))
++    env = dict(no_git_env(), GOPATH=gopath)
+     env.pop('GOBIN', None)
+     if version != 'system':
+         env['GOTOOLCHAIN'] = 'local'
+diff --git a/tests/git_test.py b/tests/git_test.py
+index 763aa0d..0915c98 100644
+--- a/tests/git_test.py
++++ b/tests/git_test.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import os.path
++from unittest import mock
+ 
+ import pytest
+ 
+@@ -285,7 +286,8 @@ def test_no_git_env():
+         'GIT_CONFIG_VALUE_1': 'asottile@example.com',
+         'GIT_CONFIG_COUNT': '2',
+     }
+-    no_git_env = git.no_git_env(env)
++    with mock.patch.dict(os.environ, env, clear=True):
++        no_git_env = git.no_git_env()
+     assert no_git_env == {
+         'http_proxy': 'http://myproxy:80',
+         'GIT_EXEC_PATH': '/some/git/exec/path',

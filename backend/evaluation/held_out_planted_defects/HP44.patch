@@ -1,0 +1,55 @@
+diff --git a/libs/partners/anthropic/langchain_anthropic/output_parsers.py b/libs/partners/anthropic/langchain_anthropic/output_parsers.py
+index 60b189d..addeb30 100644
+--- a/libs/partners/anthropic/langchain_anthropic/output_parsers.py
++++ b/libs/partners/anthropic/langchain_anthropic/output_parsers.py
+@@ -40,34 +40,32 @@ class ToolsOutputParser(BaseGenerationOutputParser):
+         """
+         if not result or not isinstance(result[0], ChatGeneration):
+             return None if self.first_tool_only else []
+-        message = cast("AIMessage", result[0].message)
+-        tool_calls: list = [
+-            dict(tc) for tc in _extract_tool_calls_from_message(message)
+-        ]
+-        if isinstance(message.content, list):
++        obj = cast("AIMessage", result[0].message)
++        data: list = [dict(x) for x in _extract_tool_calls_from_message(obj)]
++        if isinstance(obj.content, list):
+             # Map tool call id to index
+-            id_to_index = {
+-                block["id"]: i
+-                for i, block in enumerate(message.content)
+-                if isinstance(block, dict) and block["type"] == "tool_use"
++            tmp = {
++                item["id"]: n
++                for n, item in enumerate(obj.content)
++                if isinstance(item, dict) and item["type"] == "tool_use"
+             }
+-            tool_calls = [{**tc, "index": id_to_index[tc["id"]]} for tc in tool_calls]
++            data = [{**x, "index": tmp[x["id"]]} for x in data]
+         if self.pydantic_schemas:
+-            tool_calls = [self._pydantic_parse(tc) for tc in tool_calls]
++            data = [self._handle(x) for x in data]
+         elif self.args_only:
+-            tool_calls = [tc["args"] for tc in tool_calls]
++            data = [x["args"] for x in data]
+         else:
+             pass
+ 
+         if self.first_tool_only:
+-            return tool_calls[0] if tool_calls else None
+-        return list(tool_calls)
++            return data[0] if data else None
++        return list(data)
+ 
+-    def _pydantic_parse(self, tool_call: dict) -> BaseModel:
+-        cls_ = {schema.__name__: schema for schema in self.pydantic_schemas or []}[
+-            tool_call["name"]
++    def _handle(self, d: dict) -> BaseModel:
++        x2 = {schema.__name__: schema for schema in self.pydantic_schemas or []}[
++            d["name"]
+         ]
+-        return cls_(**tool_call["args"])
++        return x2(**d["args"])
+ 
+ 
+ def _extract_tool_calls_from_message(message: AIMessage) -> list[ToolCall]:

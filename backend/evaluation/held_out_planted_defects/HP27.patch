@@ -1,0 +1,66 @@
+diff --git a/xlsxwriter/vml.py b/xlsxwriter/vml.py
+index 8165fca..94f1dd6 100644
+--- a/xlsxwriter/vml.py
++++ b/xlsxwriter/vml.py
+@@ -13,7 +13,6 @@ from xlsxwriter import xmlwriter
+ 
+ # Package imports.
+ from xlsxwriter.comments import CommentType
+-from xlsxwriter.image import Image
+ 
+ 
+ ###########################################################################
+@@ -162,7 +161,17 @@ class Vml(xmlwriter.XMLwriter):
+             for image in header_images:
+                 # Write the v:shape element.
+                 vml_shape_id += 1
+-                self._write_image_shape(vml_shape_id, index, image)
++                self._write_image_shape(
++                    vml_shape_id,
++                    index,
++                    image.image_name,
++                    image._width,
++                    image._height,
++                    image._x_dpi,
++                    image._y_dpi,
++                    image._ref_id,
++                    image._header_position,
++                )
+                 index += 1
+ 
+         self._xml_end_tag("xml")
+@@ -498,22 +507,24 @@ class Vml(xmlwriter.XMLwriter):
+ 
+         self._xml_end_tag("v:shape")
+ 
+-    def _write_image_shape(self, shape_id, z_index, image: Image) -> None:
++    def _write_image_shape(
++        self,
++        shape_id,
++        z_index,
++        name,
++        width,
++        height,
++        x_dpi,
++        y_dpi,
++        ref_id,
++        position,
++    ) -> None:
+         # Write the <v:shape> element.
+         shape_type = "#_x0000_t75"
+ 
+         # Set the shape index.
+         shape_id = "_x0000_s" + str(shape_id)
+ 
+-        # Get the image parameters
+-        name = image.image_name
+-        width = image._width
+-        x_dpi = image._x_dpi
+-        y_dpi = image._y_dpi
+-        height = image._height
+-        ref_id = image._ref_id
+-        position = image._header_position
+-
+         # Scale the height/width by the resolution, relative to 72dpi.
+         width = width * 72.0 / x_dpi
+         height = height * 72.0 / y_dpi

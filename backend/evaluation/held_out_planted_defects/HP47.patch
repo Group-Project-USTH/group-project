@@ -1,0 +1,187 @@
+diff --git a/libs/langchain/langchain_classic/__init__.py b/libs/langchain/langchain_classic/__init__.py
+index 3f404d9..211b092 100644
+--- a/libs/langchain/langchain_classic/__init__.py
++++ b/libs/langchain/langchain_classic/__init__.py
+@@ -1,11 +1,15 @@
+ """Main entrypoint into package."""
+ 
+ import warnings
++from collections.abc import Sequence
+ from importlib import metadata
+-from typing import Any
++from typing import TYPE_CHECKING, Any
+ 
+ from langchain_core._api.deprecation import surface_langchain_deprecation_warnings
+ 
++if TYPE_CHECKING:
++    from langchain_core.tools import BaseTool
++
+ try:
+     __version__ = metadata.version(__package__)
+ except metadata.PackageNotFoundError:
+@@ -38,6 +42,22 @@ def _warn_on_import(name: str, replacement: str | None = None) -> None:
+         )
+ 
+ 
++def validate_tools_single_input(class_name: str, tools: Sequence["BaseTool"]) -> None:
++    """Validate tools for single input.
++
++    Args:
++        class_name: Name of the class.
++        tools: List of tools to validate.
++
++    Raises:
++        ValueError: If a multi-input tool is found in tools.
++    """
++    for tool in tools:
++        if not tool.is_single_input:
++            msg = f"{class_name} does not support multi-input tool {tool.name}."
++            raise ValueError(msg)
++
++
+ # Surfaces Deprecation and Pending Deprecation warnings from langchain_classic.
+ surface_langchain_deprecation_warnings()
+ 
+diff --git a/libs/langchain/langchain_classic/agents/chat/base.py b/libs/langchain/langchain_classic/agents/chat/base.py
+index eb938a3..f615cac 100644
+--- a/libs/langchain/langchain_classic/agents/chat/base.py
++++ b/libs/langchain/langchain_classic/agents/chat/base.py
+@@ -15,6 +15,7 @@ from langchain_core.tools import BaseTool
+ from pydantic import Field
+ from typing_extensions import override
+ 
++from langchain_classic import validate_tools_single_input
+ from langchain_classic._api.deprecation import AGENT_DEPRECATION_WARNING
+ from langchain_classic.agents.agent import Agent, AgentOutputParser
+ from langchain_classic.agents.chat.output_parser import ChatOutputParser
+@@ -24,7 +25,6 @@ from langchain_classic.agents.chat.prompt import (
+     SYSTEM_MESSAGE_PREFIX,
+     SYSTEM_MESSAGE_SUFFIX,
+ )
+-from langchain_classic.agents.utils import validate_tools_single_input
+ from langchain_classic.chains.llm import LLMChain
+ 
+ 
+diff --git a/libs/langchain/langchain_classic/agents/conversational/base.py b/libs/langchain/langchain_classic/agents/conversational/base.py
+index 5075ecd..31079ee 100644
+--- a/libs/langchain/langchain_classic/agents/conversational/base.py
++++ b/libs/langchain/langchain_classic/agents/conversational/base.py
+@@ -13,6 +13,7 @@ from langchain_core.tools import BaseTool
+ from pydantic import Field
+ from typing_extensions import override
+ 
++from langchain_classic import validate_tools_single_input
+ from langchain_classic._api.deprecation import AGENT_DEPRECATION_WARNING
+ from langchain_classic.agents.agent import Agent, AgentOutputParser
+ from langchain_classic.agents.agent_types import AgentType
+@@ -22,7 +23,6 @@ from langchain_classic.agents.conversational.prompt import (
+     PREFIX,
+     SUFFIX,
+ )
+-from langchain_classic.agents.utils import validate_tools_single_input
+ from langchain_classic.chains import LLMChain
+ 
+ 
+diff --git a/libs/langchain/langchain_classic/agents/conversational_chat/base.py b/libs/langchain/langchain_classic/agents/conversational_chat/base.py
+index fe15379..a937ce5 100644
+--- a/libs/langchain/langchain_classic/agents/conversational_chat/base.py
++++ b/libs/langchain/langchain_classic/agents/conversational_chat/base.py
+@@ -22,6 +22,7 @@ from langchain_core.tools import BaseTool
+ from pydantic import Field
+ from typing_extensions import override
+ 
++from langchain_classic import validate_tools_single_input
+ from langchain_classic.agents.agent import Agent, AgentOutputParser
+ from langchain_classic.agents.conversational_chat.output_parser import ConvoOutputParser
+ from langchain_classic.agents.conversational_chat.prompt import (
+@@ -29,7 +30,6 @@ from langchain_classic.agents.conversational_chat.prompt import (
+     SUFFIX,
+     TEMPLATE_TOOL_RESPONSE,
+ )
+-from langchain_classic.agents.utils import validate_tools_single_input
+ from langchain_classic.chains import LLMChain
+ 
+ 
+diff --git a/libs/langchain/langchain_classic/agents/mrkl/base.py b/libs/langchain/langchain_classic/agents/mrkl/base.py
+index 9f69e3b..c43dd06 100644
+--- a/libs/langchain/langchain_classic/agents/mrkl/base.py
++++ b/libs/langchain/langchain_classic/agents/mrkl/base.py
+@@ -14,12 +14,12 @@ from langchain_core.tools.render import render_text_description
+ from pydantic import Field
+ from typing_extensions import override
+ 
++from langchain_classic import validate_tools_single_input
+ from langchain_classic._api.deprecation import AGENT_DEPRECATION_WARNING
+ from langchain_classic.agents.agent import Agent, AgentExecutor, AgentOutputParser
+ from langchain_classic.agents.agent_types import AgentType
+ from langchain_classic.agents.mrkl.output_parser import MRKLOutputParser
+ from langchain_classic.agents.mrkl.prompt import FORMAT_INSTRUCTIONS, PREFIX, SUFFIX
+-from langchain_classic.agents.utils import validate_tools_single_input
+ from langchain_classic.chains import LLMChain
+ 
+ 
+diff --git a/libs/langchain/langchain_classic/agents/react/base.py b/libs/langchain/langchain_classic/agents/react/base.py
+index 4f97402..a8a051c 100644
+--- a/libs/langchain/langchain_classic/agents/react/base.py
++++ b/libs/langchain/langchain_classic/agents/react/base.py
+@@ -13,13 +13,13 @@ from langchain_core.tools import BaseTool, Tool
+ from pydantic import Field
+ from typing_extensions import override
+ 
++from langchain_classic import validate_tools_single_input
+ from langchain_classic._api.deprecation import AGENT_DEPRECATION_WARNING
+ from langchain_classic.agents.agent import Agent, AgentExecutor, AgentOutputParser
+ from langchain_classic.agents.agent_types import AgentType
+ from langchain_classic.agents.react.output_parser import ReActOutputParser
+ from langchain_classic.agents.react.textworld_prompt import TEXTWORLD_PROMPT
+ from langchain_classic.agents.react.wiki_prompt import WIKI_PROMPT
+-from langchain_classic.agents.utils import validate_tools_single_input
+ 
+ if TYPE_CHECKING:
+     from langchain_community.docstore.base import Docstore
+diff --git a/libs/langchain/langchain_classic/agents/self_ask_with_search/base.py b/libs/langchain/langchain_classic/agents/self_ask_with_search/base.py
+index 3a430b8..0bcd05a 100644
+--- a/libs/langchain/langchain_classic/agents/self_ask_with_search/base.py
++++ b/libs/langchain/langchain_classic/agents/self_ask_with_search/base.py
+@@ -13,6 +13,7 @@ from langchain_core.tools import BaseTool, Tool
+ from pydantic import Field
+ from typing_extensions import override
+ 
++from langchain_classic import validate_tools_single_input
+ from langchain_classic.agents.agent import Agent, AgentExecutor, AgentOutputParser
+ from langchain_classic.agents.agent_types import AgentType
+ from langchain_classic.agents.format_scratchpad import format_log_to_str
+@@ -20,7 +21,6 @@ from langchain_classic.agents.self_ask_with_search.output_parser import (
+     SelfAskOutputParser,
+ )
+ from langchain_classic.agents.self_ask_with_search.prompt import PROMPT
+-from langchain_classic.agents.utils import validate_tools_single_input
+ 
+ if TYPE_CHECKING:
+     from langchain_community.utilities.google_serper import GoogleSerperAPIWrapper
+diff --git a/libs/langchain/langchain_classic/agents/utils.py b/libs/langchain/langchain_classic/agents/utils.py
+index 4554415..740438d 100644
+--- a/libs/langchain/langchain_classic/agents/utils.py
++++ b/libs/langchain/langchain_classic/agents/utils.py
+@@ -1,19 +1,3 @@
+-from collections.abc import Sequence
++from langchain_classic import validate_tools_single_input
+ 
+-from langchain_core.tools import BaseTool
+-
+-
+-def validate_tools_single_input(class_name: str, tools: Sequence[BaseTool]) -> None:
+-    """Validate tools for single input.
+-
+-    Args:
+-        class_name: Name of the class.
+-        tools: List of tools to validate.
+-
+-    Raises:
+-        ValueError: If a multi-input tool is found in tools.
+-    """
+-    for tool in tools:
+-        if not tool.is_single_input:
+-            msg = f"{class_name} does not support multi-input tool {tool.name}."
+-            raise ValueError(msg)
++__all__ = ["validate_tools_single_input"]

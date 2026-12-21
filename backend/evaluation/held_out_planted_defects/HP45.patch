@@ -1,0 +1,43 @@
+diff --git a/mpmath/functions/qfunctions.py b/mpmath/functions/qfunctions.py
+index dbf65ce..05d97d5 100644
+--- a/mpmath/functions/qfunctions.py
++++ b/mpmath/functions/qfunctions.py
+@@ -206,6 +206,8 @@ def qfac(ctx, z, q, *, maxterms=None):
+         return ctx.qp(q, q, n, maxterms=maxterms) / (1-q)**n
+     return ctx.qgamma(z+1, q, maxterms=maxterms)
+ 
++_params = {"a_s": [], "b_s": []}
++
+ @defun
+ def qhyper(ctx, a_s, b_s, q, z, *, maxterms=None):
+     r"""
+@@ -252,12 +254,12 @@ def qhyper(ctx, a_s, b_s, q, z, *, maxterms=None):
+     #a_s = [ctx._convert_param(a)[0] for a in a_s]
+     #b_s = [ctx._convert_param(b)[0] for b in b_s]
+     #q = ctx._convert_param(q)[0]
+-    a_s = [ctx.convert(a) for a in a_s]
+-    b_s = [ctx.convert(b) for b in b_s]
++    _params["a_s"] = [ctx.convert(a) for a in a_s]
++    _params["b_s"] = [ctx.convert(b) for b in b_s]
+     q = ctx.convert(q)
+     z = ctx.convert(z)
+-    r = len(a_s)
+-    s = len(b_s)
++    r = len(_params["a_s"])
++    s = len(_params["b_s"])
+     d = 1+s-r
+     if maxterms is None:
+         maxterms = 50*ctx.prec
+@@ -268,10 +270,10 @@ def terms():
+         k = 0
+         x = 1
+         while True:
+-            for a in a_s:
++            for a in _params["a_s"]:
+                 p = 1 - a*qk
+                 t *= p
+-            for b in b_s:
++            for b in _params["b_s"]:
+                 p = 1 - b*qk
+                 if not p:
+                     raise ValueError

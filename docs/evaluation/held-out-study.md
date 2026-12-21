@@ -247,3 +247,12 @@ request works; it is kept out of every scored set.
      kind. If none can, that kind is short.
 
    Every shortfall is reported per kind.
+
+## The patches, 2026-12-21
+
+41 Planted defects on 41 of the 52 originals (2 hubs, 3 or 4 of every other kind) and 3
+Benign controls (2 benign many fields, 1 benign long mapping, no benign flat dispatch), all
+`ok` in `check-planted-defects`. The shortfalls, the swaps and the points to check in review
+are in [`held-out-planted-defect-set.md`](held-out-planted-defect-set.md). With 41
+originals, the resampling estimate puts power a little above the 73% it gives for 40, for a
+true +11 pt difference in detection. The user reviews every patch before any Run.
