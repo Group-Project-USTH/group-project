@@ -33,20 +33,34 @@ PERMISSIVE_LICENCES = {
 }
 
 
-def list_used_repository_urls() -> set[str]:
+def list_used_repository_urls(excluded_projects_files: list[Path]) -> set[str]:
     calibration_systems = json.loads(CALIBRATION_SET_FILE.read_text())["systems"]
     evaluation_files = json.loads(EVALUATION_SET_FILE.read_text())
+    excluded_projects = [
+        project
+        for projects_file in excluded_projects_files
+        for project in json.loads(projects_file.read_text())["projects"]
+    ]
     return {
-        listed["repository_url"].lower() for listed in [*calibration_systems, *evaluation_files]
+        listed["repository_url"].lower()
+        for listed in [*calibration_systems, *evaluation_files, *excluded_projects]
     }
 
 
-def select_projects(snapshot: dict[str, object], checkouts: Path) -> list[CalibrationSystem]:
+def select_projects(
+    snapshot: dict[str, object],
+    checkouts: Path,
+    first_rank: int,
+    project_count: int,
+    excluded_projects_files: list[Path],
+) -> list[CalibrationSystem]:
     rows = snapshot["rows"]
     assert isinstance(rows, list)
     selected: list[CalibrationSystem] = []
     for system in find_candidate_systems(
-        [row["project"] for row in rows], list_used_repository_urls(), FIRST_RANK
+        [row["project"] for row in rows],
+        list_used_repository_urls(excluded_projects_files),
+        first_rank,
     ):
         if system.licence not in PERMISSIVE_LICENCES:
             print(f"{system.download_rank:5} {system.project}: {system.licence}", file=sys.stderr)
@@ -57,7 +71,7 @@ def select_projects(snapshot: dict[str, object], checkouts: Path) -> list[Calibr
         if lines_of_code < MINIMUM_PRODUCTION_LINES_OF_CODE:
             continue
         selected.append(system)
-        if len(selected) == PROJECT_COUNT:
+        if len(selected) == project_count:
             break
     return selected
 
@@ -67,12 +81,23 @@ def main() -> None:
     parser.add_argument("snapshot_file", type=Path)
     parser.add_argument("checkouts", type=Path)
     parser.add_argument("output_file", type=Path)
+    parser.add_argument("--first-rank", type=int, default=FIRST_RANK)
+    parser.add_argument("--project-count", type=int, default=PROJECT_COUNT)
+    parser.add_argument(
+        "--exclude-projects",
+        type=Path,
+        nargs="*",
+        default=[],
+        help="Projects files of earlier held-out sets; their repositories are not taken again.",
+    )
     args = parser.parse_args()
     snapshot = json.loads(args.snapshot_file.read_text())
-    projects = select_projects(snapshot, args.checkouts)
+    projects = select_projects(
+        snapshot, args.checkouts, args.first_rank, args.project_count, args.exclude_projects
+    )
     held_out_projects = {
         "snapshot": {"url": SNAPSHOT_URL, "last_update": snapshot["last_update"]},
-        "first_rank": FIRST_RANK,
+        "first_rank": args.first_rank,
         "projects": [asdict(project) for project in projects],
     }
     args.output_file.write_text(json.dumps(held_out_projects, indent=2) + "\n")
