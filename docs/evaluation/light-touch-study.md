@@ -1,7 +1,8 @@
 # Plan: the light-touch skill and a second held-out study
 
 Drafted on 2026-12-21, after the held-out study was scored and before any change it proposes
-is made. The open decisions are at the end; nothing is built until they are settled.
+is made. The decisions at the end were settled by the user on 2026-12-21, before any of it was
+built.
 
 ## Why
 
@@ -84,7 +85,8 @@ A second held-out set, chosen and planted as the first
 
 - **Projects:** the 2026-11-01 snapshot from rank 222 on, after the first held-out set's last
   project, with the same filters and licences. No project of any earlier set.
-- **Originals:** drawn with a new seed, fixed in this plan before the draw, 5 per project.
+- **Originals:** drawn with seed 20261222, fixed here before the draw, 5 per project, ids
+  `L01` onwards.
   Projects are taken in rank order **until 60 originals carry a Planted defect**, instead of
   a fixed 12 projects. The first set lost 11 of 52 to files too small for their kind, and
   ended with 41. The stopping rule depends only on whether a patch can be written, never on
@@ -181,7 +183,7 @@ Each item is its own PR:
    user review.
 6. **Freeze:** tag, run, score once, report.
 
-## Decisions to settle
+## Decisions, settled by the user on 2026-12-21: every recommended option
 
 1. **The primary row.** Recommended: detection overall, with the guard, because it is the
    claim the project makes and the first study's primary. The alternative, detection on the
