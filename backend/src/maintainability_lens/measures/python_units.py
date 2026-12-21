@@ -1,6 +1,6 @@
 import ast
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
 
@@ -12,26 +12,41 @@ class PythonUnit:
     line_start: int
     line_end: int
     parameter_count: int
+    node: FunctionNode = field(compare=False, repr=False)
+    enclosing_functions: tuple[FunctionNode, ...] = field(compare=False, repr=False)
 
 
 def find_units(tree: ast.Module) -> list[PythonUnit]:
-    return list(walk_units(tree.body, prefix="", is_class_body=False))
+    return list(walk_units(tree.body, prefix="", is_class_body=False, enclosing_functions=()))
 
 
 def walk_units(
-    statements: list[ast.stmt], prefix: str, is_class_body: bool
+    statements: list[ast.stmt],
+    prefix: str,
+    is_class_body: bool,
+    enclosing_functions: tuple[FunctionNode, ...],
 ) -> Iterator[PythonUnit]:
     for statement in statements:
         if isinstance(statement, FunctionNode):
             qualified_name = prefix + statement.name
-            yield to_unit(statement, qualified_name, is_method=is_class_body)
-            yield from walk_units(statement.body, prefix=f"{qualified_name}.", is_class_body=False)
+            yield to_unit(statement, qualified_name, is_class_body, enclosing_functions)
+            yield from walk_units(
+                statement.body,
+                prefix=f"{qualified_name}.",
+                is_class_body=False,
+                enclosing_functions=(*enclosing_functions, statement),
+            )
         elif isinstance(statement, ast.ClassDef):
             yield from walk_units(
-                statement.body, prefix=f"{prefix}{statement.name}.", is_class_body=True
+                statement.body,
+                prefix=f"{prefix}{statement.name}.",
+                is_class_body=True,
+                enclosing_functions=enclosing_functions,
             )
         else:
-            yield from walk_units(nested_statements(statement), prefix, is_class_body)
+            yield from walk_units(
+                nested_statements(statement), prefix, is_class_body, enclosing_functions
+            )
 
 
 def nested_statements(statement: ast.stmt) -> list[ast.stmt]:
@@ -43,11 +58,19 @@ def nested_statements(statement: ast.stmt) -> list[ast.stmt]:
     ]
 
 
-def is_static_method(node: FunctionNode) -> bool:
+def has_decorator(node: FunctionNode, decorator_name: str) -> bool:
     return any(
-        isinstance(decorator, ast.Name) and decorator.id == "staticmethod"
+        isinstance(decorator, ast.Name) and decorator.id == decorator_name
         for decorator in node.decorator_list
     )
+
+
+def is_static_method(node: FunctionNode) -> bool:
+    return has_decorator(node, "staticmethod")
+
+
+def is_class_method(node: FunctionNode) -> bool:
+    return has_decorator(node, "classmethod")
 
 
 def count_parameters(node: FunctionNode, is_method: bool) -> int:
@@ -59,7 +82,12 @@ def count_parameters(node: FunctionNode, is_method: bool) -> int:
     return positional_count + len(arguments.kwonlyargs) + star_count
 
 
-def to_unit(node: FunctionNode, qualified_name: str, is_method: bool) -> PythonUnit:
+def to_unit(
+    node: FunctionNode,
+    qualified_name: str,
+    is_method: bool,
+    enclosing_functions: tuple[FunctionNode, ...],
+) -> PythonUnit:
     decorator_lines = [decorator.lineno for decorator in node.decorator_list]
     return PythonUnit(
         qualified_name=qualified_name,
@@ -67,4 +95,6 @@ def to_unit(node: FunctionNode, qualified_name: str, is_method: bool) -> PythonU
         line_start=node.lineno,
         line_end=node.end_lineno or node.lineno,
         parameter_count=count_parameters(node, is_method),
+        node=node,
+        enclosing_functions=enclosing_functions,
     )

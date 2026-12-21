@@ -22,6 +22,7 @@ def test_measure_prints_project_measures_json(capsys: pytest.CaptureFixture[str]
         "line_start": 6,
         "line_end": 25,
         "is_test_code": False,
+        "is_constructor_or_factory": False,
     } in payload["measures"]
     assert payload["unparsed_files"] == []
 

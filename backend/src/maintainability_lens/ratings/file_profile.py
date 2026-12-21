@@ -77,6 +77,10 @@ def profile_file(
         fan_in_band=band_of(fan_in, MODULE_COUPLING_BAND_LIMITS),
         risk_profiles=build_risk_profiles(ProjectMeasures(measures=measures)),
         units_above_low_risk=find_units_above_low_risk(measures),
+        units_with_module_state=file_measures.list_units_measured_by(MeasureName.MODULE_STATE),
+        units_with_constructed_collaborators=file_measures.list_units_measured_by(
+            MeasureName.CONSTRUCTED_COLLABORATORS
+        ),
         project_characteristic_ratings=project_ratings.characteristic_ratings,
         project_system_property_ratings=project_ratings.system_property_ratings,
     )

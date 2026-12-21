@@ -39,8 +39,31 @@ def test_measure_tool_keeps_only_the_most_complex_functions() -> None:
         ("process_order", "function_lines_of_code"),
         ("process_order", "cognitive_complexity"),
         ("process_order", "parameter_count"),
+        ("process_order", "constructed_collaborators"),
     }
     assert result.structured_content["function_count"] == 3
+
+
+def test_measure_tool_lists_every_unit_with_module_state_or_constructed_collaborators(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "app.py").write_text(
+        "LOG = []\n\n\n"
+        "def branchy(x):\n    if x:\n        return 1\n    return 0\n\n\n"
+        "def record(line):\n    LOG.append(line)\n\n\n"
+        "def save(text):\n    open('out').write(text)\n    LOG.clear()\n"
+    )
+
+    summary = call_tool({"target": str(tmp_path), "function_limit": 1}).structured_content
+
+    assert {measure["function"] for measure in summary["measures"]} == {"branchy"}
+    assert [
+        (measure["function"], measure["value"]) for measure in summary["units_with_module_state"]
+    ] == [("record", 1), ("save", 1)]
+    assert [
+        (measure["function"], measure["is_constructor_or_factory"])
+        for measure in summary["units_with_constructed_collaborators"]
+    ] == [("save", False)]
 
 
 def test_measure_tool_reports_a_missing_target_as_an_error(tmp_path: Path) -> None:

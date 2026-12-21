@@ -27,5 +27,9 @@ def summarise_worst_functions(
             if function_location(measure) in worst_locations
         ],
         function_count=len(complexities),
+        units_with_module_state=project_measures.list_units_measured_by(MeasureName.MODULE_STATE),
+        units_with_constructed_collaborators=project_measures.list_units_measured_by(
+            MeasureName.CONSTRUCTED_COLLABORATORS
+        ),
         unparsed_files=project_measures.unparsed_files,
     )

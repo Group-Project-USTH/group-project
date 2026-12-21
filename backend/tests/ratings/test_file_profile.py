@@ -84,3 +84,22 @@ def test_an_unparsed_file_has_no_profile(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="could not be parsed"):
         profile(tmp_path, "broken.py")
+
+
+def test_lists_the_units_with_module_state_or_constructed_collaborators(tmp_path: Path) -> None:
+    (tmp_path / "store.py").write_text("class Store:\n    pass\n")
+    (tmp_path / "app.py").write_text(
+        "from store import Store\n\nSEEN = set()\n\n\n"
+        "class Cache:\n    def __init__(self):\n        self.store = Store()\n\n"
+        "    def remember(self, key):\n        SEEN.add(key)\n        open('log').write(key)\n"
+    )
+
+    file_profile = profile(tmp_path, "app.py")
+
+    assert [
+        (measure.function, measure.value) for measure in file_profile.units_with_module_state
+    ] == [("Cache.remember", 1)]
+    assert [
+        (measure.function, measure.value, measure.is_constructor_or_factory)
+        for measure in file_profile.units_with_constructed_collaborators
+    ] == [("Cache.__init__", 1, True), ("Cache.remember", 1, False)]

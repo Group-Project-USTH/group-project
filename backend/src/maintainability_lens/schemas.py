@@ -47,6 +47,8 @@ class MeasureName(StrEnum):
     FILE_LINES_OF_CODE = "file_lines_of_code"
     DUPLICATED_LINES = "duplicated_lines"
     FILE_FAN_IN = "file_fan_in"
+    MODULE_STATE = "module_state"
+    CONSTRUCTED_COLLABORATORS = "constructed_collaborators"
 
 
 class Measure(BaseModel):
@@ -57,16 +59,29 @@ class Measure(BaseModel):
     line_start: int = Field(ge=1)
     line_end: int = Field(ge=1)
     is_test_code: bool = False
+    is_constructor_or_factory: bool = False
 
 
 class ProjectMeasures(BaseModel):
     measures: list[Measure] = Field(default_factory=list)
     unparsed_files: list[str] = Field(default_factory=list)
 
+    def list_units_measured_by(self, name: MeasureName) -> list[Measure]:
+        return sorted(
+            (
+                measure
+                for measure in self.measures
+                if measure.name is name and measure.function is not None
+            ),
+            key=lambda measure: (-measure.value, measure.file, measure.line_start),
+        )
+
 
 class ProjectMeasureSummary(BaseModel):
     measures: list[Measure]
     function_count: int = Field(ge=0)
+    units_with_module_state: list[Measure]
+    units_with_constructed_collaborators: list[Measure]
     unparsed_files: list[str]
 
 
@@ -155,6 +170,8 @@ class FileProfile(BaseModel):
     fan_in_band: RiskBand
     risk_profiles: list[RiskProfile]
     units_above_low_risk: list[BandedUnit]
+    units_with_module_state: list[Measure]
+    units_with_constructed_collaborators: list[Measure]
     project_characteristic_ratings: list[CharacteristicRating]
     project_system_property_ratings: list[SystemPropertyRating]
 
