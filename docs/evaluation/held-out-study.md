@@ -233,3 +233,17 @@ request works; it is kept out of every scored set.
    None of them reads this repo, any Finding or the review. Writers report a kind they cannot
    plant, and the swap rule of deviation 2 is applied centrally. `check-planted-defects` is
    run outside the writers; they see only each failure message.
+4. **How the swaps and Benign controls are resolved** (2026-12-21, after the first patches,
+   before any swap). The writers planted 35 of 52 Planted defects and 3 of 12 Benign
+   controls; for the rest they recorded why the kind does not fit the original (most are
+   small files). Before any swap is made, each writer fills a table for its originals: for
+   each of the 15 kinds, could it be planted there within the rules. Then, mechanically:
+   - **Planted defects**, in id order: a failed original A takes part in the first swap with
+     a later original B, in id order, where B can take A's kind and A can take B's kind.
+     Each original swaps at most once. If B already had a patch, it is replaced. A failed
+     original with no such B keeps no Planted defect, and its kind is short.
+   - **Benign controls**, in id order: a failed one goes to the first original after its
+     own, in id order and wrapping round, that has no Benign control yet and can take its
+     kind. If none can, that kind is short.
+
+   Every shortfall is reported per kind.
