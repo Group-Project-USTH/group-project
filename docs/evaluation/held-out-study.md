@@ -256,3 +256,11 @@ Benign controls (2 benign many fields, 1 benign long mapping, no benign flat dis
 are in [`held-out-planted-defect-set.md`](held-out-planted-defect-set.md). With 41
 originals, the resampling estimate puts power a little above the 73% it gives for 40, for a
 true +11 pt difference in detection. The user reviews every patch before any Run.
+
+## The freeze and the score, 2026-12-21
+
+The user reviewed the patches and merged them (#99). The Runs used the tag `held-out-freeze`
+on that commit: 864 Runs, none failed. Scored once:
+[`held-out-study-results.md`](held-out-study-results.md). The primary hypothesis is not
+supported: detection overall is +1.6 pt with the plugin, p 0.902. No judged row of any
+comparison is a difference.
