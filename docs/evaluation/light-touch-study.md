@@ -55,8 +55,8 @@ properties it misses, used only for those properties.
      network, file or process clients of the standard library, that a unit instantiates in
      its body instead of receiving. `__init__` and factories named as such are counted
      separately. Catalogue: Feathers, *Working Effectively with Legacy Code* (2004), ch. 9,
-     "The Case of the Hidden Dependency", to be checked against the book before the Measure's
-     PR.
+     "I Can't Get This Class into a Test Harness", "The Case of the Hidden Dependency",
+     checked against the book before the Measure's PR.
 
    Neither gets a risk band or a Rating: no published table exists, and calibrating one is
    out of scope. They are listed per unit, like the units above the low risk band.
