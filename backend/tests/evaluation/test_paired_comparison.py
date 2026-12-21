@@ -57,3 +57,50 @@ def test_rows_not_judged_get_a_p_value_but_no_adjusted_one() -> None:
     assert rows["reported"].p_value is not None
     assert rows["reported"].adjusted_p_value is None
     assert rows["reported"].outcome is ComparisonOutcome.NOT_JUDGED
+
+
+def test_a_guard_row_is_judged_by_its_margin_and_stays_out_of_the_holm_family() -> None:
+    guard = ComparisonRow("guard", Direction.HIGHER_IS_BETTER, FAIL_SHARE, guard_margin=0.1)
+
+    rows = {
+        row.name: row
+        for row in compare_counts(
+            [*ROWS, guard],
+            counts_per_original([5] * 10),
+            counts_per_original([0] * 10),
+            resamples=1000,
+            decision_rule=DecisionRule.SIGN_FLIP_HOLM,
+        )
+    }
+
+    assert rows["guard"].interval == (1, 1)
+    assert rows["guard"].outcome is ComparisonOutcome.GUARD_HOLDS
+    assert rows["guard"].adjusted_p_value is None
+    assert rows["secondary"].adjusted_p_value == rows["secondary"].p_value
+
+
+def test_a_guard_row_does_not_hold_when_its_interval_reaches_below_the_margin() -> None:
+    guard = ComparisonRow("guard", Direction.HIGHER_IS_BETTER, FAIL_SHARE, guard_margin=0.1)
+
+    [row] = compare_counts(
+        [guard],
+        counts_per_original([0] * 9 + [5]),
+        counts_per_original([5] * 9 + [5]),
+        resamples=1000,
+    )
+
+    assert row.outcome is ComparisonOutcome.GUARD_DOES_NOT_HOLD
+
+
+def test_a_guard_row_whose_lower_end_is_exactly_the_margin_does_not_hold() -> None:
+    guard = ComparisonRow("guard", Direction.HIGHER_IS_BETTER, FAIL_SHARE, guard_margin=0.1)
+    file_ids = [f"F{number:02d}" for number in range(10)]
+
+    [row] = compare_counts(
+        [guard],
+        {file_id: {"fails": 4, "runs": 5} for file_id in file_ids},
+        {file_id: {"fails": 9, "runs": 10} for file_id in file_ids},
+        resamples=1000,
+    )
+
+    assert row.outcome is ComparisonOutcome.GUARD_DOES_NOT_HOLD

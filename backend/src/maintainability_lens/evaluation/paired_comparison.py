@@ -10,6 +10,7 @@ from maintainability_lens.evaluation.paired_bootstrap import (
     find_percentile_interval,
 )
 from maintainability_lens.evaluation.paired_permutation import (
+    ROUNDING_TOLERANCE,
     adjust_by_holm,
     draw_swaps,
     find_permutation_p_value,
@@ -37,6 +38,8 @@ class ComparisonOutcome(StrEnum):
     NO_DIFFERENCE = "no difference"
     NOT_JUDGED = "not judged"
     NOT_COMPUTED = "not computed"
+    GUARD_HOLDS = "guard holds"
+    GUARD_DOES_NOT_HOLD = "guard does not hold"
 
 
 class DecisionRule(StrEnum):
@@ -67,6 +70,7 @@ class ComparisonRow:
     value_of: Callable[[Counts], float | None]
     is_usd: bool = False
     is_primary: bool = False
+    guard_margin: float | None = None
 
 
 def ratio(numerator: str, denominator: str) -> Callable[[Counts], float | None]:
@@ -110,6 +114,14 @@ def judge_by_p_value(
     if adjusted_p_value >= SIGNIFICANCE_LEVEL:
         return ComparisonOutcome.NO_DIFFERENCE
     return judge_by_sign(direction, difference)
+
+
+def judge_guard(interval: tuple[float, float] | None, margin: float) -> ComparisonOutcome:
+    if interval is None:
+        return ComparisonOutcome.NOT_COMPUTED
+    if interval[0] + margin > ROUNDING_TOLERANCE:
+        return ComparisonOutcome.GUARD_HOLDS
+    return ComparisonOutcome.GUARD_DOES_NOT_HOLD
 
 
 def judge_by_sign(direction: Direction, difference: float) -> ComparisonOutcome:
@@ -188,7 +200,10 @@ def adjust_judged_p_values(
     secondary = [
         (position, p_value)
         for position, (row, p_value) in enumerate(zip(rows, p_values, strict=True))
-        if row.direction is not Direction.NOT_JUDGED and not row.is_primary and p_value is not None
+        if row.direction is not Direction.NOT_JUDGED
+        and not row.is_primary
+        and row.guard_margin is None
+        and p_value is not None
     ]
     holm_adjusted = adjust_by_holm([p_value for _, p_value in secondary])
     for (position, _), adjusted_p_value in zip(secondary, holm_adjusted, strict=True):
@@ -215,11 +230,12 @@ def compare_counts(
     ):
         compared_value, against_value = row.value_of(total_compared), row.value_of(total_against)
         difference = subtract(compared_value, against_value)
-        outcome = (
-            judge_by_p_value(row.direction, difference, adjusted_p_value)
-            if decision_rule is DecisionRule.SIGN_FLIP_HOLM
-            else judge_by_interval(row.direction, interval)
-        )
+        if row.guard_margin is not None:
+            outcome = judge_guard(interval, row.guard_margin)
+        elif decision_rule is DecisionRule.SIGN_FLIP_HOLM:
+            outcome = judge_by_p_value(row.direction, difference, adjusted_p_value)
+        else:
+            outcome = judge_by_interval(row.direction, interval)
         compared_rows.append(
             ComparedRow(
                 name=row.name,

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from maintainability_lens.evaluation import (
     Approach,
     ComparisonOutcome,
@@ -11,6 +13,7 @@ from maintainability_lens.evaluation import (
     RunRepetitions,
     score_planted_defects,
 )
+from maintainability_lens.evaluation.paired_comparison import Direction
 from maintainability_lens.schemas import Characteristic, Evidence, Finding, Verdict
 
 ORIGINAL_COUNT = 12
@@ -89,9 +92,15 @@ def score(
     without_plugin: PlantedDefectRuns,
     planted_defects: list[PlantedDefect] = PLANTED_DEFECTS,
     repetitions: RunRepetitions = FIRST_AND_FRESH_SET_REPETITIONS,
+    has_targeted_kinds_and_guard: bool = False,
 ) -> dict:
     rows = score_planted_defects(
-        planted_defects, with_plugin, without_plugin, resamples=1000, repetitions=repetitions
+        planted_defects,
+        with_plugin,
+        without_plugin,
+        resamples=1000,
+        repetitions=repetitions,
+        has_targeted_kinds_and_guard=has_targeted_kinds_and_guard,
     )
     return {row.name: row for row in rows}
 
@@ -236,3 +245,177 @@ def test_run_counts_and_baseline_runs_come_from_the_caller() -> None:
     rows = score(runs(failing_first_three), runs(["pass"] * 5), repetitions=three_runs)
 
     assert rows[DETECTION].compared == 1
+
+
+TARGETED = (
+    "detection, targeted kinds: fail share on the primary Characteristic, planted minus baseline"
+)
+MEASURED = (
+    "detection, measured kinds: fail share on the primary Characteristic, planted minus baseline"
+)
+NOT_MEASURED = (
+    "detection, not-measured kinds: fail share on the primary Characteristic, planted minus "
+    "baseline"
+)
+GOOD_WITHOUT_PLUGIN = (
+    "detection, kinds Claude Code was good at without the plugin: fail share on the primary "
+    "Characteristic, planted minus baseline"
+)
+GUARD = (
+    "guard: pass share on the originals, holds if the lower end of its interval is above -10.0 pt"
+)
+TARGETED_AND_NOT = [
+    PlantedDefect(
+        planted_id=f"P{number:02d}",
+        file_id=f"F{number:02d}",
+        kind=kind,
+        patch=Path(f"P{number:02d}.patch"),
+        planted_lines=[PlantedLines(file="app.py", line_start=10, line_end=50)],
+    )
+    for number, kind in enumerate(
+        [PlantedDefectKind.LONG_FUNCTION] * 4
+        + [PlantedDefectKind.HARD_WIRED_DEPENDENCY] * 4
+        + [PlantedDefectKind.MEANINGLESS_NAMES] * 4,
+        start=1,
+    )
+]
+
+
+def runs_failing_every_characteristic_on(
+    failing_planted_ids: set[str], planted_defects: list[PlantedDefect] = TARGETED_AND_NOT
+) -> PlantedDefectRuns:
+    return PlantedDefectRuns(
+        planted=[
+            recorded(
+                planted_defect.planted_id, repetition, "fail", also_failing=tuple(Characteristic)
+            )
+            if planted_defect.planted_id in failing_planted_ids
+            else recorded(planted_defect.planted_id, repetition, "pass")
+            for planted_defect in planted_defects
+            for repetition in range(5)
+        ],
+        originals=[
+            recorded(planted_defect.file_id, repetition, "pass")
+            for planted_defect in planted_defects
+            for repetition in range(5)
+        ],
+    )
+
+
+def test_the_targeted_kinds_row_counts_the_kinds_a_measure_covers_and_no_other() -> None:
+    long_functions_and_hard_wired_dependencies = {f"P{number:02d}" for number in range(1, 9)}
+
+    rows = score(
+        runs_failing_every_characteristic_on(long_functions_and_hard_wired_dependencies),
+        runs_failing_every_characteristic_on(set()),
+        TARGETED_AND_NOT,
+        has_targeted_kinds_and_guard=True,
+    )
+
+    assert (rows[TARGETED].compared, rows[TARGETED].against) == (1, 0)
+    assert rows[TARGETED].direction is Direction.HIGHER_IS_BETTER
+    assert rows[DETECTION].compared == pytest.approx(8 / 12)
+    assert rows[MEASURED].compared == 1
+    assert rows[NOT_MEASURED].compared == 0.5
+
+
+def test_the_targeted_row_joins_the_holm_family_of_the_secondary_rows() -> None:
+    earlier = score(runs(["fail"] * 5), runs(["pass"] * 5))
+    with_targeted = score(runs(["fail"] * 5), runs(["pass"] * 5), has_targeted_kinds_and_guard=True)
+
+    p_value = earlier[POINTING].p_value
+    assert p_value is not None and p_value < 0.25
+    assert earlier[POINTING].adjusted_p_value == pytest.approx(3 * p_value)
+    assert with_targeted[POINTING].adjusted_p_value == pytest.approx(4 * p_value)
+    assert with_targeted[TARGETED].adjusted_p_value == pytest.approx(4 * p_value)
+    assert with_targeted[DETECTION].adjusted_p_value == earlier[DETECTION].p_value
+
+
+def test_without_the_flag_the_rows_are_the_earlier_studies_rows_unchanged() -> None:
+    some_fails_on_the_originals = ["fail", "pass", "fail", "pass", "pass"]
+    earlier = score(runs(["fail"] * 5, some_fails_on_the_originals), runs(["pass"] * 5))
+    with_new_rows = score(
+        runs(["fail"] * 5, some_fails_on_the_originals),
+        runs(["pass"] * 5),
+        has_targeted_kinds_and_guard=True,
+    )
+
+    new_names = (TARGETED, GOOD_WITHOUT_PLUGIN, GUARD)
+    assert not any(name in earlier for name in new_names)
+    assert [name for name in with_new_rows if name not in new_names] == list(earlier)
+    for name, row in earlier.items():
+        new_row = with_new_rows[name]
+        assert (new_row.compared, new_row.against, new_row.interval, new_row.p_value) == (
+            row.compared,
+            row.against,
+            row.interval,
+            row.p_value,
+        )
+
+
+def test_the_guard_holds_when_the_pass_share_on_the_originals_is_8_pt_lower() -> None:
+    two_fails_in_25_verdicts = ["fail", "fail", "pass", "pass", "pass"]
+
+    rows = score(
+        runs(["fail"] * 5, two_fails_in_25_verdicts),
+        runs(["pass"] * 5),
+        has_targeted_kinds_and_guard=True,
+    )
+
+    guard = rows[GUARD]
+    assert (guard.compared, guard.against) == (pytest.approx(0.92), 1)
+    assert guard.interval == pytest.approx((-0.08, -0.08))
+    assert guard.adjusted_p_value is None
+    assert guard.outcome is ComparisonOutcome.GUARD_HOLDS
+
+
+def test_the_guard_does_not_hold_when_the_pass_share_on_the_originals_is_12_pt_lower() -> None:
+    three_fails_in_25_verdicts = ["fail", "fail", "fail", "pass", "pass"]
+
+    rows = score(
+        runs(["fail"] * 5, three_fails_in_25_verdicts),
+        runs(["pass"] * 5),
+        has_targeted_kinds_and_guard=True,
+    )
+
+    guard = rows[GUARD]
+    assert guard.compared == pytest.approx(0.88)
+    assert guard.interval == pytest.approx((-0.12, -0.12))
+    assert guard.outcome is ComparisonOutcome.GUARD_DOES_NOT_HOLD
+    assert rows[DETECTION].outcome is ComparisonOutcome.COMPARED_BETTER
+
+
+GOOD_AND_NOT = [
+    PlantedDefect(
+        planted_id=f"P{number:02d}",
+        file_id=f"F{number:02d}",
+        kind=kind,
+        patch=Path(f"P{number:02d}.patch"),
+        planted_lines=[PlantedLines(file="app.py", line_start=10, line_end=50)],
+    )
+    for number, kind in enumerate(
+        [PlantedDefectKind.MEANINGLESS_NAMES] * 4
+        + [PlantedDefectKind.LONG_FUNCTION] * 4
+        + [PlantedDefectKind.HUB] * 4,
+        start=1,
+    )
+]
+
+
+def test_the_kinds_claude_code_was_good_at_are_reported_but_not_judged() -> None:
+    meaningless_names_and_two_hubs = {"P01", "P02", "P03", "P04", "P09", "P10"}
+
+    rows = score(
+        runs_failing_every_characteristic_on(meaningless_names_and_two_hubs, GOOD_AND_NOT),
+        runs_failing_every_characteristic_on(set(), GOOD_AND_NOT),
+        GOOD_AND_NOT,
+        has_targeted_kinds_and_guard=True,
+    )
+
+    good = rows[GOOD_WITHOUT_PLUGIN]
+    assert (good.compared, good.against) == (0.75, 0)
+    assert good.direction is Direction.NOT_JUDGED
+    assert good.adjusted_p_value is None
+    assert good.outcome is ComparisonOutcome.NOT_JUDGED
+    assert rows[TARGETED].compared == 0.25
+    assert rows[DETECTION].compared == 0.5

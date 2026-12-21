@@ -227,6 +227,12 @@ def main() -> None:
     parser.add_argument("output_file", type=Path)
     parser.add_argument("--seed", type=int, default=RANDOM_SEED)
     parser.add_argument("--id-prefix", default="F")
+    parser.add_argument(
+        "--first-id-number",
+        type=int,
+        default=1,
+        help="Number of the first id, to continue an earlier draw on new projects.",
+    )
     parser.add_argument("--exclude", type=Path, nargs="*", default=[])
     parser.add_argument("--projects", type=Path, help="Projects to draw from, instead of the six.")
     parser.add_argument("--files-per-size-band", type=int, default=FILES_PER_SIZE_BAND)
@@ -245,7 +251,7 @@ def main() -> None:
     )
     evaluation_set = [
         describe(position, candidate, args.id_prefix)
-        for position, candidate in enumerate(selected, start=1)
+        for position, candidate in enumerate(selected, start=args.first_id_number)
     ]
     args.output_file.write_text(json.dumps(evaluation_set, indent=2) + "\n")
     files_per_project = Counter(candidate.project.name for candidate in selected)

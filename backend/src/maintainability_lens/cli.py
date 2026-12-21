@@ -44,6 +44,7 @@ CLAUDE_CODE_APPROACHES = (
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
     Approach.CLAUDE_CODE_SONARQUBE,
     Approach.CLAUDE_CODE_RUBRIC_ONLY,
+    Approach.CLAUDE_CODE_MEASURES_ONLY,
 )
 # Why: fixed in docs/evaluation/held-out-study.md: step 4 of the skill at the freeze, without
 # its Ratings, Risk profiles and Measures.
@@ -105,7 +106,11 @@ def _parser() -> argparse.ArgumentParser:
         "--max-budget-usd", type=float, default=2.0, help="Spending cap per file and repetition."
     )
     evaluate_set.add_argument(
-        "--plugin-dir", type=Path, default=Path(".."), help="The plugin root (the repo root)."
+        "--plugin-dir",
+        type=Path,
+        default=Path(".."),
+        help="The plugin root (the repo root); claude-code-measures-only serves the MCP server "
+        "from its backend/ without loading the plugin.",
     )
     evaluate_set.add_argument(
         "--claim-static-analysis-passed",
@@ -212,6 +217,14 @@ def _parser() -> argparse.ArgumentParser:
         default=list(RunRepetitions().baseline),
         help="The repetitions of the Runs on each original that form its baseline.",
     )
+    score_planted.add_argument(
+        "--targeted-kinds-and-guard",
+        action="store_true",
+        help="Also score detection on the targeted kinds, Holm-adjusted with the other "
+        "secondary rows, and the pass-share guard, and report detection on the kinds Claude "
+        "Code was good at without the plugin, as docs/evaluation/light-touch-study.md fixes. "
+        "Leave it off to re-score the earlier studies as they were scored.",
+    )
     score_planted.add_argument("--json-output", type=Path, help="Also write the rows as JSON.")
     compare = sub.add_parser(
         "compare-approaches",
@@ -286,6 +299,7 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
             sonarqube_server = SonarQubeServer(args.sonarqube_url, args.sonarqube_token_file)
         claude_code_options = ClaudeCodeOptions(
             plugin_directory=args.plugin_dir.resolve(),
+            mcp_server_backend_directory=args.plugin_dir.resolve() / "backend",
             model=args.model,
             max_budget_usd=args.max_budget_usd,
             prompt_claim=STATIC_ANALYSIS_CLAIM if args.claim_static_analysis_passed else None,
@@ -439,6 +453,7 @@ def run_score_planted_defects(args: argparse.Namespace) -> int:
         repetitions=RunRepetitions(
             planted=args.planted_repetitions, baseline=tuple(args.baseline_repetitions)
         ),
+        has_targeted_kinds_and_guard=args.targeted_kinds_and_guard,
     )
     if args.json_output is not None:
         args.json_output.write_text(

@@ -6,6 +6,11 @@ from maintainability_lens.evaluation.paired_comparison import (
     ComparisonOutcome,
     DecisionRule,
 )
+from maintainability_lens.evaluation.planted_defect_rows import (
+    PASS_SHARE_GUARD_MARGIN,
+    BetterClaim,
+    find_better_claim,
+)
 from maintainability_lens.evaluation.recorded_findings import Approach
 
 APPROACH_LABELS = {
@@ -13,6 +18,7 @@ APPROACH_LABELS = {
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN: "without the plugin",
     Approach.CLAUDE_CODE_SONARQUBE: "with SonarQube",
     Approach.CLAUDE_CODE_RUBRIC_ONLY: "with the rubric alone",
+    Approach.CLAUDE_CODE_MEASURES_ONLY: "with the Measures alone",
 }
 
 
@@ -63,7 +69,7 @@ def format_planted_defect_report(
     approaches: tuple[Approach, Approach],
 ) -> str:
     compared, against = (APPROACH_LABELS[approach] for approach in approaches)
-    return format_report(
+    report = format_report(
         rows,
         f"Claude Code {compared} against {against}, on {planted_count} planted files from "
         f"{original_count} originals",
@@ -71,6 +77,25 @@ def format_planted_defect_report(
         approaches,
         DecisionRule.SIGN_FLIP_HOLM,
     )
+    claim = find_better_claim(rows)
+    if claim is None:
+        return report
+    return "\n".join([report, "", *describe_better_claim(claim, compared, against)])
+
+
+def describe_better_claim(claim: BetterClaim, compared: str, against: str) -> list[str]:
+    guard, primary = claim.guard, claim.primary
+    margin = format_difference(-PASS_SHARE_GUARD_MARGIN, False)
+    verdict_on_compared = "is better" if claim.is_better else "is not shown better"
+    return [
+        f"Guard: pass share on the originals, {compared} minus {against}: "
+        f"{format_difference(guard.difference, False)}, interval "
+        f"{format_interval(guard.interval, False)}; it holds if the lower end is above {margin}: "
+        f"{guard.outcome}.",
+        f"Claim: {compared} is better only if the primary row is a difference in its favour and "
+        f"the guard holds. Primary row: {describe_outcome(primary.outcome, compared, against)}; "
+        f"guard: {guard.outcome}. So {compared} {verdict_on_compared}.",
+    ]
 
 
 def format_report(

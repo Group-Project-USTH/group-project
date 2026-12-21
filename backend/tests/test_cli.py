@@ -2,10 +2,12 @@ import io
 import json
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from maintainability_lens import cli
+from maintainability_lens.evaluation.approach_runs import ApproachRunSummary
 
 SAMPLE = Path(__file__).parent / "fixtures" / "sample_project"
 
@@ -186,7 +188,13 @@ def test_check_planted_defects_fails_on_a_patch_that_does_not_apply(
 
 
 @pytest.mark.parametrize(
-    "approach", ["claude-code-skill", "claude-code-without-plugin", "claude-code-rubric-only"]
+    "approach",
+    [
+        "claude-code-skill",
+        "claude-code-without-plugin",
+        "claude-code-rubric-only",
+        "claude-code-measures-only",
+    ],
 )
 def test_evaluate_set_with_claude_code_needs_a_model(
     approach: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -205,6 +213,41 @@ def test_evaluate_set_with_claude_code_needs_a_model(
 
     assert code == 2
     assert "--model" in capsys.readouterr().err
+
+
+def test_evaluate_set_serves_the_measures_alone_from_the_plugin_roots_backend(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evaluation_set_file = write_evaluation_set(tmp_path)
+    given: dict[str, Any] = {}
+
+    def record_options(*_: object, **keywords: Any) -> ApproachRunSummary:
+        given.update(keywords)
+        return ApproachRunSummary()
+
+    monkeypatch.setattr(cli, "run_approach", record_options)
+
+    code = cli.main(
+        [
+            "evaluate-set",
+            "--approach",
+            "claude-code-measures-only",
+            "--model",
+            "claude-opus-5-5",
+            "--plugin-dir",
+            str(tmp_path / "frozen"),
+            "--evaluation-set",
+            str(evaluation_set_file),
+            "--checkouts",
+            str(tmp_path / "checkouts"),
+            "--output",
+            str(tmp_path / "out"),
+        ]
+    )
+
+    assert code == 0
+    options = given["claude_code_options"]
+    assert options.mcp_server_backend_directory == (tmp_path / "frozen" / "backend").resolve()
 
 
 def test_evaluate_set_no_longer_runs_the_deepagents_agent(tmp_path: Path) -> None:
@@ -550,3 +593,53 @@ def test_score_planted_defects_reads_run_counts_and_baseline_runs_from_flags(
     assert code == 0
     detection = next(line for line in output.splitlines() if line.startswith("| detection:"))
     assert "| 100.0% | 0.0% | +100.0 pt |" in detection
+
+
+def test_score_planted_defects_adds_the_targeted_kinds_and_the_guard_only_when_asked(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    planted_defect_set = tmp_path / "planted_defect_set.json"
+    planted_defect_set.write_text(
+        json.dumps(
+            [
+                {
+                    "planted_id": "P01",
+                    "file_id": "F01",
+                    "kind": "tangled_branching",
+                    "patch": "P01.patch",
+                    "planted_lines": [{"file": "app.py", "line_start": 1, "line_end": 5}],
+                }
+            ]
+        )
+    )
+    skill, without = "claude-code-measures-only", "claude-code-without-plugin"
+    folders = {
+        "--findings": write_skill_findings(tmp_path / "with", ["fail"] * 5, skill, "P01"),
+        "--against-findings": write_skill_findings(
+            tmp_path / "plain", ["pass"] * 5, without, "P01"
+        ),
+        "--originals": write_skill_findings(tmp_path / "with-o", ["pass"] * 5, skill),
+        "--against-originals": write_skill_findings(tmp_path / "plain-o", ["pass"] * 5, without),
+    }
+    arguments = [
+        "score-planted-defects",
+        "--planted-defect-set",
+        str(planted_defect_set),
+        "--approach",
+        skill,
+        "--against",
+        without,
+        *[part for option, folder in folders.items() for part in (option, str(folder))],
+    ]
+
+    cli.main(arguments)
+    earlier = capsys.readouterr().out
+    code = cli.main([*arguments, "--targeted-kinds-and-guard"])
+    output = capsys.readouterr().out
+
+    assert code == 0
+    assert "Claude Code with the Measures alone against without the plugin" in output
+    assert "| detection, targeted kinds:" not in earlier and "Claim:" not in earlier
+    assert "| detection, targeted kinds: fail share on the primary Characteristic" in output
+    assert "| guard: pass share on the originals" in output
+    assert output.splitlines()[-1].endswith("So with the Measures alone is not shown better.")
