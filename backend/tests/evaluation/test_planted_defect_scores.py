@@ -257,6 +257,10 @@ NOT_MEASURED = (
     "detection, not-measured kinds: fail share on the primary Characteristic, planted minus "
     "baseline"
 )
+GOOD_WITHOUT_PLUGIN = (
+    "detection, kinds Claude Code was good at without the plugin: fail share on the primary "
+    "Characteristic, planted minus baseline"
+)
 GUARD = (
     "guard: pass share on the originals, holds if the lower end of its interval is above -10.0 pt"
 )
@@ -277,7 +281,9 @@ TARGETED_AND_NOT = [
 ]
 
 
-def runs_failing_every_characteristic_on(failing_planted_ids: set[str]) -> PlantedDefectRuns:
+def runs_failing_every_characteristic_on(
+    failing_planted_ids: set[str], planted_defects: list[PlantedDefect] = TARGETED_AND_NOT
+) -> PlantedDefectRuns:
     return PlantedDefectRuns(
         planted=[
             recorded(
@@ -285,12 +291,12 @@ def runs_failing_every_characteristic_on(failing_planted_ids: set[str]) -> Plant
             )
             if planted_defect.planted_id in failing_planted_ids
             else recorded(planted_defect.planted_id, repetition, "pass")
-            for planted_defect in TARGETED_AND_NOT
+            for planted_defect in planted_defects
             for repetition in range(5)
         ],
         originals=[
             recorded(planted_defect.file_id, repetition, "pass")
-            for planted_defect in TARGETED_AND_NOT
+            for planted_defect in planted_defects
             for repetition in range(5)
         ],
     )
@@ -334,8 +340,9 @@ def test_without_the_flag_the_rows_are_the_earlier_studies_rows_unchanged() -> N
         has_targeted_kinds_and_guard=True,
     )
 
-    assert TARGETED not in earlier and GUARD not in earlier
-    assert [name for name in with_new_rows if name not in (TARGETED, GUARD)] == list(earlier)
+    new_names = (TARGETED, GOOD_WITHOUT_PLUGIN, GUARD)
+    assert not any(name in earlier for name in new_names)
+    assert [name for name in with_new_rows if name not in new_names] == list(earlier)
     for name, row in earlier.items():
         new_row = with_new_rows[name]
         assert (new_row.compared, new_row.against, new_row.interval, new_row.p_value) == (
@@ -376,3 +383,39 @@ def test_the_guard_does_not_hold_when_the_pass_share_on_the_originals_is_12_pt_l
     assert guard.interval == pytest.approx((-0.12, -0.12))
     assert guard.outcome is ComparisonOutcome.GUARD_DOES_NOT_HOLD
     assert rows[DETECTION].outcome is ComparisonOutcome.COMPARED_BETTER
+
+
+GOOD_AND_NOT = [
+    PlantedDefect(
+        planted_id=f"P{number:02d}",
+        file_id=f"F{number:02d}",
+        kind=kind,
+        patch=Path(f"P{number:02d}.patch"),
+        planted_lines=[PlantedLines(file="app.py", line_start=10, line_end=50)],
+    )
+    for number, kind in enumerate(
+        [PlantedDefectKind.MEANINGLESS_NAMES] * 4
+        + [PlantedDefectKind.LONG_FUNCTION] * 4
+        + [PlantedDefectKind.HUB] * 4,
+        start=1,
+    )
+]
+
+
+def test_the_kinds_claude_code_was_good_at_are_reported_but_not_judged() -> None:
+    meaningless_names_and_two_hubs = {"P01", "P02", "P03", "P04", "P09", "P10"}
+
+    rows = score(
+        runs_failing_every_characteristic_on(meaningless_names_and_two_hubs, GOOD_AND_NOT),
+        runs_failing_every_characteristic_on(set(), GOOD_AND_NOT),
+        GOOD_AND_NOT,
+        has_targeted_kinds_and_guard=True,
+    )
+
+    good = rows[GOOD_WITHOUT_PLUGIN]
+    assert (good.compared, good.against) == (0.75, 0)
+    assert good.direction is Direction.NOT_JUDGED
+    assert good.adjusted_p_value is None
+    assert good.outcome is ComparisonOutcome.NOT_JUDGED
+    assert rows[TARGETED].compared == 0.25
+    assert rows[DETECTION].compared == 0.5

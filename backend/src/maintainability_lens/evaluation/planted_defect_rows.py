@@ -34,6 +34,17 @@ TARGETED_KINDS = frozenset(
         PlantedDefectKind.HARD_WIRED_DEPENDENCY,
     }
 )
+GOOD_WITHOUT_PLUGIN = "kinds Claude Code was good at without the plugin"
+# Why: fixed in docs/evaluation/light-touch-study.md, "What is scored": the kinds the first
+# held-out study's per-kind rows show Claude Code detecting well without the plugin.
+GOOD_WITHOUT_PLUGIN_KINDS = frozenset(
+    {
+        PlantedDefectKind.MEANINGLESS_NAMES,
+        PlantedDefectKind.COPIED_BLOCK,
+        PlantedDefectKind.HUB,
+        PlantedDefectKind.SCATTERED_LITERALS,
+    }
+)
 # Why: fixed in docs/evaluation/light-touch-study.md, decision 2: without the plugin Claude
 # passed 88.8% of the held-out originals, and a plugin passing under 79% is still mostly
 # strictness.
@@ -81,6 +92,9 @@ JUDGED_ROWS = [
     *detection_rows(NOT_MEASURED, f", {NOT_MEASURED}", Direction.HIGHER_IS_BETTER),
 ]
 TARGETED_KINDS_ROW = detection_row(TARGETED, f", {TARGETED}", Direction.HIGHER_IS_BETTER)
+GOOD_WITHOUT_PLUGIN_ROW = detection_row(
+    GOOD_WITHOUT_PLUGIN, f", {GOOD_WITHOUT_PLUGIN}", Direction.NOT_JUDGED
+)
 REPORTED_ROWS = [
     ComparisonRow(
         "planted: fail share on the primary Characteristic",
@@ -161,7 +175,7 @@ ORIGINAL_ROWS = [
 
 
 def list_planted_rows(has_targeted_kinds_and_guard: bool) -> list[ComparisonRow]:
-    targeted = [TARGETED_KINDS_ROW] if has_targeted_kinds_and_guard else []
+    targeted = [TARGETED_KINDS_ROW, GOOD_WITHOUT_PLUGIN_ROW] if has_targeted_kinds_and_guard else []
     return [*JUDGED_ROWS, *targeted, *REPORTED_ROWS]
 
 

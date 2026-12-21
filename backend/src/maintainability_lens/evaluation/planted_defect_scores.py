@@ -13,6 +13,8 @@ from maintainability_lens.evaluation.paired_comparison import (
 from maintainability_lens.evaluation.planted_defect_rows import (
     ALL,
     BENIGN,
+    GOOD_WITHOUT_PLUGIN,
+    GOOD_WITHOUT_PLUGIN_KINDS,
     MEASURED,
     NOT_MEASURED,
     TARGETED,
@@ -50,10 +52,14 @@ def scopes_of(planted_defect: PlantedDefect) -> list[str]:
         return [BENIGN, f"kind {planted_defect.kind}"]
     group = NOT_MEASURED if planted_defect.spec.measured_as is None else MEASURED
     targeted = [TARGETED] if planted_defect.kind in TARGETED_KINDS else []
+    good_without_plugin = (
+        [GOOD_WITHOUT_PLUGIN] if planted_defect.kind in GOOD_WITHOUT_PLUGIN_KINDS else []
+    )
     return [
         ALL,
         group,
         *targeted,
+        *good_without_plugin,
         f"characteristic {planted_defect.spec.primary}",
         f"kind {planted_defect.kind}",
     ]

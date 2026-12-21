@@ -221,8 +221,9 @@ def _parser() -> argparse.ArgumentParser:
         "--targeted-kinds-and-guard",
         action="store_true",
         help="Also score detection on the targeted kinds, Holm-adjusted with the other "
-        "secondary rows, and the pass-share guard, as docs/evaluation/light-touch-study.md "
-        "fixes. Leave it off to re-score the earlier studies as they were scored.",
+        "secondary rows, and the pass-share guard, and report detection on the kinds Claude "
+        "Code was good at without the plugin, as docs/evaluation/light-touch-study.md fixes. "
+        "Leave it off to re-score the earlier studies as they were scored.",
     )
     score_planted.add_argument("--json-output", type=Path, help="Also write the rows as JSON.")
     compare = sub.add_parser(
