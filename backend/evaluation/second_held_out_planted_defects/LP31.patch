@@ -1,0 +1,53 @@
+diff --git a/setup.py b/setup.py
+index f93b8ca..d993f6e 100644
+--- a/setup.py
++++ b/setup.py
+@@ -164,17 +164,21 @@ class build_ext(setuptools_build_ext.build_ext):
+         if getattr(self, '_initialized', False):
+             return
+ 
+-        if not self.cython_always:
+-            self.cython_always = bool(os.environ.get(
+-                "ASYNCPG_BUILD_CYTHON_ALWAYS"))
+-
+-        if self.cython_annotate is None:
+-            self.cython_annotate = os.environ.get(
+-                "ASYNCPG_BUILD_CYTHON_ANNOTATE")
+-
+-        if self.cython_directives is None:
+-            self.cython_directives = os.environ.get(
+-                "ASYNCPG_BUILD_CYTHON_DIRECTIVES")
++        if (not self.cython_always or self.cython_annotate is None
++                or self.cython_directives is None):
++            if not self.cython_always:
++                self.cython_always = bool(os.environ.get(
++                    "ASYNCPG_BUILD_CYTHON_ALWAYS"))
++
++            if (self.cython_annotate is None
++                    or self.cython_directives is None):
++                if self.cython_annotate is None:
++                    self.cython_annotate = os.environ.get(
++                        "ASYNCPG_BUILD_CYTHON_ANNOTATE")
++
++                if self.cython_directives is None:
++                    self.cython_directives = os.environ.get(
++                        "ASYNCPG_BUILD_CYTHON_DIRECTIVES")
+ 
+         need_cythonize = self.cython_always
+         cfiles = {}
+@@ -224,10 +228,11 @@ class build_ext(setuptools_build_ext.build_ext):
+             if self.cython_directives:
+                 for directive in self.cython_directives.split(','):
+                     k, _, v = directive.partition('=')
+-                    if v.lower() == 'false':
+-                        v = False
+-                    if v.lower() == 'true':
+-                        v = True
++                    if v.lower() == 'false' or v.lower() == 'true':
++                        if v.lower() == 'false':
++                            v = False
++                        if v.lower() == 'true':
++                            v = True
+ 
+                     directives[k] = v
+ 

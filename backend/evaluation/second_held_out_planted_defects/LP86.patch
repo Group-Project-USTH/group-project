@@ -1,0 +1,68 @@
+diff --git a/sqlparse/engine/statement_splitter.py b/sqlparse/engine/statement_splitter.py
+index bc57d17..175b9a5 100644
+--- a/sqlparse/engine/statement_splitter.py
++++ b/sqlparse/engine/statement_splitter.py
+@@ -50,31 +50,39 @@ class StatementSplitter:
+ 
+     def _handle_closing_keyword(self, unified):
+         """Handle closing keywords for blocks"""
+-        if unified == 'END IF':
+-            if self._block_stack and self._block_stack[-1] == 'IF':
+-                self._block_stack.pop()
+-                return -1
+-        elif unified == 'END FOR':
+-            if self._block_stack and self._block_stack[-1] == 'FOR':
+-                self._block_stack.pop()
+-                return -1
+-        elif unified == 'END WHILE':
+-            if self._block_stack and self._block_stack[-1] == 'WHILE':
+-                self._block_stack.pop()
+-                return -1
+-        elif unified == 'END LOOP':
+-            if (self._block_stack and
+-                    self._block_stack[-1] in ('LOOP', 'FOR', 'WHILE')):
+-                self._block_stack.pop()
+-                return -1
+-        elif unified == 'END CASE':
+-            if self._block_stack and self._block_stack[-1] == 'CASE':
+-                self._block_stack.pop()
+-                return -1
+-        elif unified == 'END':
++        if unified.startswith('END'):
+             if self._block_stack:
+-                self._block_stack.pop()
+-            return -1
++                if unified == 'END IF' or unified == 'END CASE':
++                    if (self._block_stack and unified == 'END IF'
++                            and self._block_stack[-1] == 'IF'):
++                        self._block_stack.pop()
++                        return -1
++                    elif (self._block_stack and unified == 'END CASE'
++                            and self._block_stack[-1] == 'CASE'):
++                        self._block_stack.pop()
++                        return -1
++                elif (unified == 'END FOR' or unified == 'END WHILE'
++                        or unified == 'END LOOP'):
++                    if (self._block_stack and self._block_stack[-1] == 'FOR'
++                            and (unified == 'END FOR' or unified == 'END LOOP')):
++                        self._block_stack.pop()
++                        return -1
++                    elif (self._block_stack
++                            and self._block_stack[-1] == 'WHILE'
++                            and (unified == 'END WHILE'
++                                 or unified == 'END LOOP')):
++                        self._block_stack.pop()
++                        return -1
++                    elif (self._block_stack
++                            and self._block_stack[-1] == 'LOOP'
++                            and unified == 'END LOOP'):
++                        self._block_stack.pop()
++                        return -1
++                elif unified == 'END':
++                    self._block_stack.pop()
++                    return -1
++            elif unified == 'END':
++                return -1
+         return 0
+ 
+     def _change_splitlevel(self, ttype, value):

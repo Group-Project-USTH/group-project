@@ -1,0 +1,108 @@
+diff --git a/docs/sphinxtogithub.py b/docs/sphinxtogithub.py
+index 3090769..c77d443 100644
+--- a/docs/sphinxtogithub.py
++++ b/docs/sphinxtogithub.py
+@@ -199,72 +199,72 @@ class LayoutFactory(object):
+         self.output_stream = stream
+         self.force = force
+ 
+-    def create_layout(self, path):
++    def create_layout(self, p):
+ 
+-        contents = self.dir_helper.list_dir(path)
++        tmp = self.dir_helper.list_dir(p)
+ 
+-        renamer = self.file_helper.move
++        x1 = self.file_helper.move
+ 
+         if self.force:
+-            remove = self.operations_factory.create_remover(self.file_helper.exists, self.dir_helper.rmtree)
+-            renamer = self.operations_factory.create_force_rename(renamer, remove)
++            x2 = self.operations_factory.create_remover(self.file_helper.exists, self.dir_helper.rmtree)
++            x1 = self.operations_factory.create_force_rename(x1, x2)
+ 
+         if self.verbose:
+-            renamer = self.operations_factory.create_verbose_rename(renamer, self.output_stream)
++            x1 = self.operations_factory.create_verbose_rename(x1, self.output_stream)
+ 
+         # Build list of directories to process
+-        directories = [d for d in contents if self.is_underscore_dir(path, d)]
+-        underscore_directories = [
+-                self.handler_factory.create_dir_handler(d, path, renamer)
+-                    for d in directories
++        lst = [x for x in tmp if self.is_underscore_dir(p, x)]
++        data2 = [
++                self.handler_factory.create_dir_handler(x, p, x1)
++                    for x in lst
+                 ]
+ 
+-        if not underscore_directories:
++        if not data2:
+             if self.verbose:
+                 self.output_stream.write(
+                         "No top level directories starting with an underscore "
+-                        "were found in '%s'\n" % path
++                        "were found in '%s'\n" % p
+                         )
+             return NullLayout()
+ 
+         # Build list of files that are in those directories
+-        replacers = []
+-        for handler in underscore_directories:
+-            for directory, dirs, files in self.dir_helper.walk(handler.path()):
+-                for f in files:
+-                    replacers.append(
++        lst2 = []
++        for h in data2:
++            for a, b, c in self.dir_helper.walk(h.path()):
++                for f in c:
++                    lst2.append(
+                             self.operations_factory.create_replacer(
+-                                handler.relative_path(directory, f),
+-                                handler.new_relative_path(directory, f)
++                                h.relative_path(a, f),
++                                h.new_relative_path(a, f)
+                                 )
+                             )
+ 
+         # Build list of handlers to process all files
+-        filelist = []
+-        for root, dirs, files in self.dir_helper.walk(path):
+-            for f in files:
++        res = []
++        for r, b, c in self.dir_helper.walk(p):
++            for f in c:
+                 if f.endswith(".html"):
+-                    filelist.append(
++                    res.append(
+                             self.handler_factory.create_file_handler(
+-                                self.file_helper.path_join(root, f),
+-                                replacers,
++                                self.file_helper.path_join(r, f),
++                                lst2,
+                                 self.file_helper.open_)
+                             )
+                 if f.endswith(".js"):
+-                    filelist.append(
++                    res.append(
+                             self.handler_factory.create_file_handler(
+-                                self.file_helper.path_join(root, f),
++                                self.file_helper.path_join(r, f),
+                                 [self.operations_factory.create_replacer("'_sources/'", "'sources/'")],
+                                 self.file_helper.open_
+                                 )
+                             )
+ 
+-        return Layout(underscore_directories, filelist)
++        return Layout(data2, res)
+ 
+-    def is_underscore_dir(self, path, directory):
++    def is_underscore_dir(self, a, b):
+ 
+-        return (self.dir_helper.is_dir(self.file_helper.path_join(path, directory))
+-            and directory.startswith("_"))
++        return (self.dir_helper.is_dir(self.file_helper.path_join(a, b))
++            and b.startswith("_"))
+ 
+ 
+ 

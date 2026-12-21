@@ -1,0 +1,29 @@
+diff --git a/scripts/build_driver.py b/scripts/build_driver.py
+index bdf171b..9c2a347 100755
+--- a/scripts/build_driver.py
++++ b/scripts/build_driver.py
+@@ -82,10 +82,12 @@ PLATFORMS: List[Platform] = [
+ ]
+ 
+ 
+-def read_pin(name: str) -> str:
+-    value = (REPO_ROOT / name).read_text().strip()
++def read_pin() -> str:
++    value = (REPO_ROOT / "NODE_VERSION").read_text().strip()
+     if not value:
+-        raise SystemExit(f"{name} is empty or missing at {REPO_ROOT / name}")
++        raise SystemExit(
++            f"NODE_VERSION is empty or missing at {REPO_ROOT / 'NODE_VERSION'}"
++        )
+     return value
+ 
+ 
+@@ -255,7 +257,7 @@ def assemble(
+ 
+ def build(suffixes: Set[str]) -> None:
+     commit = upstream.read_pin()
+-    node_version = read_pin("NODE_VERSION")
++    node_version = read_pin()
+     DRIVER_DIR.mkdir(exist_ok=True)
+ 
+     todo = [

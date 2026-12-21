@@ -1,0 +1,13 @@
+diff --git a/src/docx/opc/part.py b/src/docx/opc/part.py
+index cbb4ab5..9b957d1 100644
+--- a/src/docx/opc/part.py
++++ b/src/docx/opc/part.py
+@@ -121,7 +121,7 @@ class Part:
+         one such relationship is found. Provides ability to resolve implicitly related
+         part, such as Slide -> SlideLayout.
+         """
+-        return self.rels.part_with_reltype(reltype)
++        return self.rels._get_rel_of_type(reltype).target_part
+ 
+     def relate_to(self, target: Part | str, reltype: str, is_external: bool = False) -> str:
+         """Return rId key of relationship of `reltype` to `target`.

@@ -1,0 +1,15 @@
+diff --git a/src/docx/text/paragraph.py b/src/docx/text/paragraph.py
+index 234ea66..98ff965 100644
+--- a/src/docx/text/paragraph.py
++++ b/src/docx/text/paragraph.py
+@@ -138,7 +138,9 @@ class Paragraph(StoryChild):
+         its effective value the default paragraph style for the document.
+         """
+         style_id = self._p.style
+-        style = self.part.get_style(style_id, WD_STYLE_TYPE.PARAGRAPH)
++        style = self.part.package.main_document_part.styles.get_by_id(
++            style_id, WD_STYLE_TYPE.PARAGRAPH
++        )
+         return cast(ParagraphStyle, style)
+ 
+     @style.setter

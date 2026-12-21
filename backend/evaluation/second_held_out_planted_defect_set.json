@@ -1,0 +1,1805 @@
+[
+  {
+    "planted_id": "LB06",
+    "file_id": "L06",
+    "kind": "benign_many_fields",
+    "patch": "second_held_out_planted_defects/LB06.patch",
+    "planted_lines": [
+      {
+        "file": "docker/api/service.py",
+        "line_start": 114,
+        "line_end": 124
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 183,
+        "line_end": 190
+      }
+    ]
+  },
+  {
+    "planted_id": "LB25",
+    "file_id": "L25",
+    "kind": "benign_flat_dispatch",
+    "patch": "second_held_out_planted_defects/LB25.patch",
+    "planted_lines": [
+      {
+        "file": "src/narwhals/_ibis/utils.py",
+        "line_start": 229,
+        "line_end": 229
+      },
+      {
+        "file": "src/narwhals/_ibis/utils.py",
+        "line_start": 237,
+        "line_end": 268
+      }
+    ]
+  },
+  {
+    "planted_id": "LB29",
+    "file_id": "L29",
+    "kind": "benign_many_fields",
+    "patch": "second_held_out_planted_defects/LB29.patch",
+    "planted_lines": [
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 116,
+        "line_end": 135
+      },
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 140,
+        "line_end": 140
+      },
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 154,
+        "line_end": 154
+      },
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 168,
+        "line_end": 179
+      }
+    ]
+  },
+  {
+    "planted_id": "LB47",
+    "file_id": "L47",
+    "kind": "benign_many_fields",
+    "patch": "second_held_out_planted_defects/LB47.patch",
+    "planted_lines": [
+      {
+        "file": "docker/api/build.py",
+        "line_start": 165,
+        "line_end": 174
+      },
+      {
+        "file": "docker/api/build.py",
+        "line_start": 383,
+        "line_end": 395
+      }
+    ]
+  },
+  {
+    "planted_id": "LB48",
+    "file_id": "L48",
+    "kind": "benign_many_fields",
+    "patch": "second_held_out_planted_defects/LB48.patch",
+    "planted_lines": [
+      {
+        "file": "asgiref/wsgi.py",
+        "line_start": 8,
+        "line_end": 32
+      },
+      {
+        "file": "asgiref/wsgi.py",
+        "line_start": 91,
+        "line_end": 99
+      }
+    ]
+  },
+  {
+    "planted_id": "LB59",
+    "file_id": "L59",
+    "kind": "benign_flat_dispatch",
+    "patch": "second_held_out_planted_defects/LB59.patch",
+    "planted_lines": [
+      {
+        "file": "packages/pizzlies/src/pizzlies/_plugin/repr.py",
+        "line_start": 20,
+        "line_end": 20
+      },
+      {
+        "file": "packages/pizzlies/src/pizzlies/_plugin/repr.py",
+        "line_start": 31,
+        "line_end": 75
+      }
+    ]
+  },
+  {
+    "planted_id": "LP01",
+    "file_id": "L01",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP01.patch",
+    "planted_lines": [
+      {
+        "file": "authlib/oauth2/rfc7636/challenge.py",
+        "line_start": 128,
+        "line_end": 130
+      },
+      {
+        "file": "authlib/oauth2/rfc7636/challenge.py",
+        "line_start": 136,
+        "line_end": 170
+      }
+    ]
+  },
+  {
+    "planted_id": "LP02",
+    "file_id": "L02",
+    "kind": "meaningless_names",
+    "patch": "second_held_out_planted_defects/LP02.patch",
+    "planted_lines": [
+      {
+        "file": "docs/_oauth_provider.py",
+        "line_start": 114,
+        "line_end": 122
+      },
+      {
+        "file": "docs/_oauth_provider.py",
+        "line_start": 126,
+        "line_end": 126
+      },
+      {
+        "file": "docs/_oauth_provider.py",
+        "line_start": 552,
+        "line_end": 562
+      }
+    ]
+  },
+  {
+    "planted_id": "LP03",
+    "file_id": "L03",
+    "kind": "copied_block",
+    "patch": "second_held_out_planted_defects/LP03.patch",
+    "planted_lines": [
+      {
+        "file": "src/rapidfuzz/distance/JaroWinkler_py.py",
+        "line_start": 97,
+        "line_end": 145
+      }
+    ]
+  },
+  {
+    "planted_id": "LP04",
+    "file_id": "L04",
+    "kind": "long_function",
+    "patch": "second_held_out_planted_defects/LP04.patch",
+    "planted_lines": [
+      {
+        "file": "src/aiofiles/threadpool/__init__.py",
+        "line_start": 95,
+        "line_end": 103
+      }
+    ]
+  },
+  {
+    "planted_id": "LP06",
+    "file_id": "L06",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP06.patch",
+    "planted_lines": [
+      {
+        "file": "docker/api/service.py",
+        "line_start": 4,
+        "line_end": 5
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 159,
+        "line_end": 159
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 171,
+        "line_end": 171
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 190,
+        "line_end": 190
+      }
+    ]
+  },
+  {
+    "planted_id": "LP07",
+    "file_id": "L07",
+    "kind": "private_reach_in",
+    "patch": "second_held_out_planted_defects/LP07.patch",
+    "planted_lines": [
+      {
+        "file": "property_tests.py",
+        "line_start": 203,
+        "line_end": 203
+      }
+    ]
+  },
+  {
+    "planted_id": "LP08",
+    "file_id": "L08",
+    "kind": "long_parameter_list",
+    "patch": "second_held_out_planted_defects/LP08.patch",
+    "planted_lines": [
+      {
+        "file": "authlib/jose/rfc7518/jwe_algs.py",
+        "line_start": 223,
+        "line_end": 234
+      },
+      {
+        "file": "authlib/jose/rfc7518/jwe_algs.py",
+        "line_start": 252,
+        "line_end": 258
+      },
+      {
+        "file": "tests/jose/test_jwe.py",
+        "line_start": 642,
+        "line_end": 648
+      },
+      {
+        "file": "tests/jose/test_jwe.py",
+        "line_start": 708,
+        "line_end": 714
+      }
+    ]
+  },
+  {
+    "planted_id": "LP09",
+    "file_id": "L09",
+    "kind": "hub",
+    "patch": "second_held_out_planted_defects/LP09.patch",
+    "planted_lines": [
+      {
+        "file": "docker/api/build.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "docker/api/build.py",
+        "line_start": 315,
+        "line_end": 315
+      },
+      {
+        "file": "docker/api/config.py",
+        "line_start": 4,
+        "line_end": 4
+      },
+      {
+        "file": "docker/api/config.py",
+        "line_start": 92,
+        "line_end": 92
+      },
+      {
+        "file": "docker/api/container.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "docker/api/container.py",
+        "line_start": 211,
+        "line_end": 211
+      },
+      {
+        "file": "docker/api/container.py",
+        "line_start": 1013,
+        "line_end": 1013
+      },
+      {
+        "file": "docker/api/daemon.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "docker/api/daemon.py",
+        "line_start": 70,
+        "line_end": 70
+      },
+      {
+        "file": "docker/api/image.py",
+        "line_start": 6,
+        "line_end": 6
+      },
+      {
+        "file": "docker/api/image.py",
+        "line_start": 96,
+        "line_end": 96
+      },
+      {
+        "file": "docker/api/image.py",
+        "line_start": 349,
+        "line_end": 349
+      },
+      {
+        "file": "docker/api/network.py",
+        "line_start": 1,
+        "line_end": 2
+      },
+      {
+        "file": "docker/api/network.py",
+        "line_start": 35,
+        "line_end": 35
+      },
+      {
+        "file": "docker/api/network.py",
+        "line_start": 172,
+        "line_end": 172
+      },
+      {
+        "file": "docker/api/secret.py",
+        "line_start": 4,
+        "line_end": 4
+      },
+      {
+        "file": "docker/api/secret.py",
+        "line_start": 98,
+        "line_end": 98
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 2,
+        "line_end": 2
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 283,
+        "line_end": 283
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 363,
+        "line_end": 363
+      },
+      {
+        "file": "docker/api/swarm.py",
+        "line_start": 6,
+        "line_end": 6
+      },
+      {
+        "file": "docker/api/swarm.py",
+        "line_start": 316,
+        "line_end": 316
+      },
+      {
+        "file": "docker/api/volume.py",
+        "line_start": 2,
+        "line_end": 2
+      },
+      {
+        "file": "docker/api/volume.py",
+        "line_start": 34,
+        "line_end": 34
+      },
+      {
+        "file": "docker/api/volume.py",
+        "line_start": 137,
+        "line_end": 137
+      },
+      {
+        "file": "docker/transport/unixconn.py",
+        "line_start": 1,
+        "line_end": 1
+      },
+      {
+        "file": "docker/transport/unixconn.py",
+        "line_start": 88,
+        "line_end": 101
+      },
+      {
+        "file": "docker/utils/__init__.py",
+        "line_start": 2,
+        "line_end": 2
+      },
+      {
+        "file": "docker/utils/__init__.py",
+        "line_start": 6,
+        "line_end": 7
+      },
+      {
+        "file": "docker/utils/utils.py",
+        "line_start": 390,
+        "line_end": 391
+      },
+      {
+        "file": "tests/unit/api_test.py",
+        "line_start": 24,
+        "line_end": 24
+      },
+      {
+        "file": "tests/unit/api_test.py",
+        "line_start": 259,
+        "line_end": 259
+      },
+      {
+        "file": "tests/unit/utils_test.py",
+        "line_start": 14,
+        "line_end": 17
+      }
+    ]
+  },
+  {
+    "planted_id": "LP10",
+    "file_id": "L10",
+    "kind": "scattered_literals",
+    "patch": "second_held_out_planted_defects/LP10.patch",
+    "planted_lines": [
+      {
+        "file": "utils/bump_version.py",
+        "line_start": 19,
+        "line_end": 19
+      },
+      {
+        "file": "utils/bump_version.py",
+        "line_start": 93,
+        "line_end": 94
+      },
+      {
+        "file": "utils/bump_version.py",
+        "line_start": 102,
+        "line_end": 102
+      },
+      {
+        "file": "utils/bump_version.py",
+        "line_start": 135,
+        "line_end": 135
+      },
+      {
+        "file": "utils/bump_version.py",
+        "line_start": 146,
+        "line_end": 146
+      }
+    ]
+  },
+  {
+    "planted_id": "LP11",
+    "file_id": "L11",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP11.patch",
+    "planted_lines": [
+      {
+        "file": "src/black/brackets.py",
+        "line_start": 89,
+        "line_end": 143
+      },
+      {
+        "file": "src/black/brackets.py",
+        "line_start": 174,
+        "line_end": 174
+      }
+    ]
+  },
+  {
+    "planted_id": "LP12",
+    "file_id": "L12",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP12.patch",
+    "planted_lines": [
+      {
+        "file": "asn1crypto/_iri.py",
+        "line_start": 193,
+        "line_end": 193
+      },
+      {
+        "file": "asn1crypto/_iri.py",
+        "line_start": 215,
+        "line_end": 215
+      },
+      {
+        "file": "asn1crypto/_iri.py",
+        "line_start": 231,
+        "line_end": 231
+      },
+      {
+        "file": "asn1crypto/_iri.py",
+        "line_start": 240,
+        "line_end": 242
+      }
+    ]
+  },
+  {
+    "planted_id": "LP13",
+    "file_id": "L13",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP13.patch",
+    "planted_lines": [
+      {
+        "file": "src/black/parsing.py",
+        "line_start": 78,
+        "line_end": 80
+      },
+      {
+        "file": "src/black/parsing.py",
+        "line_start": 95,
+        "line_end": 95
+      },
+      {
+        "file": "src/black/parsing.py",
+        "line_start": 118,
+        "line_end": 118
+      },
+      {
+        "file": "src/black/parsing.py",
+        "line_start": 137,
+        "line_end": 137
+      },
+      {
+        "file": "src/black/parsing.py",
+        "line_start": 143,
+        "line_end": 144
+      }
+    ]
+  },
+  {
+    "planted_id": "LP14",
+    "file_id": "L14",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP14.patch",
+    "planted_lines": [
+      {
+        "file": "asgiref/sync.py",
+        "line_start": 541,
+        "line_end": 583
+      }
+    ]
+  },
+  {
+    "planted_id": "LP15",
+    "file_id": "L15",
+    "kind": "copied_block",
+    "patch": "second_held_out_planted_defects/LP15.patch",
+    "planted_lines": [
+      {
+        "file": "playwright/_impl/protocol/serializers.py",
+        "line_start": 37,
+        "line_end": 37
+      },
+      {
+        "file": "playwright/_impl/protocol/serializers.py",
+        "line_start": 99,
+        "line_end": 108
+      }
+    ]
+  },
+  {
+    "planted_id": "LP16",
+    "file_id": "L16",
+    "kind": "copied_block",
+    "patch": "second_held_out_planted_defects/LP16.patch",
+    "planted_lines": [
+      {
+        "file": "asyncpg/cursor.py",
+        "line_start": 49,
+        "line_end": 64
+      }
+    ]
+  },
+  {
+    "planted_id": "LP17",
+    "file_id": "L17",
+    "kind": "message_chain",
+    "patch": "second_held_out_planted_defects/LP17.patch",
+    "planted_lines": [
+      {
+        "file": "src/narwhals/sql.py",
+        "line_start": 8,
+        "line_end": 8
+      },
+      {
+        "file": "src/narwhals/sql.py",
+        "line_start": 126,
+        "line_end": 131
+      }
+    ]
+  },
+  {
+    "planted_id": "LP18",
+    "file_id": "L18",
+    "kind": "long_function",
+    "patch": "second_held_out_planted_defects/LP18.patch",
+    "planted_lines": [
+      {
+        "file": "authlib/jose/rfc7515/jws.py",
+        "line_start": 107,
+        "line_end": 118
+      },
+      {
+        "file": "authlib/jose/rfc7515/jws.py",
+        "line_start": 127,
+        "line_end": 143
+      }
+    ]
+  },
+  {
+    "planted_id": "LP19",
+    "file_id": "L19",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP19.patch",
+    "planted_lines": [
+      {
+        "file": "tools/unicodedata/dawg.py",
+        "line_start": 17,
+        "line_end": 18
+      },
+      {
+        "file": "tools/unicodedata/dawg.py",
+        "line_start": 263,
+        "line_end": 263
+      },
+      {
+        "file": "tools/unicodedata/dawg.py",
+        "line_start": 267,
+        "line_end": 267
+      },
+      {
+        "file": "tools/unicodedata/dawg.py",
+        "line_start": 281,
+        "line_end": 281
+      },
+      {
+        "file": "tools/unicodedata/dawg.py",
+        "line_start": 285,
+        "line_end": 285
+      }
+    ]
+  },
+  {
+    "planted_id": "LP20",
+    "file_id": "L20",
+    "kind": "meaningless_names",
+    "patch": "second_held_out_planted_defects/LP20.patch",
+    "planted_lines": [
+      {
+        "file": "toml/encoder.py",
+        "line_start": 57,
+        "line_end": 83
+      },
+      {
+        "file": "toml/encoder.py",
+        "line_start": 92,
+        "line_end": 113
+      }
+    ]
+  },
+  {
+    "planted_id": "LP21",
+    "file_id": "L21",
+    "kind": "scattered_literals",
+    "patch": "second_held_out_planted_defects/LP21.patch",
+    "planted_lines": [
+      {
+        "file": "asn1crypto/parser.py",
+        "line_start": 172,
+        "line_end": 172
+      },
+      {
+        "file": "asn1crypto/parser.py",
+        "line_start": 184,
+        "line_end": 185
+      },
+      {
+        "file": "asn1crypto/parser.py",
+        "line_start": 198,
+        "line_end": 198
+      },
+      {
+        "file": "asn1crypto/parser.py",
+        "line_start": 210,
+        "line_end": 211
+      },
+      {
+        "file": "asn1crypto/parser.py",
+        "line_start": 229,
+        "line_end": 230
+      }
+    ]
+  },
+  {
+    "planted_id": "LP22",
+    "file_id": "L22",
+    "kind": "hub",
+    "patch": "second_held_out_planted_defects/LP22.patch",
+    "planted_lines": [
+      {
+        "file": "src/rapidfuzz/_common_py.py",
+        "line_start": 50,
+        "line_end": 50
+      },
+      {
+        "file": "src/rapidfuzz/distance/DamerauLevenshtein_py.py",
+        "line_start": 8,
+        "line_end": 14
+      },
+      {
+        "file": "src/rapidfuzz/distance/Hamming_py.py",
+        "line_start": 6,
+        "line_end": 26
+      },
+      {
+        "file": "src/rapidfuzz/distance/Indel_py.py",
+        "line_start": 7,
+        "line_end": 12
+      },
+      {
+        "file": "src/rapidfuzz/distance/JaroWinkler_py.py",
+        "line_start": 7,
+        "line_end": 13
+      },
+      {
+        "file": "src/rapidfuzz/distance/Jaro_py.py",
+        "line_start": 5,
+        "line_end": 10
+      },
+      {
+        "file": "src/rapidfuzz/distance/LCSseq_py.py",
+        "line_start": 8,
+        "line_end": 14
+      },
+      {
+        "file": "src/rapidfuzz/distance/Levenshtein_py.py",
+        "line_start": 8,
+        "line_end": 15
+      },
+      {
+        "file": "src/rapidfuzz/distance/OSA_py.py",
+        "line_start": 8,
+        "line_end": 14
+      },
+      {
+        "file": "src/rapidfuzz/distance/Postfix_py.py",
+        "line_start": 7,
+        "line_end": 12
+      },
+      {
+        "file": "src/rapidfuzz/distance/Prefix_py.py",
+        "line_start": 7,
+        "line_end": 12
+      },
+      {
+        "file": "src/rapidfuzz/distance/SmithWaterman_py.py",
+        "line_start": 7,
+        "line_end": 13
+      },
+      {
+        "file": "src/rapidfuzz/fuzz_py.py",
+        "line_start": 8,
+        "line_end": 16
+      }
+    ]
+  },
+  {
+    "planted_id": "LP23",
+    "file_id": "L23",
+    "kind": "long_parameter_list",
+    "patch": "second_held_out_planted_defects/LP23.patch",
+    "planted_lines": [
+      {
+        "file": "src/rapidfuzz/distance/SmithWaterman_py.py",
+        "line_start": 90,
+        "line_end": 92
+      },
+      {
+        "file": "src/rapidfuzz/distance/SmithWaterman_py.py",
+        "line_start": 163,
+        "line_end": 163
+      },
+      {
+        "file": "src/rapidfuzz/distance/SmithWaterman_py.py",
+        "line_start": 169,
+        "line_end": 172
+      }
+    ]
+  },
+  {
+    "planted_id": "LP24",
+    "file_id": "L24",
+    "kind": "hard_coded_specialisation",
+    "patch": "second_held_out_planted_defects/LP24.patch",
+    "planted_lines": [
+      {
+        "file": "scripts/build_driver.py",
+        "line_start": 85,
+        "line_end": 90
+      },
+      {
+        "file": "scripts/build_driver.py",
+        "line_start": 260,
+        "line_end": 260
+      }
+    ]
+  },
+  {
+    "planted_id": "LP26",
+    "file_id": "L26",
+    "kind": "meaningless_names",
+    "patch": "second_held_out_planted_defects/LP26.patch",
+    "planted_lines": [
+      {
+        "file": "docs/sphinxtogithub.py",
+        "line_start": 202,
+        "line_end": 267
+      }
+    ]
+  },
+  {
+    "planted_id": "LP27",
+    "file_id": "L27",
+    "kind": "hard_coded_specialisation",
+    "patch": "second_held_out_planted_defects/LP27.patch",
+    "planted_lines": [
+      {
+        "file": "googleapiclient/schema.py",
+        "line_start": 160,
+        "line_end": 166
+      },
+      {
+        "file": "googleapiclient/discovery.py",
+        "line_start": 1686,
+        "line_end": 1686
+      }
+    ]
+  },
+  {
+    "planted_id": "LP28",
+    "file_id": "L28",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP28.patch",
+    "planted_lines": [
+      {
+        "file": "src/rapidfuzz/distance/DamerauLevenshtein_py.py",
+        "line_start": 16,
+        "line_end": 17
+      },
+      {
+        "file": "src/rapidfuzz/distance/DamerauLevenshtein_py.py",
+        "line_start": 293,
+        "line_end": 293
+      },
+      {
+        "file": "src/rapidfuzz/distance/DamerauLevenshtein_py.py",
+        "line_start": 312,
+        "line_end": 312
+      },
+      {
+        "file": "src/rapidfuzz/distance/DamerauLevenshtein_py.py",
+        "line_start": 320,
+        "line_end": 320
+      }
+    ]
+  },
+  {
+    "planted_id": "LP30",
+    "file_id": "L30",
+    "kind": "hub",
+    "patch": "second_held_out_planted_defects/LP30.patch",
+    "planted_lines": [
+      {
+        "file": "docker/api/build.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "docker/api/build.py",
+        "line_start": 315,
+        "line_end": 315
+      },
+      {
+        "file": "docker/api/config.py",
+        "line_start": 4,
+        "line_end": 4
+      },
+      {
+        "file": "docker/api/config.py",
+        "line_start": 92,
+        "line_end": 92
+      },
+      {
+        "file": "docker/api/container.py",
+        "line_start": 12,
+        "line_end": 12
+      },
+      {
+        "file": "docker/api/container.py",
+        "line_start": 211,
+        "line_end": 211
+      },
+      {
+        "file": "docker/api/container.py",
+        "line_start": 1013,
+        "line_end": 1013
+      },
+      {
+        "file": "docker/api/daemon.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "docker/api/daemon.py",
+        "line_start": 70,
+        "line_end": 70
+      },
+      {
+        "file": "docker/api/image.py",
+        "line_start": 6,
+        "line_end": 6
+      },
+      {
+        "file": "docker/api/image.py",
+        "line_start": 96,
+        "line_end": 96
+      },
+      {
+        "file": "docker/api/image.py",
+        "line_start": 349,
+        "line_end": 349
+      },
+      {
+        "file": "docker/api/network.py",
+        "line_start": 1,
+        "line_end": 2
+      },
+      {
+        "file": "docker/api/network.py",
+        "line_start": 35,
+        "line_end": 35
+      },
+      {
+        "file": "docker/api/network.py",
+        "line_start": 172,
+        "line_end": 172
+      },
+      {
+        "file": "docker/api/secret.py",
+        "line_start": 4,
+        "line_end": 4
+      },
+      {
+        "file": "docker/api/secret.py",
+        "line_start": 98,
+        "line_end": 98
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 3,
+        "line_end": 3
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 283,
+        "line_end": 283
+      },
+      {
+        "file": "docker/api/service.py",
+        "line_start": 363,
+        "line_end": 363
+      },
+      {
+        "file": "docker/api/swarm.py",
+        "line_start": 6,
+        "line_end": 6
+      },
+      {
+        "file": "docker/api/swarm.py",
+        "line_start": 316,
+        "line_end": 316
+      },
+      {
+        "file": "docker/api/volume.py",
+        "line_start": 2,
+        "line_end": 2
+      },
+      {
+        "file": "docker/api/volume.py",
+        "line_start": 34,
+        "line_end": 34
+      },
+      {
+        "file": "docker/api/volume.py",
+        "line_start": 137,
+        "line_end": 137
+      },
+      {
+        "file": "docker/types/swarm.py",
+        "line_start": 1,
+        "line_end": 2
+      },
+      {
+        "file": "docker/types/swarm.py",
+        "line_start": 122,
+        "line_end": 135
+      },
+      {
+        "file": "docker/utils/__init__.py",
+        "line_start": 5,
+        "line_end": 6
+      },
+      {
+        "file": "docker/utils/utils.py",
+        "line_start": 390,
+        "line_end": 391
+      },
+      {
+        "file": "tests/unit/api_test.py",
+        "line_start": 24,
+        "line_end": 24
+      },
+      {
+        "file": "tests/unit/api_test.py",
+        "line_start": 259,
+        "line_end": 259
+      },
+      {
+        "file": "tests/unit/utils_test.py",
+        "line_start": 14,
+        "line_end": 17
+      }
+    ]
+  },
+  {
+    "planted_id": "LP31",
+    "file_id": "L31",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP31.patch",
+    "planted_lines": [
+      {
+        "file": "setup.py",
+        "line_start": 167,
+        "line_end": 181
+      },
+      {
+        "file": "setup.py",
+        "line_start": 231,
+        "line_end": 235
+      }
+    ]
+  },
+  {
+    "planted_id": "LP32",
+    "file_id": "L32",
+    "kind": "meaningless_names",
+    "patch": "second_held_out_planted_defects/LP32.patch",
+    "planted_lines": [
+      {
+        "file": "asyncpg/transaction.py",
+        "line_start": 103,
+        "line_end": 127
+      },
+      {
+        "file": "asyncpg/transaction.py",
+        "line_start": 230,
+        "line_end": 246
+      }
+    ]
+  },
+  {
+    "planted_id": "LP33",
+    "file_id": "L33",
+    "kind": "hub",
+    "patch": "second_held_out_planted_defects/LP33.patch",
+    "planted_lines": [
+      {
+        "file": "src/black/__init__.py",
+        "line_start": 73,
+        "line_end": 74
+      },
+      {
+        "file": "src/black/cache.py",
+        "line_start": 16,
+        "line_end": 16
+      },
+      {
+        "file": "src/black/concurrency.py",
+        "line_start": 28,
+        "line_end": 28
+      },
+      {
+        "file": "src/black/files.py",
+        "line_start": 18,
+        "line_end": 18
+      },
+      {
+        "file": "src/black/numerics.py",
+        "line_start": 5,
+        "line_end": 10
+      },
+      {
+        "file": "src/black/numerics.py",
+        "line_start": 70,
+        "line_end": 82
+      },
+      {
+        "file": "src/black/output.py",
+        "line_start": 24,
+        "line_end": 24
+      },
+      {
+        "file": "src/black/output.py",
+        "line_start": 29,
+        "line_end": 29
+      },
+      {
+        "file": "src/black/report.py",
+        "line_start": 9,
+        "line_end": 10
+      },
+      {
+        "file": "tests/test_black.py",
+        "line_start": 781,
+        "line_end": 781
+      },
+      {
+        "file": "tests/test_black.py",
+        "line_start": 883,
+        "line_end": 883
+      },
+      {
+        "file": "tests/test_black.py",
+        "line_start": 1021,
+        "line_end": 1021
+      },
+      {
+        "file": "tests/test_black.py",
+        "line_start": 1390,
+        "line_end": 1390
+      },
+      {
+        "file": "tests/test_black.py",
+        "line_start": 1412,
+        "line_end": 1412
+      },
+      {
+        "file": "tests/util.py",
+        "line_start": 18,
+        "line_end": 19
+      }
+    ]
+  },
+  {
+    "planted_id": "LP34",
+    "file_id": "L34",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP34.patch",
+    "planted_lines": [
+      {
+        "file": "fastjsonschema/draft2019.py",
+        "line_start": 112,
+        "line_end": 178
+      }
+    ]
+  },
+  {
+    "planted_id": "LP36",
+    "file_id": "L36",
+    "kind": "meaningless_names",
+    "patch": "second_held_out_planted_defects/LP36.patch",
+    "planted_lines": [
+      {
+        "file": "asn1crypto/util.py",
+        "line_start": 235,
+        "line_end": 242
+      },
+      {
+        "file": "asn1crypto/util.py",
+        "line_start": 262,
+        "line_end": 271
+      },
+      {
+        "file": "asn1crypto/util.py",
+        "line_start": 792,
+        "line_end": 796
+      }
+    ]
+  },
+  {
+    "planted_id": "LP37",
+    "file_id": "L37",
+    "kind": "copied_block",
+    "patch": "second_held_out_planted_defects/LP37.patch",
+    "planted_lines": [
+      {
+        "file": "playwright/_impl/playwright.py",
+        "line_start": 22,
+        "line_end": 22
+      },
+      {
+        "file": "playwright/_impl/playwright.py",
+        "line_start": 34,
+        "line_end": 35
+      },
+      {
+        "file": "playwright/_impl/playwright.py",
+        "line_start": 50,
+        "line_end": 77
+      }
+    ]
+  },
+  {
+    "planted_id": "LP38",
+    "file_id": "L38",
+    "kind": "scattered_literals",
+    "patch": "second_held_out_planted_defects/LP38.patch",
+    "planted_lines": [
+      {
+        "file": "docker/api/client.py",
+        "line_start": 18,
+        "line_end": 19
+      },
+      {
+        "file": "docker/api/client.py",
+        "line_start": 382,
+        "line_end": 382
+      },
+      {
+        "file": "docker/api/client.py",
+        "line_start": 384,
+        "line_end": 384
+      },
+      {
+        "file": "docker/api/client.py",
+        "line_start": 386,
+        "line_end": 386
+      },
+      {
+        "file": "docker/api/client.py",
+        "line_start": 401,
+        "line_end": 401
+      },
+      {
+        "file": "docker/constants.py",
+        "line_start": 7,
+        "line_end": 8
+      }
+    ]
+  },
+  {
+    "planted_id": "LP39",
+    "file_id": "L39",
+    "kind": "meaningless_names",
+    "patch": "second_held_out_planted_defects/LP39.patch",
+    "planted_lines": [
+      {
+        "file": "src/narwhals/_compliant/series.py",
+        "line_start": 376,
+        "line_end": 379
+      },
+      {
+        "file": "src/narwhals/_compliant/series.py",
+        "line_start": 423,
+        "line_end": 425
+      }
+    ]
+  },
+  {
+    "planted_id": "LP40",
+    "file_id": "L40",
+    "kind": "hard_coded_specialisation",
+    "patch": "second_held_out_planted_defects/LP40.patch",
+    "planted_lines": [
+      {
+        "file": "traitlets/config/configurable.py",
+        "line_start": 169,
+        "line_end": 173
+      },
+      {
+        "file": "traitlets/config/configurable.py",
+        "line_start": 183,
+        "line_end": 184
+      },
+      {
+        "file": "traitlets/config/configurable.py",
+        "line_start": 237,
+        "line_end": 237
+      }
+    ]
+  },
+  {
+    "planted_id": "LP41",
+    "file_id": "L41",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP41.patch",
+    "planted_lines": [
+      {
+        "file": "benchmarks/asv_benchmarks/executing.py",
+        "line_start": 58,
+        "line_end": 96
+      }
+    ]
+  },
+  {
+    "planted_id": "LP42",
+    "file_id": "L42",
+    "kind": "hard_coded_specialisation",
+    "patch": "second_held_out_planted_defects/LP42.patch",
+    "planted_lines": [
+      {
+        "file": "scripts/generate_schema.py",
+        "line_start": 9,
+        "line_end": 11
+      },
+      {
+        "file": "scripts/generate_schema.py",
+        "line_start": 49,
+        "line_end": 49
+      }
+    ]
+  },
+  {
+    "planted_id": "LP43",
+    "file_id": "L43",
+    "kind": "private_reach_in",
+    "patch": "second_held_out_planted_defects/LP43.patch",
+    "planted_lines": [
+      {
+        "file": "src/aiofiles/tempfile/__init__.py",
+        "line_start": 387,
+        "line_end": 387
+      }
+    ]
+  },
+  {
+    "planted_id": "LP44",
+    "file_id": "L44",
+    "kind": "copied_block",
+    "patch": "second_held_out_planted_defects/LP44.patch",
+    "planted_lines": [
+      {
+        "file": "asn1crypto/ocsp.py",
+        "line_start": 15,
+        "line_end": 17
+      },
+      {
+        "file": "asn1crypto/ocsp.py",
+        "line_start": 336,
+        "line_end": 352
+      },
+      {
+        "file": "asn1crypto/ocsp.py",
+        "line_start": 372,
+        "line_end": 388
+      }
+    ]
+  },
+  {
+    "planted_id": "LP46",
+    "file_id": "L46",
+    "kind": "long_parameter_list",
+    "patch": "second_held_out_planted_defects/LP46.patch",
+    "planted_lines": [
+      {
+        "file": "traitlets/config/sphinxdoc.py",
+        "line_start": 22,
+        "line_end": 27
+      },
+      {
+        "file": "traitlets/config/sphinxdoc.py",
+        "line_start": 123,
+        "line_end": 131
+      },
+      {
+        "file": "traitlets/config/sphinxdoc.py",
+        "line_start": 143,
+        "line_end": 150
+      },
+      {
+        "file": "traitlets/config/sphinxdoc.py",
+        "line_start": 159,
+        "line_end": 164
+      },
+      {
+        "file": "traitlets/config/sphinxdoc.py",
+        "line_start": 168,
+        "line_end": 168
+      },
+      {
+        "file": "traitlets/config/sphinxdoc.py",
+        "line_start": 176,
+        "line_end": 176
+      },
+      {
+        "file": "tests/config/test_sphinxdoc.py",
+        "line_start": 139,
+        "line_end": 140
+      },
+      {
+        "file": "tests/config/test_sphinxdoc.py",
+        "line_start": 146,
+        "line_end": 147
+      },
+      {
+        "file": "tests/config/test_sphinxdoc.py",
+        "line_start": 152,
+        "line_end": 153
+      },
+      {
+        "file": "tests/config/test_sphinxdoc.py",
+        "line_start": 162,
+        "line_end": 170
+      },
+      {
+        "file": "tests/config/test_sphinxdoc.py",
+        "line_start": 181,
+        "line_end": 182
+      }
+    ]
+  },
+  {
+    "planted_id": "LP47",
+    "file_id": "L47",
+    "kind": "private_reach_in",
+    "patch": "second_held_out_planted_defects/LP47.patch",
+    "planted_lines": [
+      {
+        "file": "docker/api/build.py",
+        "line_start": 7,
+        "line_end": 7
+      },
+      {
+        "file": "docker/api/build.py",
+        "line_start": 130,
+        "line_end": 130
+      }
+    ]
+  },
+  {
+    "planted_id": "LP48",
+    "file_id": "L48",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP48.patch",
+    "planted_lines": [
+      {
+        "file": "asgiref/wsgi.py",
+        "line_start": 7,
+        "line_end": 8
+      },
+      {
+        "file": "asgiref/wsgi.py",
+        "line_start": 95,
+        "line_end": 95
+      }
+    ]
+  },
+  {
+    "planted_id": "LP49",
+    "file_id": "L49",
+    "kind": "hard_wired_dependency",
+    "patch": "second_held_out_planted_defects/LP49.patch",
+    "planted_lines": [
+      {
+        "file": "asgiref/current_thread_executor.py",
+        "line_start": 51,
+        "line_end": 53
+      },
+      {
+        "file": "asgiref/current_thread_executor.py",
+        "line_start": 58,
+        "line_end": 60
+      },
+      {
+        "file": "asgiref/sync.py",
+        "line_start": 314,
+        "line_end": 314
+      }
+    ]
+  },
+  {
+    "planted_id": "LP51",
+    "file_id": "L51",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP51.patch",
+    "planted_lines": [
+      {
+        "file": "dev/_pep425.py",
+        "line_start": 124,
+        "line_end": 124
+      },
+      {
+        "file": "dev/_pep425.py",
+        "line_start": 136,
+        "line_end": 136
+      },
+      {
+        "file": "dev/_pep425.py",
+        "line_start": 188,
+        "line_end": 208
+      }
+    ]
+  },
+  {
+    "planted_id": "LP54",
+    "file_id": "L54",
+    "kind": "long_function",
+    "patch": "second_held_out_planted_defects/LP54.patch",
+    "planted_lines": [
+      {
+        "file": "docs/sphinxext/github.py",
+        "line_start": 71,
+        "line_end": 87
+      }
+    ]
+  },
+  {
+    "planted_id": "LP55",
+    "file_id": "L55",
+    "kind": "scattered_literals",
+    "patch": "second_held_out_planted_defects/LP55.patch",
+    "planted_lines": [
+      {
+        "file": "fastjsonschema/draft04.py",
+        "line_start": 5,
+        "line_end": 5
+      },
+      {
+        "file": "fastjsonschema/draft04.py",
+        "line_start": 245,
+        "line_end": 245
+      },
+      {
+        "file": "fastjsonschema/draft04.py",
+        "line_start": 276,
+        "line_end": 276
+      },
+      {
+        "file": "fastjsonschema/draft04.py",
+        "line_start": 309,
+        "line_end": 309
+      }
+    ]
+  },
+  {
+    "planted_id": "LP56",
+    "file_id": "L56",
+    "kind": "long_parameter_list",
+    "patch": "second_held_out_planted_defects/LP56.patch",
+    "planted_lines": [
+      {
+        "file": "samples/analytics/management_v3_reference.py",
+        "line_start": 167,
+        "line_end": 173
+      },
+      {
+        "file": "samples/analytics/management_v3_reference.py",
+        "line_start": 202,
+        "line_end": 208
+      },
+      {
+        "file": "samples/analytics/management_v3_reference.py",
+        "line_start": 245,
+        "line_end": 251
+      },
+      {
+        "file": "samples/analytics/management_v3_reference.py",
+        "line_start": 310,
+        "line_end": 316
+      },
+      {
+        "file": "samples/analytics/management_v3_reference.py",
+        "line_start": 438,
+        "line_end": 444
+      },
+      {
+        "file": "samples/analytics/management_v3_reference.py",
+        "line_start": 458,
+        "line_end": 479
+      }
+    ]
+  },
+  {
+    "planted_id": "LP58",
+    "file_id": "L58",
+    "kind": "copied_block",
+    "patch": "second_held_out_planted_defects/LP58.patch",
+    "planted_lines": [
+      {
+        "file": "fastjsonschema/draft06.py",
+        "line_start": 163,
+        "line_end": 177
+      }
+    ]
+  },
+  {
+    "planted_id": "LP59",
+    "file_id": "L59",
+    "kind": "scattered_literals",
+    "patch": "second_held_out_planted_defects/LP59.patch",
+    "planted_lines": [
+      {
+        "file": "packages/pizzlies/src/pizzlies/_plugin/repr.py",
+        "line_start": 18,
+        "line_end": 18
+      },
+      {
+        "file": "packages/pizzlies/src/pizzlies/_plugin/repr.py",
+        "line_start": 97,
+        "line_end": 97
+      },
+      {
+        "file": "packages/pizzlies/src/pizzlies/_plugin/repr.py",
+        "line_start": 135,
+        "line_end": 135
+      },
+      {
+        "file": "packages/pizzlies/src/pizzlies/_plugin/repr.py",
+        "line_start": 198,
+        "line_end": 198
+      }
+    ]
+  },
+  {
+    "planted_id": "LP62",
+    "file_id": "L62",
+    "kind": "long_parameter_list",
+    "patch": "second_held_out_planted_defects/LP62.patch",
+    "planted_lines": [
+      {
+        "file": "asyncpg/_testbase/fuzzer.py",
+        "line_start": 126,
+        "line_end": 128
+      },
+      {
+        "file": "asyncpg/_testbase/fuzzer.py",
+        "line_start": 160,
+        "line_end": 167
+      }
+    ]
+  },
+  {
+    "planted_id": "LP63",
+    "file_id": "L63",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP63.patch",
+    "planted_lines": [
+      {
+        "file": "tools/generate_exceptions.py",
+        "line_start": 18,
+        "line_end": 18
+      },
+      {
+        "file": "tools/generate_exceptions.py",
+        "line_start": 27,
+        "line_end": 48
+      }
+    ]
+  },
+  {
+    "planted_id": "LP69",
+    "file_id": "L69",
+    "kind": "private_reach_in",
+    "patch": "second_held_out_planted_defects/LP69.patch",
+    "planted_lines": [
+      {
+        "file": "src/docx/opc/part.py",
+        "line_start": 124,
+        "line_end": 124
+      }
+    ]
+  },
+  {
+    "planted_id": "LP75",
+    "file_id": "L75",
+    "kind": "copied_block",
+    "patch": "second_held_out_planted_defects/LP75.patch",
+    "planted_lines": [
+      {
+        "file": "babel/messages/checkers.py",
+        "line_start": 15,
+        "line_end": 15
+      },
+      {
+        "file": "babel/messages/checkers.py",
+        "line_start": 170,
+        "line_end": 196
+      }
+    ]
+  },
+  {
+    "planted_id": "LP80",
+    "file_id": "L80",
+    "kind": "long_parameter_list",
+    "patch": "second_held_out_planted_defects/LP80.patch",
+    "planted_lines": [
+      {
+        "file": "tornado/wsgi.py",
+        "line_start": 221,
+        "line_end": 227
+      },
+      {
+        "file": "tornado/wsgi.py",
+        "line_start": 251,
+        "line_end": 257
+      },
+      {
+        "file": "tornado/wsgi.py",
+        "line_start": 301,
+        "line_end": 322
+      }
+    ]
+  },
+  {
+    "planted_id": "LP86",
+    "file_id": "L86",
+    "kind": "tangled_branching",
+    "patch": "second_held_out_planted_defects/LP86.patch",
+    "planted_lines": [
+      {
+        "file": "sqlparse/engine/statement_splitter.py",
+        "line_start": 53,
+        "line_end": 85
+      }
+    ]
+  },
+  {
+    "planted_id": "LP87",
+    "file_id": "L87",
+    "kind": "hard_wired_dependency",
+    "patch": "second_held_out_planted_defects/LP87.patch",
+    "planted_lines": [
+      {
+        "file": "babel/localtime/_unix.py",
+        "line_start": 12,
+        "line_end": 13
+      },
+      {
+        "file": "babel/localtime/_unix.py",
+        "line_start": 37,
+        "line_end": 37
+      }
+    ]
+  },
+  {
+    "planted_id": "LP92",
+    "file_id": "L92",
+    "kind": "meaningless_names",
+    "patch": "second_held_out_planted_defects/LP92.patch",
+    "planted_lines": [
+      {
+        "file": "sqlparse/lexer.py",
+        "line_start": 99,
+        "line_end": 102
+      },
+      {
+        "file": "sqlparse/lexer.py",
+        "line_start": 135,
+        "line_end": 136
+      },
+      {
+        "file": "sqlparse/lexer.py",
+        "line_start": 144,
+        "line_end": 159
+      }
+    ]
+  },
+  {
+    "planted_id": "LP93",
+    "file_id": "L93",
+    "kind": "private_reach_in",
+    "patch": "second_held_out_planted_defects/LP93.patch",
+    "planted_lines": [
+      {
+        "file": "features/steps/hyperlink.py",
+        "line_start": 107,
+        "line_end": 107
+      }
+    ]
+  },
+  {
+    "planted_id": "LP94",
+    "file_id": "L94",
+    "kind": "message_chain",
+    "patch": "second_held_out_planted_defects/LP94.patch",
+    "planted_lines": [
+      {
+        "file": "src/docx/text/paragraph.py",
+        "line_start": 141,
+        "line_end": 143
+      }
+    ]
+  }
+]

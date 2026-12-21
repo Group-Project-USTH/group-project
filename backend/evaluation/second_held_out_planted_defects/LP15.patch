@@ -1,0 +1,30 @@
+diff --git a/playwright/_impl/protocol/serializers.py b/playwright/_impl/protocol/serializers.py
+index 71d6a77..fa47005 100644
+--- a/playwright/_impl/protocol/serializers.py
++++ b/playwright/_impl/protocol/serializers.py
+@@ -35,7 +35,6 @@ from playwright._impl.errors import Error
+ from playwright._impl.isomorphic.string_utils import (
+     escape_regex_flags,
+     js_string,
+-    parse_regex_flags,
+ )
+ from playwright._impl.utils.map import Map
+ 
+@@ -97,8 +96,16 @@ def _inner_parse_serialized_value(
+         error._stack = value["e"]["s"]
+         return error
+     if "r" in value:
++        flags = value["r"]["f"]
++        result = 0
++        if "i" in flags:
++            result |= re.IGNORECASE
++        if "s" in flags:
++            result |= re.DOTALL
++        if "m" in flags:
++            result |= re.MULTILINE
+         try:
+-            return re.compile(value["r"]["p"], parse_regex_flags(value["r"]["f"]))
++            return re.compile(value["r"]["p"], result)
+         except re.error:
+             # JavaScript-only syntax, e.g. /(?<name>x)/, has no re equivalent.
+             return value

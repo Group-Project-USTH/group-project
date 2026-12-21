@@ -1,0 +1,66 @@
+diff --git a/asgiref/wsgi.py b/asgiref/wsgi.py
+index f4a293d..533f04c 100644
+--- a/asgiref/wsgi.py
++++ b/asgiref/wsgi.py
+@@ -5,6 +5,31 @@ from tempfile import SpooledTemporaryFile
+ from asgiref.sync import AsyncToSync, sync_to_async
+ 
+ 
++def _base_environ(
++    request_method,
++    script_name,
++    path_info,
++    query_string,
++    server_protocol,
++    url_scheme,
++    wsgi_input,
++):
++    return {
++        "REQUEST_METHOD": request_method,
++        "SCRIPT_NAME": script_name,
++        "PATH_INFO": path_info,
++        "QUERY_STRING": query_string,
++        "SERVER_PROTOCOL": server_protocol,
++        "wsgi.version": (1, 0),
++        "wsgi.url_scheme": url_scheme,
++        "wsgi.input": wsgi_input,
++        "wsgi.errors": sys.stderr,
++        "wsgi.multithread": True,
++        "wsgi.multiprocess": True,
++        "wsgi.run_once": False,
++    }
++
++
+ class WsgiToAsgi:
+     """
+     Wraps a WSGI application to make it into an ASGI application.
+@@ -63,20 +88,15 @@ class WsgiToAsgiInstance:
+         path_info = scope["path"].encode("utf8").decode("latin1")
+         if path_info.startswith(script_name):
+             path_info = path_info[len(script_name) :]
+-        environ = {
+-            "REQUEST_METHOD": scope["method"],
+-            "SCRIPT_NAME": script_name,
+-            "PATH_INFO": path_info,
+-            "QUERY_STRING": scope["query_string"].decode("ascii"),
+-            "SERVER_PROTOCOL": "HTTP/%s" % scope["http_version"],
+-            "wsgi.version": (1, 0),
+-            "wsgi.url_scheme": scope.get("scheme", "http"),
+-            "wsgi.input": body,
+-            "wsgi.errors": sys.stderr,
+-            "wsgi.multithread": True,
+-            "wsgi.multiprocess": True,
+-            "wsgi.run_once": False,
+-        }
++        environ = _base_environ(
++            request_method=scope["method"],
++            script_name=script_name,
++            path_info=path_info,
++            query_string=scope["query_string"].decode("ascii"),
++            server_protocol="HTTP/%s" % scope["http_version"],
++            url_scheme=scope.get("scheme", "http"),
++            wsgi_input=body,
++        )
+         # Get server name and port - required in WSGI, not in ASGI
+         server = scope.get("server")
+         if server is not None:

@@ -1,0 +1,20 @@
+diff --git a/src/aiofiles/threadpool/__init__.py b/src/aiofiles/threadpool/__init__.py
+index 8054034..13b21ff 100644
+--- a/src/aiofiles/threadpool/__init__.py
++++ b/src/aiofiles/threadpool/__init__.py
+@@ -92,6 +92,15 @@ async def _open(
+     )
+     f = await loop.run_in_executor(executor, cb)
+ 
++    if isinstance(f, (BufferedReader, BufferedRandom)):
++        return AsyncBufferedReader(f, loop=loop, executor=executor)
++    if isinstance(f, FileIO):
++        return AsyncFileIO(f, loop=loop, executor=executor)
++    if isinstance(f, TextIOBase):
++        return AsyncTextIOWrapper(f, loop=loop, executor=executor)
++    if isinstance(f, (BufferedWriter, BufferedIOBase)):
++        return AsyncBufferedIOBase(f, loop=loop, executor=executor)
++
+     return wrap(f, loop=loop, executor=executor)
+ 
+ 

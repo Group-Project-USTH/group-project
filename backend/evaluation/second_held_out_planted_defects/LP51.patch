@@ -1,0 +1,57 @@
+diff --git a/dev/_pep425.py b/dev/_pep425.py
+index a1f8464..cb4dfed 100644
+--- a/dev/_pep425.py
++++ b/dev/_pep425.py
+@@ -121,6 +121,9 @@ def _pep425_get_abi():
+     return '%s%s%s' % (impl, ''.join(map(str_cls, _pep425_version())), suffix)
+ 
+ 
++_tags = []
++
++
+ def _pep425tags():
+     """
+     :return:
+@@ -130,7 +133,7 @@ def _pep425tags():
+          [2] arch tag - linux_x86_64, macosx_10_10_x85_64, etc
+     """
+ 
+-    tags = []
++    del _tags[:]
+ 
+     versions = []
+     version_info = _pep425_version()
+@@ -182,24 +185,24 @@ def _pep425tags():
+ 
+     for abi in abis:
+         for arch in arches:
+-            tags.append(('%s%s' % (impl, versions[0]), abi, arch))
++            _tags.append(('%s%s' % (impl, versions[0]), abi, arch))
+ 
+     if abi3:
+         for version in versions[1:]:
+             for arch in arches:
+-                tags.append(('%s%s' % (impl, version), 'abi3', arch))
++                _tags.append(('%s%s' % (impl, version), 'abi3', arch))
+ 
+     for arch in arches:
+-        tags.append(('py%s' % (versions[0][0]), 'none', arch))
++        _tags.append(('py%s' % (versions[0][0]), 'none', arch))
+ 
+-    tags.append(('%s%s' % (impl, versions[0]), 'none', 'any'))
+-    tags.append(('%s%s' % (impl, versions[0][0]), 'none', 'any'))
++    _tags.append(('%s%s' % (impl, versions[0]), 'none', 'any'))
++    _tags.append(('%s%s' % (impl, versions[0][0]), 'none', 'any'))
+ 
+     for i, version in enumerate(versions):
+-        tags.append(('py%s' % (version,), 'none', 'any'))
++        _tags.append(('py%s' % (version,), 'none', 'any'))
+         if i == 0:
+-            tags.append(('py%s' % (version[0]), 'none', 'any'))
++            _tags.append(('py%s' % (version[0]), 'none', 'any'))
+ 
+-    tags.append(('py2.py3', 'none', 'any'))
++    _tags.append(('py2.py3', 'none', 'any'))
+ 
+-    return tags
++    return _tags

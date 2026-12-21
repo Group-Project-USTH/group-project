@@ -1,0 +1,32 @@
+diff --git a/fastjsonschema/draft06.py b/fastjsonschema/draft06.py
+index 695aefd..d36c6cb 100644
+--- a/fastjsonschema/draft06.py
++++ b/fastjsonschema/draft06.py
+@@ -160,12 +160,21 @@ class CodeGeneratorDraft06(CodeGeneratorDraft04):
+                         with self.l('try:'):
+                             code_len = len(self._code)
+                             with self.trial_validation():
+-                                self.generate_func_code_block(
+-                                    property_names_definition,
+-                                    '{}_key'.format(self._variable),
+-                                    self._variable_name,
+-                                    clear_variables=True,
+-                                )
++                                definition = property_names_definition
++                                variable = '{}_key'.format(self._variable)
++                                variable_name = self._variable_name
++                                clear_variables = True
++                                backup = self._definition, self._variable, self._variable_name
++                                self._definition, self._variable, self._variable_name = definition, variable, variable_name
++                                if clear_variables:
++                                    backup_variables = self._variables
++                                    self._variables = {}
++
++                                count = self._generate_func_code_block(definition)
++
++                                self._definition, self._variable, self._variable_name = backup
++                                if clear_variables:
++                                    self._variables = backup_variables
+                             if len(self._code) == code_len:
+                                 self.l('pass')
+                         with self.l('except {}:', VALIDATION_EXCEPTIONS):

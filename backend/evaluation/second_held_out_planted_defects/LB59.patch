@@ -1,0 +1,88 @@
+diff --git a/packages/pizzlies/src/pizzlies/_plugin/repr.py b/packages/pizzlies/src/pizzlies/_plugin/repr.py
+index 2ad31f2..926c7f0 100644
+--- a/packages/pizzlies/src/pizzlies/_plugin/repr.py
++++ b/packages/pizzlies/src/pizzlies/_plugin/repr.py
+@@ -18,30 +18,6 @@ CELL_WIDTHS = (None, 15, 8)
+ """Widths cells are cut to (`None`: not cut), narrower ones only if wider ones don't fit."""
+ ELLIPSIS = "…"
+ 
+-_SHORT_DTYPE_NAMES = {
+-    "Int8": "i8",
+-    "Int16": "i16",
+-    "Int32": "i32",
+-    "Int64": "i64",
+-    "Int128": "i128",
+-    "UInt8": "u8",
+-    "UInt16": "u16",
+-    "UInt32": "u32",
+-    "UInt64": "u64",
+-    "UInt128": "u128",
+-    "Float16": "f16",
+-    "Float32": "f32",
+-    "Float64": "f64",
+-    "String": "str",
+-    "Boolean": "bool",
+-    "Date": "date",
+-    "Time": "time",
+-    "Binary": "binary",
+-    "Categorical": "cat",
+-    "Object": "object",
+-    "Unknown": "unknown",
+-}
+-
+ 
+ def _dtype_name(dtype: Any) -> str:
+     name = type(dtype).__name__
+@@ -52,7 +28,51 @@ def _dtype_name(dtype: Any) -> str:
+     if name in {"Datetime", "Duration"}:
+         tz = getattr(dtype, "time_zone", None)
+         return f"{name.lower()}[{dtype.time_unit}{f', {tz}' if tz else ''}]"
+-    return _SHORT_DTYPE_NAMES.get(name, name.lower())
++    match name:
++        case "Int8":
++            return "i8"
++        case "Int16":
++            return "i16"
++        case "Int32":
++            return "i32"
++        case "Int64":
++            return "i64"
++        case "Int128":
++            return "i128"
++        case "UInt8":
++            return "u8"
++        case "UInt16":
++            return "u16"
++        case "UInt32":
++            return "u32"
++        case "UInt64":
++            return "u64"
++        case "UInt128":
++            return "u128"
++        case "Float16":
++            return "f16"
++        case "Float32":
++            return "f32"
++        case "Float64":
++            return "f64"
++        case "String":
++            return "str"
++        case "Boolean":
++            return "bool"
++        case "Date":
++            return "date"
++        case "Time":
++            return "time"
++        case "Binary":
++            return "binary"
++        case "Categorical":
++            return "cat"
++        case "Object":
++            return "object"
++        case "Unknown":
++            return "unknown"
++        case _:
++            return name.lower()
+ 
+ 
+ def available_width() -> int:
