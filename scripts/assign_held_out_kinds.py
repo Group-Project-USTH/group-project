@@ -51,12 +51,16 @@ def choose_benign_controls(file_ids: list[str], generator: random.Random) -> lis
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Deal the kinds and Benign controls to the originals. Ids follow each "
+        "original's prefix: H01 gives HP01 and HB01, L01 gives LP01 and LB01."
+    )
     parser.add_argument("originals_file", type=Path)
     parser.add_argument("output_file", type=Path)
+    parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args()
     file_ids = [original["file_id"] for original in json.loads(args.originals_file.read_text())]
-    generator = random.Random(SEED)
+    generator = random.Random(args.seed)
     assignment = deal_planted_defect_kinds(file_ids, generator) + choose_benign_controls(
         file_ids, generator
     )

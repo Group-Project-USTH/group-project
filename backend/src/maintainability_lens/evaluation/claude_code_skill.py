@@ -28,6 +28,9 @@ SONARQUBE_HINT = (
     "The project has been analysed by the connected SonarQube server; use the SonarQube "
     "plugin's tools."
 )
+# Why: docs/evaluation/light-touch-study.md tells Claude about the server in one sentence, as
+# SONARQUBE_HINT does for SonarQube's, and gives it no skill and no rules.
+MEASURES_HINT = f"The connected {MCP_SERVER_NAME} MCP server's tools give Measures of the project."
 # Why: user settings carry the person's own plugins, hooks and claude.ai connectors, which
 # would make Runs differ between machines.
 SETTING_SOURCES = "project,local"
@@ -55,6 +58,7 @@ class ClaudeCodeOptions:
     plugin_directory: Path | None
     model: str
     max_budget_usd: float
+    mcp_server_backend_directory: Path | None = None
     sonarqube_plugin_directory: Path | None = None
     sonarqube_server: SonarQubeServer | None = None
     claude_executable: str = "claude"
@@ -78,7 +82,11 @@ def build_request(options: ClaudeCodeOptions, checkout: Path, file: str) -> str:
         f"for all five ISO/IEC 25010 maintainability Characteristics: {characteristics}. "
         f"{question}"
     )
-    return request if options.sonarqube_server is None else f"{request} {SONARQUBE_HINT}"
+    if options.mcp_server_backend_directory is not None:
+        request += f" {MEASURES_HINT}"
+    if options.sonarqube_server is not None:
+        request += f" {SONARQUBE_HINT}"
+    return request
 
 
 def build_prompt(options: ClaudeCodeOptions, checkout: Path, file: str) -> str:
@@ -89,12 +97,12 @@ def build_prompt(options: ClaudeCodeOptions, checkout: Path, file: str) -> str:
 def write_mcp_config(options: ClaudeCodeOptions, checkout: Path, folder: Path) -> Path:
     mcp_config_file = folder / "mcp.json"
     servers: dict[str, object] = {}
-    if options.plugin_directory is not None:
+    if options.mcp_server_backend_directory is not None:
         servers[MCP_SERVER_NAME] = {
             "command": "uvx",
             "args": [
                 "--from",
-                str(options.plugin_directory / "backend"),
+                str(options.mcp_server_backend_directory),
                 "maintainability-lens",
                 "mcp",
             ],
@@ -114,7 +122,7 @@ def list_plugin_directories(options: ClaudeCodeOptions) -> list[Path]:
 
 def list_allowed_tools(options: ClaudeCodeOptions) -> list[str]:
     allowed_tools = list(READ_ONLY_TOOLS)
-    if options.plugin_directory is not None:
+    if options.mcp_server_backend_directory is not None:
         allowed_tools += MCP_TOOLS
     if options.sonarqube_server is not None:
         allowed_tools += SONARQUBE_MCP_TOOLS

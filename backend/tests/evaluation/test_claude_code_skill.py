@@ -138,7 +138,9 @@ def test_without_a_plugin_claude_gets_the_question_but_no_plugin_and_no_mcp_serv
     tmp_path: Path, fake_claude: FakeClaude, checkout: Path
 ) -> None:
     fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
-    options = replace(fake_claude.options(tmp_path), plugin_directory=None)
+    options = replace(
+        fake_claude.options(tmp_path), plugin_directory=None, mcp_server_backend_directory=None
+    )
 
     decide_with_claude_code(options, checkout, "pkg/app.py")
 
@@ -179,6 +181,7 @@ def test_with_sonarqube_claude_gets_its_plugin_and_a_read_only_server_on_the_che
     options = replace(
         fake_claude.options(tmp_path),
         plugin_directory=None,
+        mcp_server_backend_directory=None,
         sonarqube_plugin_directory=tmp_path / "sonarqube-plugin",
         sonarqube_server=SonarQubeServer("http://127.0.0.1:9100", token_file),
     )
@@ -204,7 +207,12 @@ def test_with_the_rubric_alone_claude_gets_the_rubric_but_no_plugin_and_no_mcp_s
 ) -> None:
     fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
     rubric = "Ask each Characteristic its own question."
-    options = replace(fake_claude.options(tmp_path), plugin_directory=None, rubric=rubric)
+    options = replace(
+        fake_claude.options(tmp_path),
+        plugin_directory=None,
+        mcp_server_backend_directory=None,
+        rubric=rubric,
+    )
 
     decide_with_claude_code(options, checkout, "pkg/app.py")
 
@@ -217,3 +225,53 @@ def test_with_the_rubric_alone_claude_gets_the_rubric_but_no_plugin_and_no_mcp_s
     )
     assert prompt.endswith(rubric)
     assert "would you accept the file as it is" not in prompt
+
+
+def test_with_the_measures_alone_claude_gets_the_question_and_the_server_but_no_plugin(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
+    options = replace(fake_claude.options(tmp_path), plugin_directory=None)
+
+    decide_with_claude_code(options, checkout, "pkg/app.py")
+
+    argv = fake_claude.call()["argv"]
+    servers = json.loads(fake_claude.mcp_file.read_text())["mcpServers"]
+    assert "--plugin-dir" not in argv
+    assert list(servers) == ["maintainability-lens"]
+    assert servers["maintainability-lens"]["args"] == [
+        "--from",
+        str(tmp_path / "backend"),
+        "maintainability-lens",
+        "mcp",
+    ]
+    assert {
+        "mcp__maintainability-lens__rate_project",
+        "mcp__maintainability-lens__profile_file",
+        "mcp__maintainability-lens__measure_project",
+    } <= set(fake_claude.option("--allowedTools").split(","))
+    assert argv[argv.index("-p") + 1] == (
+        "Evaluate the maintainability of the file pkg/app.py in the Python project at "
+        f"{checkout}, for all five ISO/IEC 25010 maintainability Characteristics: modularity, "
+        "reusability, analysability, modifiability, testability. For each Characteristic, "
+        "decide whether you would accept the file as it is: pass if yes, without rework; fail "
+        "if it needs rework first; unknown if the code you can see does not settle it. Give the "
+        "file and line Evidence and your rationale before the Verdict. The connected "
+        "maintainability-lens MCP server's tools give Measures of the project."
+    )
+
+
+def test_the_measures_alone_take_the_server_from_their_own_backend_directory(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
+    options = replace(
+        fake_claude.options(tmp_path),
+        plugin_directory=None,
+        mcp_server_backend_directory=tmp_path / "frozen" / "backend",
+    )
+
+    decide_with_claude_code(options, checkout, "app.py")
+
+    servers = json.loads(fake_claude.mcp_file.read_text())["mcpServers"]
+    assert str(tmp_path / "frozen" / "backend") in servers["maintainability-lens"]["args"]
