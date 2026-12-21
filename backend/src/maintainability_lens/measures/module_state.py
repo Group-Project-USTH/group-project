@@ -9,7 +9,7 @@ from maintainability_lens.schemas import Measure, MeasureName
 # "Mutable Data". A module-level collection that no unit mutates is a constant lookup table.
 COLLECTIONS_MODULE = "collections"
 COLLECTIONS_CONSTRUCTORS = frozenset({"defaultdict", "OrderedDict", "deque", "Counter"})
-MUTABLE_CONSTRUCTORS = frozenset({"list", "dict", "set", *COLLECTIONS_CONSTRUCTORS})
+MUTABLE_CONSTRUCTORS = frozenset({"list", "dict", "set", "bytearray", *COLLECTIONS_CONSTRUCTORS})
 MUTATING_METHODS = frozenset(
     {
         "append",
@@ -69,12 +69,30 @@ def find_written_names(node: ast.AST, global_names: frozenset[str]) -> Iterator[
             yield name
 
 
-def find_mutated_module_names(unit_scope: UnitScope) -> set[str]:
+def find_module_aliases(unit_scope: UnitScope) -> dict[str, str]:
     return {
+        target.id: value
+        for node in unit_scope.own_nodes
+        if isinstance(node, ast.Assign)
+        and isinstance(node.value, ast.Name)
+        and unit_scope.is_module_name(value := node.value.id)
+        for target in node.targets
+        if isinstance(target, ast.Name) and not unit_scope.is_module_name(target.id)
+    }
+
+
+def find_mutated_module_names(unit_scope: UnitScope) -> set[str]:
+    aliases = find_module_aliases(unit_scope)
+    written_names = {
         name
         for node in unit_scope.own_nodes
         for name in find_written_names(node, unit_scope.global_names)
-        if name is not None and unit_scope.is_module_name(name)
+        if name is not None
+    }
+    return {
+        name if unit_scope.is_module_name(name) else aliases[name]
+        for name in written_names
+        if unit_scope.is_module_name(name) or name in aliases
     }
 
 

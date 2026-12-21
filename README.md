@@ -64,8 +64,8 @@ New to the project? Download `docs/maintainability-lens-explained.html` (or the 
   `profile_file` returns one file's Risk profiles and its riskiest functions, since a single
   file is too small to rate; `rate_changes` compares the project now with a git base such as
   `origin/main` and lists the functions and files that got worse or better;
-  `measure_project` returns the Measures of the most complex functions, and every function
-  that uses mutable module state or instantiates its collaborators instead of receiving them.
+  `measure_project` returns the Measures of the most complex functions, and the functions
+  that use mutable module state or obtain hidden dependencies instead of receiving them.
 - **Edit check** (`plugin/hooks/hooks.json`): after Claude edits or writes a Python file, a
   hook measures that file and tells Claude about any function the edit moved into a high or
   very high risk band for unit size, unit complexity or unit interfacing. It runs no LLM,

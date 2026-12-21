@@ -86,6 +86,9 @@ def test_a_name_declared_global_but_never_rebound_is_not_counted() -> None:
         pytest.param("CACHE = deque()", "CACHE.appendleft(value)", id="deque"),
         pytest.param("CACHE = {k: 0 for k in 'ab'}", "CACHE.setdefault(key, value)", id="comp"),
         pytest.param("CACHE: set[str] = set()", "CACHE.add(key)", id="annotated"),
+        pytest.param("CACHE = bytearray()", "CACHE.extend(value)", id="bytearray"),
+        pytest.param("CACHE = []", "alias = CACHE\n    alias.append(value)", id="local-alias"),
+        pytest.param("CACHE = bytearray()", "buffer = CACHE\n    del buffer[:]", id="alias-del"),
     ],
 )
 def test_each_way_of_binding_and_mutating_a_module_level_collection_is_counted(

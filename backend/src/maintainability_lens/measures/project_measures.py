@@ -3,17 +3,15 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from maintainability_lens.measures.cognitive_complexity import measure_cognitive_complexity
-from maintainability_lens.measures.constructed_collaborators import (
-    ProjectClasses,
-    measure_constructed_collaborators,
-)
 from maintainability_lens.measures.duplication import measure_duplication
 from maintainability_lens.measures.file_volume import measure_file_volume
 from maintainability_lens.measures.function_measures import measure_functions
+from maintainability_lens.measures.hidden_dependencies import measure_hidden_dependencies
 from maintainability_lens.measures.module_coupling import measure_module_coupling
 from maintainability_lens.measures.module_state import measure_module_state
 from maintainability_lens.measures.parsed_file import ParsedFile, parse_file, parse_source
 from maintainability_lens.measures.production_test_split import is_test_file
+from maintainability_lens.measures.project_definitions import ProjectDefinitions
 from maintainability_lens.measures.python_units import find_units
 from maintainability_lens.measures.unit_interfacing import measure_unit_interfacing
 from maintainability_lens.measures.unit_scope import find_unit_scope
@@ -50,7 +48,7 @@ def find_project_modules(target: Path) -> Iterator[Path]:
     yield from sorted(modules)
 
 
-def measure_file(parsed_file: ParsedFile, project_classes: ProjectClasses) -> list[Measure]:
+def measure_file(parsed_file: ParsedFile, project_definitions: ProjectDefinitions) -> list[Measure]:
     source, relative_file = parsed_file.source, parsed_file.relative_file
     units = find_units(parsed_file.tree)
     unit_scopes = [find_unit_scope(unit) for unit in units]
@@ -60,7 +58,7 @@ def measure_file(parsed_file: ParsedFile, project_classes: ProjectClasses) -> li
         *measure_unit_interfacing(relative_file, units),
         measure_file_volume(parsed_file),
         *measure_module_state(parsed_file, unit_scopes),
-        *measure_constructed_collaborators(relative_file, unit_scopes, project_classes),
+        *measure_hidden_dependencies(relative_file, unit_scopes, project_definitions),
     ]
 
 
@@ -68,7 +66,7 @@ def measure_source(source: str, relative_file: str) -> list[Measure] | None:
     parsed_file = parse_source(source, relative_file)
     if parsed_file is None:
         return None
-    return measure_file(parsed_file, ProjectClasses([parsed_file], SINGLE_FILE_TARGET_NAME))
+    return measure_file(parsed_file, ProjectDefinitions([parsed_file], SINGLE_FILE_TARGET_NAME))
 
 
 def measure_project(target: Path) -> ProjectMeasures:
@@ -84,12 +82,12 @@ def measure_project(target: Path) -> ProjectMeasures:
         else:
             parsed_files.append(parsed_file)
     target_name = target.resolve().name
-    project_classes = ProjectClasses(parsed_files, target_name)
+    project_definitions = ProjectDefinitions(parsed_files, target_name)
     measures = [
         *(
             measure
             for parsed_file in parsed_files
-            for measure in measure_file(parsed_file, project_classes)
+            for measure in measure_file(parsed_file, project_definitions)
         ),
         *measure_duplication(
             [

@@ -108,7 +108,6 @@ def test_sample_project_process_order_measures() -> None:
         MeasureName.COGNITIVE_COMPLEXITY: 8,
         MeasureName.FUNCTION_LINES_OF_CODE: 19,
         MeasureName.PARAMETER_COUNT: 1,
-        MeasureName.CONSTRUCTED_COLLABORATORS: 1,
     }
     assert {(m.file, m.line_start, m.line_end) for m in process_order.values()} == {
         ("app.py", 6, 25)
@@ -635,7 +634,7 @@ def test_measure_source_gives_nothing_for_code_that_does_not_parse() -> None:
     assert measure_source("def f(:\n", "app.py") is None
 
 
-def test_module_state_and_constructed_collaborators_are_measured_only_where_present(
+def test_module_state_and_hidden_dependencies_are_measured_only_where_present(
     tmp_path: Path,
 ) -> None:
     write_module(tmp_path, "store.py", "class Store:\n    pass\n")
@@ -649,4 +648,4 @@ def test_module_state_and_constructed_collaborators_are_measured_only_where_pres
     )
 
     assert measure_values(tmp_path, MeasureName.MODULE_STATE) == {"remember": 1}
-    assert measure_values(tmp_path, MeasureName.CONSTRUCTED_COLLABORATORS) == {"open_store": 1}
+    assert measure_values(tmp_path, MeasureName.HIDDEN_DEPENDENCIES) == {"open_store": 1}
