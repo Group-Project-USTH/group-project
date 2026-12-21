@@ -171,6 +171,16 @@ The right Verdict on it is `pass`.
 `score-planted-defects` takes `--planted-repetitions 3 --baseline-repetitions 0 1 2` for this
 study.
 
+## Added on 2026-12-21: the rubric alone
+
+The rubric is `backend/evaluation/rubric_only_instructions.md`, step 4 of the skill as merged
+in #94 without its bullets on Ratings, Risk profiles and Measures, and without "you measured".
+It replaces the one-line question Claude Code without the plugin gets; the rest of the
+request is the same, and there is no plugin and no MCP server
+(`evaluate-set --approach claude-code-rubric-only`). If the skill's step 4 changes before the
+freeze, the rubric is changed with it in the same PR. One smoke Run on F01 checked that the
+request works; it is kept out of every scored set.
+
 ## Deviations
 
 None yet.

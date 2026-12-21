@@ -197,3 +197,23 @@ def test_with_sonarqube_claude_gets_its_plugin_and_a_read_only_server_on_the_che
     assert all(characteristic.value in prompt for characteristic in Characteristic)
     assert "SonarQube" in prompt
     assert "maintainability-lens" not in prompt
+
+
+def test_with_the_rubric_alone_claude_gets_the_rubric_but_no_plugin_and_no_mcp_server(
+    tmp_path: Path, fake_claude: FakeClaude, checkout: Path
+) -> None:
+    fake_claude.answer(success([finding(characteristic) for characteristic in Characteristic]))
+    rubric = "Ask each Characteristic its own question."
+    options = replace(fake_claude.options(tmp_path), plugin_directory=None, rubric=rubric)
+
+    decide_with_claude_code(options, checkout, "pkg/app.py")
+
+    argv = fake_claude.call()["argv"]
+    prompt = argv[argv.index("-p") + 1]
+    assert "--plugin-dir" not in argv
+    assert json.loads(fake_claude.mcp_file.read_text())["mcpServers"] == {}
+    assert not any(
+        tool.startswith("mcp__") for tool in fake_claude.option("--allowedTools").split(",")
+    )
+    assert prompt.endswith(rubric)
+    assert "would you accept the file as it is" not in prompt

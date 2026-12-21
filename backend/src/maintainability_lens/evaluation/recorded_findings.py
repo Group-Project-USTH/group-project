@@ -12,6 +12,7 @@ class Approach(StrEnum):
     CLAUDE_CODE_SKILL = "claude-code-skill"
     CLAUDE_CODE_WITHOUT_PLUGIN = "claude-code-without-plugin"
     CLAUDE_CODE_SONARQUBE = "claude-code-sonarqube"
+    CLAUDE_CODE_RUBRIC_ONLY = "claude-code-rubric-only"
     # Why: the DeepAgents agent was removed in phase 6 (ADR 0001), but the Findings it recorded
     # are still scored as an Approach.
     DEEPAGENTS_AGENT = "deepagents-agent"

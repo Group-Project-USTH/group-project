@@ -174,3 +174,55 @@ def test_the_skill_never_gets_sonarqube_even_when_it_is_configured(
     assert argv[argv.index("--plugin-dir") + 1] == str(tmp_path)
     assert argv.count("--plugin-dir") == 1
     assert "sonarqube" not in json.loads(fake_claude.mcp_file.read_text())["mcpServers"]
+
+
+def test_the_rubric_alone_needs_a_rubric(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    with pytest.raises(ValueError, match="claude-code-rubric-only"):
+        run_approach(
+            Approach.CLAUDE_CODE_RUBRIC_ONLY,
+            make_evaluation_set(upstream),
+            tmp_path / "checkouts",
+            tmp_path / "out",
+            claude_code_options=fake_claude.options(tmp_path),
+        )
+
+
+def test_the_rubric_alone_runs_claude_with_the_rubric_and_without_the_plugin(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    answer_every_characteristic(fake_claude)
+    options = replace(fake_claude.options(tmp_path), rubric="Ask each its own question.")
+
+    run_approach(
+        Approach.CLAUDE_CODE_RUBRIC_ONLY,
+        make_evaluation_set(upstream)[:1],
+        tmp_path / "checkouts",
+        tmp_path / "out",
+        claude_code_options=options,
+    )
+
+    recorded = load_recorded_findings(tmp_path / "out" / "claude-code-rubric-only.jsonl")
+    assert [entry.approach for entry in recorded] == [Approach.CLAUDE_CODE_RUBRIC_ONLY]
+    argv = fake_claude.call()["argv"]
+    assert "--plugin-dir" not in argv
+    assert argv[argv.index("-p") + 1].endswith("Ask each its own question.")
+
+
+def test_the_skill_never_gets_the_rubric_prompt(
+    tmp_path: Path, upstream: Upstream, fake_claude: FakeClaude
+) -> None:
+    answer_every_characteristic(fake_claude)
+    options = replace(fake_claude.options(tmp_path), rubric="Ask each its own question.")
+
+    run_approach(
+        Approach.CLAUDE_CODE_SKILL,
+        make_evaluation_set(upstream)[:1],
+        tmp_path / "checkouts",
+        tmp_path / "out",
+        claude_code_options=options,
+    )
+
+    argv = fake_claude.call()["argv"]
+    assert "Ask each its own question." not in argv[argv.index("-p") + 1]
