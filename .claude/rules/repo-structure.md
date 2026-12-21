@@ -9,7 +9,7 @@ Goal: a layout that is easy to navigate, scale and maintain.
 | `backend/` | the Python project (own `pyproject.toml`, `uv.lock`) |
 | `backend/src/maintainability_lens/` | the only Python package (src layout) |
 | `backend/tests/` | mirrors `backend/src/maintainability_lens/` |
-| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, the planted-defect set, and the held-out study's projects, originals and kind assignment. Its patches in `planted_defects/` and `fresh_planted_defects/` are the one exception to "never copies": each holds a few lines of a permissively licensed original as context |
+| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, the planted-defect set, the rubric-only Approach's instructions, and the held-out study's projects, originals and kind assignment. Its patches in `planted_defects/` and `fresh_planted_defects/` are the one exception to "never copies": each holds a few lines of a permissively licensed original as context |
 | `.claude-plugin/` | `marketplace.json`, `plugin.json` and `icon.png`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
 | `plugin/` | the plugin's own skills and hooks (later agents); `.claude/skills/` stays for third-party skills |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
@@ -51,9 +51,10 @@ in `plugin/`; Python goes in `backend/`.
   `planted_defect_checks.py` checks that a patch did what its kind requires;
   `planted_defect_scores.py` scores one Approach against another on them by the planted-defect
   criteria; one module per runnable Approach (`size_only.py`, `ratings_only.py`,
-  `claude_code_skill.py`, which also runs Claude Code without the plugin and with the
-  SonarQube plugin) turns a file into Findings; `sonarqube_server.py` scans checkouts into a
-  local SonarQube server and configures its MCP server;
+  `claude_code_skill.py`, which also runs Claude Code without the plugin, with the
+  SonarQube plugin and with the skill's rubric alone) turns a file into Findings;
+  `sonarqube_server.py` scans checkouts into a local SonarQube server and configures its MCP
+  server;
   `recorded_findings.py` appends them to JSONL and loads them back, including the removed
   DeepAgents agent's;
   `approach_runs.py` runs an Approach over the set and skips what is already recorded;

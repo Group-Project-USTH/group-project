@@ -16,6 +16,7 @@ from maintainability_lens.evaluation import (
     EvaluationFile,
     PatchError,
     PlantedDefectRuns,
+    RunRepetitions,
     SonarQubeScanError,
     SonarQubeServer,
     check_out,
@@ -42,7 +43,11 @@ CLAUDE_CODE_APPROACHES = (
     Approach.CLAUDE_CODE_SKILL,
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
     Approach.CLAUDE_CODE_SONARQUBE,
+    Approach.CLAUDE_CODE_RUBRIC_ONLY,
 )
+# Why: fixed in docs/evaluation/held-out-study.md: step 4 of the skill at the freeze, without
+# its Ratings, Risk profiles and Measures.
+DEFAULT_RUBRIC_FILE = Path("evaluation/rubric_only_instructions.md")
 DEFAULT_SONARQUBE_URL = "http://127.0.0.1:9100"
 
 
@@ -111,6 +116,12 @@ def _parser() -> argparse.ArgumentParser:
         "--sonarqube-plugin-dir",
         type=Path,
         help="The SonarQube plugin root; required for claude-code-sonarqube.",
+    )
+    evaluate_set.add_argument(
+        "--rubric-file",
+        type=Path,
+        default=DEFAULT_RUBRIC_FILE,
+        help="The instructions claude-code-rubric-only gets instead of the plugin.",
     )
     add_sonarqube_server_arguments(evaluate_set)
     scan = sub.add_parser(
@@ -188,6 +199,19 @@ def _parser() -> argparse.ArgumentParser:
         score_planted.add_argument(
             *options, type=Path, required=True, help=f"Folder of {holds}, no claim."
         )
+    score_planted.add_argument(
+        "--planted-repetitions",
+        type=int,
+        default=RunRepetitions().planted,
+        help="Runs per planted file; a missing Run counts as not failing.",
+    )
+    score_planted.add_argument(
+        "--baseline-repetitions",
+        type=int,
+        nargs="+",
+        default=list(RunRepetitions().baseline),
+        help="The repetitions of the Runs on each original that form its baseline.",
+    )
     score_planted.add_argument("--json-output", type=Path, help="Also write the rows as JSON.")
     compare = sub.add_parser(
         "compare-approaches",
@@ -269,6 +293,11 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
                 args.sonarqube_plugin_dir.resolve() if args.sonarqube_plugin_dir else None
             ),
             sonarqube_server=sonarqube_server,
+            rubric=(
+                args.rubric_file.read_text()
+                if args.approach is Approach.CLAUDE_CODE_RUBRIC_ONLY
+                else None
+            ),
         )
     evaluation_files = load_set_files(args.evaluation_set, args.planted_defect_set)
     if args.file_ids is not None:
@@ -407,15 +436,21 @@ def run_score_planted_defects(args: argparse.Namespace) -> int:
         planted_defects,
         load_planted_defect_runs(args.approach, args.findings, args.originals),
         load_planted_defect_runs(args.against, args.against_findings, args.against_originals),
+        repetitions=RunRepetitions(
+            planted=args.planted_repetitions, baseline=tuple(args.baseline_repetitions)
+        ),
     )
     if args.json_output is not None:
         args.json_output.write_text(
             json.dumps([row.model_dump(mode="json") for row in rows], indent=2) + "\n"
         )
+    planted_files = [
+        planted_defect for planted_defect in planted_defects if not planted_defect.spec.is_benign
+    ]
     original_count = len({planted_defect.file_id for planted_defect in planted_defects})
     print(
         format_planted_defect_report(
-            rows, len(planted_defects), original_count, (args.approach, args.against)
+            rows, len(planted_files), original_count, (args.approach, args.against)
         )
     )
     return 0

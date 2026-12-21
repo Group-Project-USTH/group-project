@@ -63,8 +63,9 @@ _Avoid_: benchmark, corpus, training set
 
 **Approach**:
 One way of giving Verdicts on the Evaluation set: size only, Ratings only, the Claude Code
-skill, Claude Code without the plugin, Claude Code with the SonarQube plugin, or the
-DeepAgents agent (removed, but its recorded Findings are still scored).
+skill, Claude Code without the plugin, Claude Code with the SonarQube plugin, Claude Code with
+the skill's rubric alone (no MCP server, no Measures), or the DeepAgents agent (removed, but its
+recorded Findings are still scored).
 _Avoid_: baseline, executor, method, strategy
 
 **Run**:
@@ -75,5 +76,12 @@ _Avoid_: job, execution, trial
 **Planted defect**:
 One deliberate maintainability defect added to a copy of an Evaluation set file, behaviour
 preserved, with the Characteristic it is meant to worsen and the lines it occupies, so the
-right Verdict is known. The planted-defect set is all of them.
+right Verdict is known. The planted-defect set is all of them, with any Benign controls.
 _Avoid_: mutant, injected bug, seeded fault
+
+**Benign control**:
+One behaviour-preserving change to a copy of an Evaluation set file that moves a Measure into
+a high or very high risk band without adding a defect that needs rework, so the right Verdict
+is `pass`. Failing it is a false alarm. Recorded and checked like a Planted defect, but
+scored only in its own rows.
+_Avoid_: negative control, decoy, benign mutant

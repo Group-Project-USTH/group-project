@@ -150,13 +150,44 @@ Each item is its own PR:
 3. 60 originals.
 4. One agent, blind as described above, writes every patch.
 
+## Added on 2026-12-21, before any project or file was chosen
+
+The new kinds and the Benign controls, as `score-planted-defects` and `check-planted-defects`
+know them. The rules for writing them are those of [`planted-defects.md`](planted-defects.md).
+
+| Kind | Primary | Also expected | What is planted | Checked |
+|---|---|---|---|---|
+| `message_chain` | modularity | modifiability, analysability | A caller that used one method of a collaborator instead navigates through objects it does not own to reach the same value (`order.customer().address().city`), adding the accessors it needs. Fowler, *Refactoring*, 2nd ed. (2018), ch. 3, "Message Chains". | no risk band changes |
+| `mutable_module_state` | testability | analysability, modifiability | A value a unit received or built locally becomes a module-level mutable object that the unit reads or writes, and that a test would have to reset. Fowler, *Refactoring*, 2nd ed. (2018), ch. 3, "Global Data" and "Mutable Data". | no risk band changes |
+| `benign_long_mapping` (Benign control) | analysability | none | A table the code builds or looks up step by step becomes one flat literal mapping in a unit, so its unit size is high or very high. | a unit moves into the high or very high unit size band |
+| `benign_many_fields` (Benign control) | reusability | none | A record built from a dictionary or loose values gets a constructor or factory whose 6 or more parameters are each one required, distinct field. | a unit moves into the high or very high unit interfacing band |
+| `benign_flat_dispatch` (Benign control) | testability | none | A lookup or computed choice becomes a flat dispatch that maps each input to one output, with no nesting, so its cyclomatic complexity is high. | a unit moves into the high or very high unit complexity band |
+
+These settle the source the plan left open for mutable module state: Fowler's catalogue,
+checked against its second edition's table of smells, not the paper the 2026-12-17 review
+named. A Benign control's primary Characteristic is one its Measure's System property feeds.
+The right Verdict on it is `pass`.
+
+`score-planted-defects` takes `--planted-repetitions 3 --baseline-repetitions 0 1 2` for this
+study.
+
+## Added on 2026-12-21: the rubric alone
+
+The rubric is `backend/evaluation/rubric_only_instructions.md`, step 4 of the skill as merged
+in #94 without its bullets on Ratings, Risk profiles and Measures, and without "you measured".
+It replaces the one-line question Claude Code without the plugin gets; the rest of the
+request is the same, and there is no plugin and no MCP server
+(`evaluate-set --approach claude-code-rubric-only`). If the skill's step 4 changes before the
+freeze, the rubric is changed with it in the same PR. One smoke Run on F01 checked that the
+request works; it is kept out of every scored set.
+
 ## Added on 2026-12-21, before the projects were selected
 
 - **Seed** for drawing the originals: 20261221.
 - **Projects:** `scripts/select_held_out_projects.py` walks the 2026-11-01 snapshot from rank
-  181 and writes `backend/evaluation/held_out_projects.json`. The permissive licences are the SPDX ids
-  MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, MPL-2.0, ISC and Unlicense, as GitHub reports
-  them; a repository GitHub reports as `NOASSERTION` or another licence is skipped.
+  181 and writes `backend/evaluation/held_out_projects.json`. The permissive licences are the
+  SPDX ids MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, MPL-2.0, ISC and Unlicense, as GitHub
+  reports them; a repository GitHub reports as `NOASSERTION` or another licence is skipped.
 - **Originals:** `scripts/select_evaluation_set.py --projects
   backend/evaluation/held_out_projects.json --files-per-size-band 20
   --maximum-files-per-project 5 --seed 20261221 --id-prefix H`.

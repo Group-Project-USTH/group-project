@@ -93,3 +93,23 @@ def test_planted_file_that_does_not_parse_is_reported(tmp_path: Path) -> None:
     problems = check(tmp_path, planted(PlantedDefectKind.MEANINGLESS_NAMES, 1), "def total(:\n")
 
     assert any("parse" in problem for problem in problems)
+
+
+def test_benign_long_mapping_that_reaches_high_risk_unit_size_passes(tmp_path: Path) -> None:
+    benign = planted(PlantedDefectKind.BENIGN_LONG_MAPPING, 37)
+
+    assert check(tmp_path, benign, LONG_FUNCTION) == []
+
+
+def test_benign_control_that_leaves_its_measure_low_is_reported(tmp_path: Path) -> None:
+    source = "def total(prices):\n    subtotal = sum(prices)\n    return subtotal\n"
+
+    problems = check(tmp_path, planted(PlantedDefectKind.BENIGN_LONG_MAPPING, 3), source)
+
+    assert any("unit_size" in problem for problem in problems)
+
+
+def test_message_chain_that_changes_no_band_passes(tmp_path: Path) -> None:
+    source = "def total(prices):\n    return sum(prices.catalogue().items().values())\n"
+
+    assert check(tmp_path, planted(PlantedDefectKind.MESSAGE_CHAIN, 2), source) == []
