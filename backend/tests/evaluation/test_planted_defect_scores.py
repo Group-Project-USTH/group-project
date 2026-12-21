@@ -8,6 +8,7 @@ from maintainability_lens.evaluation import (
     PlantedDefectRuns,
     PlantedLines,
     RecordedFileFindings,
+    RunRepetitions,
     score_planted_defects,
 )
 from maintainability_lens.schemas import Characteristic, Evidence, Finding, Verdict
@@ -25,6 +26,7 @@ PLANTED_DEFECTS = [
         (f"P{number:02d}", f"F{number:02d}") for number in range(1, ORIGINAL_COUNT + 1)
     )
 ]
+FIRST_AND_FRESH_SET_REPETITIONS = RunRepetitions()
 DETECTION = "detection: fail share on the primary Characteristic, planted minus baseline"
 POINTING = (
     "detection that points at the defect: fail share citing the planted lines, minus baseline"
@@ -82,8 +84,15 @@ def runs(
     )
 
 
-def score(with_plugin: PlantedDefectRuns, without_plugin: PlantedDefectRuns) -> dict:
-    rows = score_planted_defects(PLANTED_DEFECTS, with_plugin, without_plugin, resamples=1000)
+def score(
+    with_plugin: PlantedDefectRuns,
+    without_plugin: PlantedDefectRuns,
+    planted_defects: list[PlantedDefect] = PLANTED_DEFECTS,
+    repetitions: RunRepetitions = FIRST_AND_FRESH_SET_REPETITIONS,
+) -> dict:
+    rows = score_planted_defects(
+        planted_defects, with_plugin, without_plugin, resamples=1000, repetitions=repetitions
+    )
     return {row.name: row for row in rows}
 
 
@@ -181,3 +190,49 @@ def test_only_the_rows_after_overall_detection_are_adjusted_for_multiple_rows() 
     assert detection.adjusted_p_value == detection.p_value
     assert pointing.p_value is not None and pointing.adjusted_p_value is not None
     assert pointing.adjusted_p_value > pointing.p_value
+
+
+BENIGN_CONTROLS = [
+    PlantedDefect(
+        planted_id=f"B{number:02d}",
+        file_id=f"F{number:02d}",
+        kind=PlantedDefectKind.BENIGN_LONG_MAPPING,
+        patch=Path(f"B{number:02d}.patch"),
+        planted_lines=[PlantedLines(file="app.py", line_start=10, line_end=50)],
+    )
+    for number in range(1, ORIGINAL_COUNT + 1)
+]
+BENIGN = "benign controls: fail share on the primary Characteristic, changed minus baseline"
+
+
+def with_benign_runs(runs_of_planted: PlantedDefectRuns, verdict: str) -> PlantedDefectRuns:
+    return PlantedDefectRuns(
+        planted=runs_of_planted.planted
+        + [
+            recorded(benign.planted_id, repetition, verdict)
+            for benign in BENIGN_CONTROLS
+            for repetition in range(5)
+        ],
+        originals=runs_of_planted.originals,
+    )
+
+
+def test_a_failed_benign_control_counts_as_a_false_alarm_and_not_as_detection() -> None:
+    rows = score(
+        with_benign_runs(runs(["pass"] * 5), "fail"),
+        with_benign_runs(runs(["pass"] * 5), "pass"),
+        PLANTED_DEFECTS + BENIGN_CONTROLS,
+    )
+
+    assert rows[DETECTION].compared == 0
+    assert (rows[BENIGN].compared, rows[BENIGN].against) == (1, 0)
+    assert rows[BENIGN].outcome is ComparisonOutcome.NOT_JUDGED
+
+
+def test_run_counts_and_baseline_runs_come_from_the_caller() -> None:
+    three_runs = RunRepetitions(planted=3, baseline=(0, 1, 2))
+    failing_first_three = ["fail", "fail", "fail", "pass", "pass"]
+
+    rows = score(runs(failing_first_three), runs(["pass"] * 5), repetitions=three_runs)
+
+    assert rows[DETECTION].compared == 1
