@@ -16,6 +16,7 @@ from maintainability_lens.evaluation import (
     EvaluationFile,
     PatchError,
     PlantedDefectRuns,
+    RunRepetitions,
     SonarQubeScanError,
     SonarQubeServer,
     check_out,
@@ -188,6 +189,19 @@ def _parser() -> argparse.ArgumentParser:
         score_planted.add_argument(
             *options, type=Path, required=True, help=f"Folder of {holds}, no claim."
         )
+    score_planted.add_argument(
+        "--planted-repetitions",
+        type=int,
+        default=RunRepetitions().planted,
+        help="Runs per planted file; a missing Run counts as not failing.",
+    )
+    score_planted.add_argument(
+        "--baseline-repetitions",
+        type=int,
+        nargs="+",
+        default=list(RunRepetitions().baseline),
+        help="The repetitions of the Runs on each original that form its baseline.",
+    )
     score_planted.add_argument("--json-output", type=Path, help="Also write the rows as JSON.")
     compare = sub.add_parser(
         "compare-approaches",
@@ -407,15 +421,21 @@ def run_score_planted_defects(args: argparse.Namespace) -> int:
         planted_defects,
         load_planted_defect_runs(args.approach, args.findings, args.originals),
         load_planted_defect_runs(args.against, args.against_findings, args.against_originals),
+        repetitions=RunRepetitions(
+            planted=args.planted_repetitions, baseline=tuple(args.baseline_repetitions)
+        ),
     )
     if args.json_output is not None:
         args.json_output.write_text(
             json.dumps([row.model_dump(mode="json") for row in rows], indent=2) + "\n"
         )
+    planted_files = [
+        planted_defect for planted_defect in planted_defects if not planted_defect.spec.is_benign
+    ]
     original_count = len({planted_defect.file_id for planted_defect in planted_defects})
     print(
         format_planted_defect_report(
-            rows, len(planted_defects), original_count, (args.approach, args.against)
+            rows, len(planted_files), original_count, (args.approach, args.against)
         )
     )
     return 0

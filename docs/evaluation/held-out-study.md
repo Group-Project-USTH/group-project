@@ -150,6 +150,27 @@ Each item is its own PR:
 3. 60 originals.
 4. One agent, blind as described above, writes every patch.
 
+## Added on 2026-12-21, before any project or file was chosen
+
+The new kinds and the Benign controls, as `score-planted-defects` and `check-planted-defects`
+know them. The rules for writing them are those of [`planted-defects.md`](planted-defects.md).
+
+| Kind | Primary | Also expected | What is planted | Checked |
+|---|---|---|---|---|
+| `message_chain` | modularity | modifiability, analysability | A caller that used one method of a collaborator instead navigates through objects it does not own to reach the same value (`order.customer().address().city`), adding the accessors it needs. Fowler, *Refactoring*, 2nd ed. (2018), ch. 3, "Message Chains". | no risk band changes |
+| `mutable_module_state` | testability | analysability, modifiability | A value a unit received or built locally becomes a module-level mutable object that the unit reads or writes, and that a test would have to reset. Fowler, *Refactoring*, 2nd ed. (2018), ch. 3, "Global Data" and "Mutable Data". | no risk band changes |
+| `benign_long_mapping` (Benign control) | analysability | none | A table the code builds or looks up step by step becomes one flat literal mapping in a unit, so its unit size is high or very high. | a unit moves into the high or very high unit size band |
+| `benign_many_fields` (Benign control) | reusability | none | A record built from a dictionary or loose values gets a constructor or factory whose 6 or more parameters are each one required, distinct field. | a unit moves into the high or very high unit interfacing band |
+| `benign_flat_dispatch` (Benign control) | testability | none | A lookup or computed choice becomes a flat dispatch that maps each input to one output, with no nesting, so its cyclomatic complexity is high. | a unit moves into the high or very high unit complexity band |
+
+These settle the source the plan left open for mutable module state: Fowler's catalogue,
+checked against its second edition's table of smells, not the paper the 2026-12-17 review
+named. A Benign control's primary Characteristic is one its Measure's System property feeds.
+The right Verdict on it is `pass`.
+
+`score-planted-defects` takes `--planted-repetitions 3 --baseline-repetitions 0 1 2` for this
+study.
+
 ## Deviations
 
 None yet.

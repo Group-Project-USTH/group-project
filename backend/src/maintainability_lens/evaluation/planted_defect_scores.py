@@ -16,6 +16,7 @@ from maintainability_lens.evaluation.paired_comparison import (
     sum_counts,
 )
 from maintainability_lens.evaluation.planted_defect_set import (
+    PLANTED_DEFECT_KINDS,
     PlantedDefect,
     PlantedDefectKind,
     PlantedLines,
@@ -26,13 +27,18 @@ from maintainability_lens.evaluation.recorded_findings import (
 )
 from maintainability_lens.schemas import Characteristic, Finding, Verdict
 
-# Why: fixed in docs/evaluation/planted-defects.md before any planted defect was written.
-PLANTED_REPETITIONS = 5
-BASELINE_REPETITIONS = (3, 4)
-
 ALL = "all"
 MEASURED = "measured kinds"
 NOT_MEASURED = "not-measured kinds"
+BENIGN = "benign controls"
+
+
+@dataclass(frozen=True)
+class RunRepetitions:
+    # Why: the defaults were fixed in docs/evaluation/planted-defects.md for the first and fresh
+    # sets; docs/evaluation/held-out-study.md fixes 3 Runs, all of them the baseline.
+    planted: int = 5
+    baseline: tuple[int, ...] = (3, 4)
 
 
 @dataclass(frozen=True)
@@ -103,7 +109,22 @@ ROWS = [
     *[
         row
         for kind in PlantedDefectKind
+        if not PLANTED_DEFECT_KINDS[kind].is_benign
         for row in detection_rows(f"kind {kind}", f", {kind}", Direction.NOT_JUDGED)
+    ],
+    ComparisonRow(
+        f"{BENIGN}: fail share on the primary Characteristic, changed minus baseline",
+        Direction.NOT_JUDGED,
+        lift(BENIGN, "fails", "fails"),
+    ),
+    *[
+        ComparisonRow(
+            f"{BENIGN}, {kind}: fail share on the primary Characteristic, changed minus baseline",
+            Direction.NOT_JUDGED,
+            lift(f"kind {kind}", "fails", "fails"),
+        )
+        for kind in PlantedDefectKind
+        if PLANTED_DEFECT_KINDS[kind].is_benign
     ],
     ComparisonRow(
         "cost per Run (USD)", Direction.NOT_JUDGED, ratio(f"{ALL} cost usd", f"{ALL} runs"), True
@@ -130,6 +151,8 @@ ORIGINAL_ROWS = [
 
 
 def scopes_of(planted_defect: PlantedDefect) -> list[str]:
+    if planted_defect.spec.is_benign:
+        return [BENIGN, f"kind {planted_defect.kind}"]
     group = NOT_MEASURED if planted_defect.spec.measured_as is None else MEASURED
     return [
         ALL,
@@ -182,19 +205,21 @@ def tally_runs(
     return tally
 
 
-def count_planted_defect(planted_defect: PlantedDefect, runs: PlantedDefectRuns) -> Counts:
+def count_planted_defect(
+    planted_defect: PlantedDefect, runs: PlantedDefectRuns, repetitions: RunRepetitions
+) -> Counts:
     planted = keep_latest_records(
         [
             entry
             for entry in runs.planted
-            if entry.file_id == planted_defect.planted_id and entry.repetition < PLANTED_REPETITIONS
+            if entry.file_id == planted_defect.planted_id and entry.repetition < repetitions.planted
         ]
     )
     baseline = keep_latest_records(
         [
             entry
             for entry in runs.originals
-            if entry.file_id == planted_defect.file_id and entry.repetition in BASELINE_REPETITIONS
+            if entry.file_id == planted_defect.file_id and entry.repetition in repetitions.baseline
         ]
     )
     spec = planted_defect.spec
@@ -205,8 +230,8 @@ def count_planted_defect(planted_defect: PlantedDefect, runs: PlantedDefectRuns)
     ]
     tally = tally_runs("planted", planted, planted_defect, collateral)
     tally.update(tally_runs("baseline", baseline, planted_defect, collateral))
-    tally["planted runs"] = PLANTED_REPETITIONS
-    tally["planted collateral verdicts"] = PLANTED_REPETITIONS * len(collateral)
+    tally["planted runs"] = repetitions.planted
+    tally["planted collateral verdicts"] = repetitions.planted * len(collateral)
     tally["baseline runs"] = len(baseline)
     tally["baseline collateral verdicts"] = len(baseline) * len(collateral)
     tally["runs"] = len(planted)
@@ -219,10 +244,12 @@ def count_planted_defect(planted_defect: PlantedDefect, runs: PlantedDefectRuns)
 
 
 def count_originals(
-    planted_defects: list[PlantedDefect], runs: PlantedDefectRuns
+    planted_defects: list[PlantedDefect],
+    runs: PlantedDefectRuns,
+    repetitions: RunRepetitions = RunRepetitions(),
 ) -> dict[str, Counts]:
     counts_per_planted_defect = {
-        planted_defect.planted_id: count_planted_defect(planted_defect, runs)
+        planted_defect.planted_id: count_planted_defect(planted_defect, runs, repetitions)
         for planted_defect in planted_defects
     }
     planted_ids_per_original: dict[str, list[str]] = defaultdict(list)
@@ -246,13 +273,14 @@ def score_planted_defects(
     compared: PlantedDefectRuns,
     against: PlantedDefectRuns,
     resamples: int = RESAMPLES,
+    repetitions: RunRepetitions = RunRepetitions(),
 ) -> list[ComparedRow]:
     original_ids = sorted({entry.file_id for entry in compared.originals + against.originals})
     return [
         *compare_counts(
             ROWS,
-            count_originals(planted_defects, compared),
-            count_originals(planted_defects, against),
+            count_originals(planted_defects, compared, repetitions),
+            count_originals(planted_defects, against, repetitions),
             resamples,
             DecisionRule.SIGN_FLIP_HOLM,
         ),
