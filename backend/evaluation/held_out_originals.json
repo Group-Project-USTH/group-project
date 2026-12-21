@@ -1,0 +1,470 @@
+[
+  {
+    "file_id": "H01",
+    "project": "google-genai",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/googleapis/python-genai",
+    "commit": "ff3167c194b2fba4aca5b440699a67b268b736c0",
+    "path": "google/genai/_gaos/utils/url.py",
+    "url": "https://github.com/googleapis/python-genai/blob/ff3167c194b2fba4aca5b440699a67b268b736c0/google/genai/_gaos/utils/url.py"
+  },
+  {
+    "file_id": "H02",
+    "project": "mpmath",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/mpmath/mpmath",
+    "commit": "776dfbd4c133930ca41eb3284b5e564dcfd1fd01",
+    "path": "mpmath/ctx_iv.py",
+    "url": "https://github.com/mpmath/mpmath/blob/776dfbd4c133930ca41eb3284b5e564dcfd1fd01/mpmath/ctx_iv.py"
+  },
+  {
+    "file_id": "H03",
+    "project": "contourpy",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/contourpy/contourpy",
+    "commit": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+    "path": "lib/contourpy/array.py",
+    "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/lib/contourpy/array.py"
+  },
+  {
+    "file_id": "H04",
+    "project": "langchain",
+    "licence": "MIT",
+    "repository_url": "https://github.com/langchain-ai/langchain",
+    "commit": "bb9a49069fb65ec02701e3b1daae607ffea67172",
+    "path": "libs/core/langchain_core/language_models/_utils.py",
+    "url": "https://github.com/langchain-ai/langchain/blob/bb9a49069fb65ec02701e3b1daae607ffea67172/libs/core/langchain_core/language_models/_utils.py"
+  },
+  {
+    "file_id": "H05",
+    "project": "gitpython",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/gitpython-developers/GitPython",
+    "commit": "69aaa75b65d1c1eecdd435398ba5c646b0a504bd",
+    "path": "git/index/fun.py",
+    "url": "https://github.com/gitpython-developers/GitPython/blob/69aaa75b65d1c1eecdd435398ba5c646b0a504bd/git/index/fun.py"
+  },
+  {
+    "file_id": "H06",
+    "project": "mpmath",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/mpmath/mpmath",
+    "commit": "776dfbd4c133930ca41eb3284b5e564dcfd1fd01",
+    "path": "mpmath/calculus/polynomials.py",
+    "url": "https://github.com/mpmath/mpmath/blob/776dfbd4c133930ca41eb3284b5e564dcfd1fd01/mpmath/calculus/polynomials.py"
+  },
+  {
+    "file_id": "H07",
+    "project": "langchain",
+    "licence": "MIT",
+    "repository_url": "https://github.com/langchain-ai/langchain",
+    "commit": "bb9a49069fb65ec02701e3b1daae607ffea67172",
+    "path": "libs/langchain/langchain_classic/embeddings/base.py",
+    "url": "https://github.com/langchain-ai/langchain/blob/bb9a49069fb65ec02701e3b1daae607ffea67172/libs/langchain/langchain_classic/embeddings/base.py"
+  },
+  {
+    "file_id": "H08",
+    "project": "pre-commit",
+    "licence": "MIT",
+    "repository_url": "https://github.com/pre-commit/pre-commit",
+    "commit": "60fc0f46df50e81255d3db66477bcea4222f5155",
+    "path": "pre_commit/languages/ruby.py",
+    "url": "https://github.com/pre-commit/pre-commit/blob/60fc0f46df50e81255d3db66477bcea4222f5155/pre_commit/languages/ruby.py"
+  },
+  {
+    "file_id": "H09",
+    "project": "gitpython",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/gitpython-developers/GitPython",
+    "commit": "69aaa75b65d1c1eecdd435398ba5c646b0a504bd",
+    "path": "gitdb/gitdb/fun.py",
+    "url": "https://github.com/gitpython-developers/GitPython/blob/69aaa75b65d1c1eecdd435398ba5c646b0a504bd/gitdb/gitdb/fun.py"
+  },
+  {
+    "file_id": "H10",
+    "project": "langchain",
+    "licence": "MIT",
+    "repository_url": "https://github.com/langchain-ai/langchain",
+    "commit": "bb9a49069fb65ec02701e3b1daae607ffea67172",
+    "path": "libs/langchain/langchain_classic/chains/conversational_retrieval/base.py",
+    "url": "https://github.com/langchain-ai/langchain/blob/bb9a49069fb65ec02701e3b1daae607ffea67172/libs/langchain/langchain_classic/chains/conversational_retrieval/base.py"
+  },
+  {
+    "file_id": "H11",
+    "project": "sentry-sdk",
+    "licence": "MIT",
+    "repository_url": "https://github.com/getsentry/sentry-python",
+    "commit": "50e96549632059d32df5d6d48b149d693313125f",
+    "path": "sentry_sdk/integrations/pydantic_ai/spans/invoke_agent.py",
+    "url": "https://github.com/getsentry/sentry-python/blob/50e96549632059d32df5d6d48b149d693313125f/sentry_sdk/integrations/pydantic_ai/spans/invoke_agent.py"
+  },
+  {
+    "file_id": "H12",
+    "project": "google-genai",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/googleapis/python-genai",
+    "commit": "ff3167c194b2fba4aca5b440699a67b268b736c0",
+    "path": "google/genai/_gaos/types/interactions/computeruse.py",
+    "url": "https://github.com/googleapis/python-genai/blob/ff3167c194b2fba4aca5b440699a67b268b736c0/google/genai/_gaos/types/interactions/computeruse.py"
+  },
+  {
+    "file_id": "H13",
+    "project": "prometheus-client",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/prometheus/client_python",
+    "commit": "f97233ee386eb076e4892776f8c538783303cab4",
+    "path": "prometheus_client/mmap_dict.py",
+    "url": "https://github.com/prometheus/client_python/blob/f97233ee386eb076e4892776f8c538783303cab4/prometheus_client/mmap_dict.py"
+  },
+  {
+    "file_id": "H14",
+    "project": "gitpython",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/gitpython-developers/GitPython",
+    "commit": "69aaa75b65d1c1eecdd435398ba5c646b0a504bd",
+    "path": "git/repo/fun.py",
+    "url": "https://github.com/gitpython-developers/GitPython/blob/69aaa75b65d1c1eecdd435398ba5c646b0a504bd/git/repo/fun.py"
+  },
+  {
+    "file_id": "H15",
+    "project": "gitpython",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/gitpython-developers/GitPython",
+    "commit": "69aaa75b65d1c1eecdd435398ba5c646b0a504bd",
+    "path": "gitdb/gitdb/db/base.py",
+    "url": "https://github.com/gitpython-developers/GitPython/blob/69aaa75b65d1c1eecdd435398ba5c646b0a504bd/gitdb/gitdb/db/base.py"
+  },
+  {
+    "file_id": "H16",
+    "project": "opentelemetry-instrumentation",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/open-telemetry/opentelemetry-python-contrib",
+    "commit": "5bb78c4aa604303b6e8420974a9817da0efdaf07",
+    "path": "instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/5bb78c4aa604303b6e8420974a9817da0efdaf07/instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/__init__.py"
+  },
+  {
+    "file_id": "H17",
+    "project": "google-genai",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/googleapis/python-genai",
+    "commit": "ff3167c194b2fba4aca5b440699a67b268b736c0",
+    "path": "google/genai/_gaos/types/interactions/createmodelinteraction.py",
+    "url": "https://github.com/googleapis/python-genai/blob/ff3167c194b2fba4aca5b440699a67b268b736c0/google/genai/_gaos/types/interactions/createmodelinteraction.py"
+  },
+  {
+    "file_id": "H18",
+    "project": "pre-commit",
+    "licence": "MIT",
+    "repository_url": "https://github.com/pre-commit/pre-commit",
+    "commit": "60fc0f46df50e81255d3db66477bcea4222f5155",
+    "path": "pre_commit/git.py",
+    "url": "https://github.com/pre-commit/pre-commit/blob/60fc0f46df50e81255d3db66477bcea4222f5155/pre_commit/git.py"
+  },
+  {
+    "file_id": "H19",
+    "project": "pre-commit",
+    "licence": "MIT",
+    "repository_url": "https://github.com/pre-commit/pre-commit",
+    "commit": "60fc0f46df50e81255d3db66477bcea4222f5155",
+    "path": "pre_commit/clientlib.py",
+    "url": "https://github.com/pre-commit/pre-commit/blob/60fc0f46df50e81255d3db66477bcea4222f5155/pre_commit/clientlib.py"
+  },
+  {
+    "file_id": "H20",
+    "project": "identify",
+    "licence": "MIT",
+    "repository_url": "https://github.com/pre-commit/identify",
+    "commit": "9648508bf76863f6e17d1ef5f82886a31fcb8ed7",
+    "path": "identify/identify.py",
+    "url": "https://github.com/pre-commit/identify/blob/9648508bf76863f6e17d1ef5f82886a31fcb8ed7/identify/identify.py"
+  },
+  {
+    "file_id": "H21",
+    "project": "xlsxwriter",
+    "licence": "BSD-2-Clause",
+    "repository_url": "https://github.com/jmcnamara/XlsxWriter",
+    "commit": "c111f6cd1c484381ec1423c9fd7b42fcdccd3204",
+    "path": "xlsxwriter/url.py",
+    "url": "https://github.com/jmcnamara/XlsxWriter/blob/c111f6cd1c484381ec1423c9fd7b42fcdccd3204/xlsxwriter/url.py"
+  },
+  {
+    "file_id": "H22",
+    "project": "contourpy",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/contourpy/contourpy",
+    "commit": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+    "path": "lib/contourpy/__init__.py",
+    "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/lib/contourpy/__init__.py"
+  },
+  {
+    "file_id": "H23",
+    "project": "opentelemetry-instrumentation",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/open-telemetry/opentelemetry-python-contrib",
+    "commit": "5bb78c4aa604303b6e8420974a9817da0efdaf07",
+    "path": "resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/5bb78c4aa604303b6e8420974a9817da0efdaf07/resource/opentelemetry-resourcedetector-gcp/src/opentelemetry/resourcedetector/gcp_resource_detector/__init__.py"
+  },
+  {
+    "file_id": "H24",
+    "project": "pre-commit",
+    "licence": "MIT",
+    "repository_url": "https://github.com/pre-commit/pre-commit",
+    "commit": "60fc0f46df50e81255d3db66477bcea4222f5155",
+    "path": "pre_commit/languages/haskell.py",
+    "url": "https://github.com/pre-commit/pre-commit/blob/60fc0f46df50e81255d3db66477bcea4222f5155/pre_commit/languages/haskell.py"
+  },
+  {
+    "file_id": "H25",
+    "project": "google-genai",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/googleapis/python-genai",
+    "commit": "ff3167c194b2fba4aca5b440699a67b268b736c0",
+    "path": "google/genai/_gaos/utils/eventstreaming.py",
+    "url": "https://github.com/googleapis/python-genai/blob/ff3167c194b2fba4aca5b440699a67b268b736c0/google/genai/_gaos/utils/eventstreaming.py"
+  },
+  {
+    "file_id": "H26",
+    "project": "opentelemetry-instrumentation",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/open-telemetry/opentelemetry-python-contrib",
+    "commit": "5bb78c4aa604303b6e8420974a9817da0efdaf07",
+    "path": "instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/5bb78c4aa604303b6e8420974a9817da0efdaf07/instrumentation/opentelemetry-instrumentation-django/src/opentelemetry/instrumentation/django/middleware/sqlcommenter_middleware.py"
+  },
+  {
+    "file_id": "H27",
+    "project": "xlsxwriter",
+    "licence": "BSD-2-Clause",
+    "repository_url": "https://github.com/jmcnamara/XlsxWriter",
+    "commit": "c111f6cd1c484381ec1423c9fd7b42fcdccd3204",
+    "path": "xlsxwriter/vml.py",
+    "url": "https://github.com/jmcnamara/XlsxWriter/blob/c111f6cd1c484381ec1423c9fd7b42fcdccd3204/xlsxwriter/vml.py"
+  },
+  {
+    "file_id": "H28",
+    "project": "contourpy",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/contourpy/contourpy",
+    "commit": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+    "path": "lib/contourpy/util/mpl_renderer.py",
+    "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/lib/contourpy/util/mpl_renderer.py"
+  },
+  {
+    "file_id": "H29",
+    "project": "prometheus-client",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/prometheus/client_python",
+    "commit": "f97233ee386eb076e4892776f8c538783303cab4",
+    "path": "prometheus_client/multiprocess.py",
+    "url": "https://github.com/prometheus/client_python/blob/f97233ee386eb076e4892776f8c538783303cab4/prometheus_client/multiprocess.py"
+  },
+  {
+    "file_id": "H30",
+    "project": "opentelemetry-instrumentation",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/open-telemetry/opentelemetry-python-contrib",
+    "commit": "5bb78c4aa604303b6e8420974a9817da0efdaf07",
+    "path": "instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/5bb78c4aa604303b6e8420974a9817da0efdaf07/instrumentation/opentelemetry-instrumentation-pymssql/src/opentelemetry/instrumentation/pymssql/__init__.py"
+  },
+  {
+    "file_id": "H31",
+    "project": "contourpy",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/contourpy/contourpy",
+    "commit": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+    "path": "docs/sphinxext/table.py",
+    "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/docs/sphinxext/table.py"
+  },
+  {
+    "file_id": "H32",
+    "project": "gitpython",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/gitpython-developers/GitPython",
+    "commit": "69aaa75b65d1c1eecdd435398ba5c646b0a504bd",
+    "path": "git/objects/tree.py",
+    "url": "https://github.com/gitpython-developers/GitPython/blob/69aaa75b65d1c1eecdd435398ba5c646b0a504bd/git/objects/tree.py"
+  },
+  {
+    "file_id": "H33",
+    "project": "sentry-sdk",
+    "licence": "MIT",
+    "repository_url": "https://github.com/getsentry/sentry-python",
+    "commit": "50e96549632059d32df5d6d48b149d693313125f",
+    "path": "sentry_sdk/integrations/pydantic_ai/__init__.py",
+    "url": "https://github.com/getsentry/sentry-python/blob/50e96549632059d32df5d6d48b149d693313125f/sentry_sdk/integrations/pydantic_ai/__init__.py"
+  },
+  {
+    "file_id": "H34",
+    "project": "prometheus-client",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/prometheus/client_python",
+    "commit": "f97233ee386eb076e4892776f8c538783303cab4",
+    "path": "prometheus_client/exposition.py",
+    "url": "https://github.com/prometheus/client_python/blob/f97233ee386eb076e4892776f8c538783303cab4/prometheus_client/exposition.py"
+  },
+  {
+    "file_id": "H35",
+    "project": "mpmath",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/mpmath/mpmath",
+    "commit": "776dfbd4c133930ca41eb3284b5e564dcfd1fd01",
+    "path": "mpmath/libmp/libintmath.py",
+    "url": "https://github.com/mpmath/mpmath/blob/776dfbd4c133930ca41eb3284b5e564dcfd1fd01/mpmath/libmp/libintmath.py"
+  },
+  {
+    "file_id": "H36",
+    "project": "sentry-sdk",
+    "licence": "MIT",
+    "repository_url": "https://github.com/getsentry/sentry-python",
+    "commit": "50e96549632059d32df5d6d48b149d693313125f",
+    "path": "sentry_sdk/integrations/openai_agents/spans/ai_client.py",
+    "url": "https://github.com/getsentry/sentry-python/blob/50e96549632059d32df5d6d48b149d693313125f/sentry_sdk/integrations/openai_agents/spans/ai_client.py"
+  },
+  {
+    "file_id": "H37",
+    "project": "prometheus-client",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/prometheus/client_python",
+    "commit": "f97233ee386eb076e4892776f8c538783303cab4",
+    "path": "prometheus_client/metrics.py",
+    "url": "https://github.com/prometheus/client_python/blob/f97233ee386eb076e4892776f8c538783303cab4/prometheus_client/metrics.py"
+  },
+  {
+    "file_id": "H38",
+    "project": "xlsxwriter",
+    "licence": "BSD-2-Clause",
+    "repository_url": "https://github.com/jmcnamara/XlsxWriter",
+    "commit": "c111f6cd1c484381ec1423c9fd7b42fcdccd3204",
+    "path": "xlsxwriter/contenttypes.py",
+    "url": "https://github.com/jmcnamara/XlsxWriter/blob/c111f6cd1c484381ec1423c9fd7b42fcdccd3204/xlsxwriter/contenttypes.py"
+  },
+  {
+    "file_id": "H39",
+    "project": "tabulate",
+    "licence": "MIT",
+    "repository_url": "https://github.com/astanin/python-tabulate",
+    "commit": "268615a5c27dc40e5c22454c07b44d5c50410da0",
+    "path": "tabulate/cli.py",
+    "url": "https://github.com/astanin/python-tabulate/blob/268615a5c27dc40e5c22454c07b44d5c50410da0/tabulate/cli.py"
+  },
+  {
+    "file_id": "H40",
+    "project": "pre-commit",
+    "licence": "MIT",
+    "repository_url": "https://github.com/pre-commit/pre-commit",
+    "commit": "60fc0f46df50e81255d3db66477bcea4222f5155",
+    "path": "pre_commit/commands/autoupdate.py",
+    "url": "https://github.com/pre-commit/pre-commit/blob/60fc0f46df50e81255d3db66477bcea4222f5155/pre_commit/commands/autoupdate.py"
+  },
+  {
+    "file_id": "H41",
+    "project": "contourpy",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/contourpy/contourpy",
+    "commit": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+    "path": "lib/contourpy/dechunk.py",
+    "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/lib/contourpy/dechunk.py"
+  },
+  {
+    "file_id": "H42",
+    "project": "xlsxwriter",
+    "licence": "BSD-2-Clause",
+    "repository_url": "https://github.com/jmcnamara/XlsxWriter",
+    "commit": "c111f6cd1c484381ec1423c9fd7b42fcdccd3204",
+    "path": "xlsxwriter/chart_line.py",
+    "url": "https://github.com/jmcnamara/XlsxWriter/blob/c111f6cd1c484381ec1423c9fd7b42fcdccd3204/xlsxwriter/chart_line.py"
+  },
+  {
+    "file_id": "H43",
+    "project": "xlsxwriter",
+    "licence": "BSD-2-Clause",
+    "repository_url": "https://github.com/jmcnamara/XlsxWriter",
+    "commit": "c111f6cd1c484381ec1423c9fd7b42fcdccd3204",
+    "path": "dev/fuzzing/xlsx_fuzzer.py",
+    "url": "https://github.com/jmcnamara/XlsxWriter/blob/c111f6cd1c484381ec1423c9fd7b42fcdccd3204/dev/fuzzing/xlsx_fuzzer.py"
+  },
+  {
+    "file_id": "H44",
+    "project": "langchain",
+    "licence": "MIT",
+    "repository_url": "https://github.com/langchain-ai/langchain",
+    "commit": "bb9a49069fb65ec02701e3b1daae607ffea67172",
+    "path": "libs/partners/anthropic/langchain_anthropic/output_parsers.py",
+    "url": "https://github.com/langchain-ai/langchain/blob/bb9a49069fb65ec02701e3b1daae607ffea67172/libs/partners/anthropic/langchain_anthropic/output_parsers.py"
+  },
+  {
+    "file_id": "H45",
+    "project": "mpmath",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/mpmath/mpmath",
+    "commit": "776dfbd4c133930ca41eb3284b5e564dcfd1fd01",
+    "path": "mpmath/functions/qfunctions.py",
+    "url": "https://github.com/mpmath/mpmath/blob/776dfbd4c133930ca41eb3284b5e564dcfd1fd01/mpmath/functions/qfunctions.py"
+  },
+  {
+    "file_id": "H46",
+    "project": "sentry-sdk",
+    "licence": "MIT",
+    "repository_url": "https://github.com/getsentry/sentry-python",
+    "commit": "50e96549632059d32df5d6d48b149d693313125f",
+    "path": "sentry_sdk/_types.py",
+    "url": "https://github.com/getsentry/sentry-python/blob/50e96549632059d32df5d6d48b149d693313125f/sentry_sdk/_types.py"
+  },
+  {
+    "file_id": "H47",
+    "project": "langchain",
+    "licence": "MIT",
+    "repository_url": "https://github.com/langchain-ai/langchain",
+    "commit": "bb9a49069fb65ec02701e3b1daae607ffea67172",
+    "path": "libs/langchain/langchain_classic/__init__.py",
+    "url": "https://github.com/langchain-ai/langchain/blob/bb9a49069fb65ec02701e3b1daae607ffea67172/libs/langchain/langchain_classic/__init__.py"
+  },
+  {
+    "file_id": "H48",
+    "project": "prometheus-client",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/prometheus/client_python",
+    "commit": "f97233ee386eb076e4892776f8c538783303cab4",
+    "path": "prometheus_client/openmetrics/exposition.py",
+    "url": "https://github.com/prometheus/client_python/blob/f97233ee386eb076e4892776f8c538783303cab4/prometheus_client/openmetrics/exposition.py"
+  },
+  {
+    "file_id": "H49",
+    "project": "mpmath",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/mpmath/mpmath",
+    "commit": "776dfbd4c133930ca41eb3284b5e564dcfd1fd01",
+    "path": "mpmath/functions/orthogonal.py",
+    "url": "https://github.com/mpmath/mpmath/blob/776dfbd4c133930ca41eb3284b5e564dcfd1fd01/mpmath/functions/orthogonal.py"
+  },
+  {
+    "file_id": "H50",
+    "project": "opentelemetry-instrumentation",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/open-telemetry/opentelemetry-python-contrib",
+    "commit": "5bb78c4aa604303b6e8420974a9817da0efdaf07",
+    "path": "instrumentation/opentelemetry-instrumentation-celery/src/opentelemetry/instrumentation/celery/__init__.py",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/5bb78c4aa604303b6e8420974a9817da0efdaf07/instrumentation/opentelemetry-instrumentation-celery/src/opentelemetry/instrumentation/celery/__init__.py"
+  },
+  {
+    "file_id": "H51",
+    "project": "sentry-sdk",
+    "licence": "MIT",
+    "repository_url": "https://github.com/getsentry/sentry-python",
+    "commit": "50e96549632059d32df5d6d48b149d693313125f",
+    "path": "sentry_sdk/integrations/gnu_backtrace.py",
+    "url": "https://github.com/getsentry/sentry-python/blob/50e96549632059d32df5d6d48b149d693313125f/sentry_sdk/integrations/gnu_backtrace.py"
+  },
+  {
+    "file_id": "H52",
+    "project": "google-genai",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/googleapis/python-genai",
+    "commit": "ff3167c194b2fba4aca5b440699a67b268b736c0",
+    "path": "google/genai/operations.py",
+    "url": "https://github.com/googleapis/python-genai/blob/ff3167c194b2fba4aca5b440699a67b268b736c0/google/genai/operations.py"
+  }
+]

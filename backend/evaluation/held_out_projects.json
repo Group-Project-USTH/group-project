@@ -1,0 +1,93 @@
+{
+  "snapshot": {
+    "url": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages.min.json",
+    "last_update": "2026-11-01 06:41:05"
+  },
+  "first_rank": 181,
+  "projects": [
+    {
+      "project": "tabulate",
+      "download_rank": 183,
+      "repository_url": "https://github.com/astanin/python-tabulate",
+      "commit": "268615a5c27dc40e5c22454c07b44d5c50410da0",
+      "licence": "MIT"
+    },
+    {
+      "project": "opentelemetry-instrumentation",
+      "download_rank": 190,
+      "repository_url": "https://github.com/open-telemetry/opentelemetry-python-contrib",
+      "commit": "5bb78c4aa604303b6e8420974a9817da0efdaf07",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "contourpy",
+      "download_rank": 196,
+      "repository_url": "https://github.com/contourpy/contourpy",
+      "commit": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "langchain",
+      "download_rank": 198,
+      "repository_url": "https://github.com/langchain-ai/langchain",
+      "commit": "bb9a49069fb65ec02701e3b1daae607ffea67172",
+      "licence": "MIT"
+    },
+    {
+      "project": "prometheus-client",
+      "download_rank": 199,
+      "repository_url": "https://github.com/prometheus/client_python",
+      "commit": "f97233ee386eb076e4892776f8c538783303cab4",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "google-genai",
+      "download_rank": 203,
+      "repository_url": "https://github.com/googleapis/python-genai",
+      "commit": "ff3167c194b2fba4aca5b440699a67b268b736c0",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "xlsxwriter",
+      "download_rank": 206,
+      "repository_url": "https://github.com/jmcnamara/XlsxWriter",
+      "commit": "c111f6cd1c484381ec1423c9fd7b42fcdccd3204",
+      "licence": "BSD-2-Clause"
+    },
+    {
+      "project": "identify",
+      "download_rank": 209,
+      "repository_url": "https://github.com/pre-commit/identify",
+      "commit": "9648508bf76863f6e17d1ef5f82886a31fcb8ed7",
+      "licence": "MIT"
+    },
+    {
+      "project": "pre-commit",
+      "download_rank": 211,
+      "repository_url": "https://github.com/pre-commit/pre-commit",
+      "commit": "60fc0f46df50e81255d3db66477bcea4222f5155",
+      "licence": "MIT"
+    },
+    {
+      "project": "sentry-sdk",
+      "download_rank": 217,
+      "repository_url": "https://github.com/getsentry/sentry-python",
+      "commit": "50e96549632059d32df5d6d48b149d693313125f",
+      "licence": "MIT"
+    },
+    {
+      "project": "gitpython",
+      "download_rank": 220,
+      "repository_url": "https://github.com/gitpython-developers/GitPython",
+      "commit": "69aaa75b65d1c1eecdd435398ba5c646b0a504bd",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "mpmath",
+      "download_rank": 221,
+      "repository_url": "https://github.com/mpmath/mpmath",
+      "commit": "776dfbd4c133930ca41eb3284b5e564dcfd1fd01",
+      "licence": "BSD-3-Clause"
+    }
+  ]
+}

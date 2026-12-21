@@ -9,7 +9,7 @@ Goal: a layout that is easy to navigate, scale and maintain.
 | `backend/` | the Python project (own `pyproject.toml`, `uv.lock`) |
 | `backend/src/maintainability_lens/` | the only Python package (src layout) |
 | `backend/tests/` | mirrors `backend/src/maintainability_lens/` |
-| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, the planted-defect set, and the rubric-only Approach's instructions. Its patches in `planted_defects/` and `fresh_planted_defects/` are the one exception to "never copies": each holds a few lines of a permissively licensed original as context |
+| `backend/evaluation/` | evaluation data: the Evaluation set and the Calibration set (references only, never copies) with the Calibration set's Risk profiles, the planted-defect set, the rubric-only Approach's instructions, and the held-out study's projects, originals and kind assignment. Its patches in `planted_defects/` and `fresh_planted_defects/` are the one exception to "never copies": each holds a few lines of a permissively licensed original as context |
 | `.claude-plugin/` | `marketplace.json`, `plugin.json` and `icon.png`: the repo root is the Claude Code plugin, so its MCP server runs from the installed copy's `backend/` |
 | `plugin/` | the plugin's own skills and hooks (later agents); `.claude/skills/` stays for third-party skills |
 | `scripts/` | one-off or ops scripts for the repo; never imported by the package |
