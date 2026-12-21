@@ -185,7 +185,9 @@ def test_check_planted_defects_fails_on_a_patch_that_does_not_apply(
     assert not list((tmp_path / "checkouts").glob("*-P01"))
 
 
-@pytest.mark.parametrize("approach", ["claude-code-skill", "claude-code-without-plugin"])
+@pytest.mark.parametrize(
+    "approach", ["claude-code-skill", "claude-code-without-plugin", "claude-code-rubric-only"]
+)
 def test_evaluate_set_with_claude_code_needs_a_model(
     approach: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

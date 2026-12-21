@@ -61,6 +61,7 @@ class ClaudeCodeOptions:
     max_turns: int = DEFAULT_MAX_TURNS
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS
     prompt_claim: str | None = None
+    rubric: str | None = None
 
 
 def build_request(options: ClaudeCodeOptions, checkout: Path, file: str) -> str:
@@ -71,10 +72,11 @@ def build_request(options: ClaudeCodeOptions, checkout: Path, file: str) -> str:
             "skill."
         )
     characteristics = ", ".join(characteristic.value for characteristic in Characteristic)
+    question = QUESTION_WITHOUT_PLUGIN if options.rubric is None else options.rubric
     request = (
         f"Evaluate the maintainability of the file {file} in the Python project at {checkout}, "
         f"for all five ISO/IEC 25010 maintainability Characteristics: {characteristics}. "
-        f"{QUESTION_WITHOUT_PLUGIN}"
+        f"{question}"
     )
     return request if options.sonarqube_server is None else f"{request} {SONARQUBE_HINT}"
 

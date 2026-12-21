@@ -63,8 +63,9 @@ _Avoid_: benchmark, corpus, training set
 
 **Approach**:
 One way of giving Verdicts on the Evaluation set: size only, Ratings only, the Claude Code
-skill, Claude Code without the plugin, Claude Code with the SonarQube plugin, or the
-DeepAgents agent (removed, but its recorded Findings are still scored).
+skill, Claude Code without the plugin, Claude Code with the SonarQube plugin, Claude Code with
+the skill's rubric alone (no MCP server, no Measures), or the DeepAgents agent (removed, but its
+recorded Findings are still scored).
 _Avoid_: baseline, executor, method, strategy
 
 **Run**:

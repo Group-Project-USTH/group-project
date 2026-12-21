@@ -42,7 +42,11 @@ CLAUDE_CODE_APPROACHES = (
     Approach.CLAUDE_CODE_SKILL,
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
     Approach.CLAUDE_CODE_SONARQUBE,
+    Approach.CLAUDE_CODE_RUBRIC_ONLY,
 )
+# Why: fixed in docs/evaluation/held-out-study.md: step 4 of the skill at the freeze, without
+# its Ratings, Risk profiles and Measures.
+DEFAULT_RUBRIC_FILE = Path("evaluation/rubric_only_instructions.md")
 DEFAULT_SONARQUBE_URL = "http://127.0.0.1:9100"
 
 
@@ -111,6 +115,12 @@ def _parser() -> argparse.ArgumentParser:
         "--sonarqube-plugin-dir",
         type=Path,
         help="The SonarQube plugin root; required for claude-code-sonarqube.",
+    )
+    evaluate_set.add_argument(
+        "--rubric-file",
+        type=Path,
+        default=DEFAULT_RUBRIC_FILE,
+        help="The instructions claude-code-rubric-only gets instead of the plugin.",
     )
     add_sonarqube_server_arguments(evaluate_set)
     scan = sub.add_parser(
@@ -269,6 +279,11 @@ def run_evaluate_set(args: argparse.Namespace) -> int:
                 args.sonarqube_plugin_dir.resolve() if args.sonarqube_plugin_dir else None
             ),
             sonarqube_server=sonarqube_server,
+            rubric=(
+                args.rubric_file.read_text()
+                if args.approach is Approach.CLAUDE_CODE_RUBRIC_ONLY
+                else None
+            ),
         )
     evaluation_files = load_set_files(args.evaluation_set, args.planted_defect_set)
     if args.file_ids is not None:

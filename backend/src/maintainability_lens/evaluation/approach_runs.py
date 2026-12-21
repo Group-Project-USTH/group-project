@@ -28,6 +28,7 @@ RUNNABLE_APPROACHES = (
     Approach.CLAUDE_CODE_SKILL,
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN,
     Approach.CLAUDE_CODE_SONARQUBE,
+    Approach.CLAUDE_CODE_RUBRIC_ONLY,
 )
 
 logger = logging.getLogger(__name__)
@@ -59,6 +60,11 @@ def build_decider(approach: Approach, claude_code_options: ClaudeCodeOptions | N
         claude_code_options = replace(
             claude_code_options, sonarqube_plugin_directory=None, sonarqube_server=None
         )
+    if approach is Approach.CLAUDE_CODE_RUBRIC_ONLY:
+        if claude_code_options.rubric is None:
+            raise ValueError(f"{approach} needs a rubric")
+        return partial(decide_with_claude_code, replace(claude_code_options, plugin_directory=None))
+    claude_code_options = replace(claude_code_options, rubric=None)
     if approach is Approach.CLAUDE_CODE_WITHOUT_PLUGIN:
         claude_code_options = replace(claude_code_options, plugin_directory=None)
     return partial(decide_with_claude_code, claude_code_options)

@@ -12,6 +12,7 @@ APPROACH_LABELS = {
     Approach.CLAUDE_CODE_SKILL: "with the plugin",
     Approach.CLAUDE_CODE_WITHOUT_PLUGIN: "without the plugin",
     Approach.CLAUDE_CODE_SONARQUBE: "with SonarQube",
+    Approach.CLAUDE_CODE_RUBRIC_ONLY: "with the rubric alone",
 }
 
 
