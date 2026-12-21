@@ -129,7 +129,11 @@ def is_in_band(value: int, band: tuple[int, int | None]) -> bool:
 
 
 def pick_from_cell(
-    cell: list[CandidateFile], count: int, picks_per_project: Counter[str], generator: random.Random
+    cell: list[CandidateFile],
+    count: int,
+    picks_per_project: Counter[str],
+    generator: random.Random,
+    maximum_files_per_project: int,
 ) -> list[CandidateFile]:
     pool = generator.sample(cell, len(cell))
     picked: list[CandidateFile] = []
@@ -137,7 +141,7 @@ def pick_from_cell(
         open_pool = [
             candidate
             for candidate in pool
-            if picks_per_project[candidate.project.name] < MAXIMUM_FILES_PER_PROJECT
+            if picks_per_project[candidate.project.name] < maximum_files_per_project
         ]
         if not open_pool:
             break
@@ -152,7 +156,12 @@ def split_evenly(total: int, parts: int) -> list[int]:
     return [total // parts + (1 if index < total % parts else 0) for index in range(parts)]
 
 
-def select_evaluation_set(candidates: list[CandidateFile], seed: int) -> list[CandidateFile]:
+def select_evaluation_set(
+    candidates: list[CandidateFile],
+    seed: int,
+    files_per_size_band: int = FILES_PER_SIZE_BAND,
+    maximum_files_per_project: int = MAXIMUM_FILES_PER_PROJECT,
+) -> list[CandidateFile]:
     generator = random.Random(seed)
     picks_per_project: Counter[str] = Counter()
     selected: list[CandidateFile] = []
@@ -169,10 +178,12 @@ def select_evaluation_set(candidates: list[CandidateFile], seed: int) -> list[Ca
             for band in COMPLEXITY_BANDS
         ]
         cells_by_scarcity = sorted(range(len(cells)), key=lambda index: len(cells[index]))
-        remaining = FILES_PER_SIZE_BAND
+        remaining = files_per_size_band
         for position, index in enumerate(cells_by_scarcity):
             share = split_evenly(remaining, len(cells) - position)[0]
-            picked = pick_from_cell(cells[index], share, picks_per_project, generator)
+            picked = pick_from_cell(
+                cells[index], share, picks_per_project, generator, maximum_files_per_project
+            )
             selected.extend(picked)
             remaining -= len(picked)
     return generator.sample(selected, len(selected))
@@ -199,6 +210,17 @@ def load_excluded_files(excluded_sets: list[Path]) -> set[tuple[str, str]]:
     }
 
 
+def load_source_projects(projects_file: Path | None) -> list[SourceProject]:
+    if projects_file is None:
+        return SOURCE_PROJECTS
+    return [
+        SourceProject(
+            project["project"], project["repository_url"], project["commit"], project["licence"]
+        )
+        for project in json.loads(projects_file.read_text())["projects"]
+    ]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("corpus_directory", type=Path)
@@ -206,16 +228,21 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=RANDOM_SEED)
     parser.add_argument("--id-prefix", default="F")
     parser.add_argument("--exclude", type=Path, nargs="*", default=[])
+    parser.add_argument("--projects", type=Path, help="Projects to draw from, instead of the six.")
+    parser.add_argument("--files-per-size-band", type=int, default=FILES_PER_SIZE_BAND)
+    parser.add_argument("--maximum-files-per-project", type=int, default=MAXIMUM_FILES_PER_PROJECT)
     args = parser.parse_args()
     args.corpus_directory.mkdir(parents=True, exist_ok=True)
     excluded_files = load_excluded_files(args.exclude)
     candidates = [
         candidate
-        for project in SOURCE_PROJECTS
+        for project in load_source_projects(args.projects)
         for candidate in find_candidate_files(project, check_out(project, args.corpus_directory))
         if (project.name, candidate.path) not in excluded_files
     ]
-    selected = select_evaluation_set(candidates, args.seed)
+    selected = select_evaluation_set(
+        candidates, args.seed, args.files_per_size_band, args.maximum_files_per_project
+    )
     evaluation_set = [
         describe(position, candidate, args.id_prefix)
         for position, candidate in enumerate(selected, start=1)

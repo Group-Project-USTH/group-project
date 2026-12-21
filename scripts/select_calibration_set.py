@@ -171,10 +171,10 @@ def describe_risk_profiles(
 
 
 def find_candidate_systems(
-    packages: list[str], excluded_repository_urls: set[str]
+    packages: list[str], excluded_repository_urls: set[str], first_rank: int = 1
 ) -> Iterator[CalibrationSystem]:
     seen_repository_urls = set(excluded_repository_urls)
-    for download_rank, package in enumerate(packages, start=1):
+    for download_rank, package in enumerate(packages[first_rank - 1 :], start=first_rank):
         repository_url = find_repository_url(package)
         if repository_url is None or repository_url.lower() in seen_repository_urls:
             continue
