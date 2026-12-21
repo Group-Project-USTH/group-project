@@ -632,3 +632,20 @@ def test_measure_source_gives_the_measures_measure_project_gives_for_that_file(
 
 def test_measure_source_gives_nothing_for_code_that_does_not_parse() -> None:
     assert measure_source("def f(:\n", "app.py") is None
+
+
+def test_module_state_and_hidden_dependencies_are_measured_only_where_present(
+    tmp_path: Path,
+) -> None:
+    write_module(tmp_path, "store.py", "class Store:\n    pass\n")
+    write_module(
+        tmp_path,
+        "app.py",
+        "from store import Store\n\nSEEN = set()\n\n\n"
+        "def remember(key):\n    SEEN.add(key)\n\n\n"
+        "def open_store():\n    return Store()\n\n\n"
+        "def plain(key):\n    return key\n",
+    )
+
+    assert measure_values(tmp_path, MeasureName.MODULE_STATE) == {"remember": 1}
+    assert measure_values(tmp_path, MeasureName.HIDDEN_DEPENDENCIES) == {"open_store": 1}

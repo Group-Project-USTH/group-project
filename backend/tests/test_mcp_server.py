@@ -43,6 +43,46 @@ def test_measure_tool_keeps_only_the_most_complex_functions() -> None:
     assert result.structured_content["function_count"] == 3
 
 
+def write_units_with_hidden_dependencies(target: Path) -> None:
+    (target / "app.py").write_text(
+        "import os\nimport subprocess\nimport time\n\nLOG = []\n\n\n"
+        "def branchy(x):\n    if x:\n        return 1\n    return 0\n\n\n"
+        "def record(line):\n    LOG.append(line)\n    return time.time()\n\n\n"
+        "def build_runner():\n    return subprocess.run(['ls']), os.getenv('A'), time.time()\n"
+    )
+    (target / "test_app.py").write_text(
+        "import time\n\n\ndef test_now():\n    assert time.time()\n"
+    )
+
+
+def test_measure_tool_lists_production_units_with_the_most_hidden_dependencies_first(
+    tmp_path: Path,
+) -> None:
+    write_units_with_hidden_dependencies(tmp_path)
+
+    summary = call_tool({"target": str(tmp_path)}).structured_content
+
+    assert [(unit["function"], unit["value"]) for unit in summary["units_with_module_state"]] == [
+        ("record", 1)
+    ]
+    assert [
+        (unit["function"], unit["value"], unit["is_constructor_or_factory"])
+        for unit in summary["units_with_hidden_dependencies"]
+    ] == [("build_runner", 3, True), ("record", 1, False)]
+    assert all("is_constructor_or_factory" not in measure for measure in summary["measures"])
+
+
+def test_measure_tool_caps_the_unit_lists_at_the_function_limit(tmp_path: Path) -> None:
+    write_units_with_hidden_dependencies(tmp_path)
+
+    summary = call_tool({"target": str(tmp_path), "function_limit": 1}).structured_content
+
+    assert {measure["function"] for measure in summary["measures"]} == {"branchy"}
+    assert [unit["function"] for unit in summary["units_with_hidden_dependencies"]] == [
+        "build_runner"
+    ]
+
+
 def test_measure_tool_reports_a_missing_target_as_an_error(tmp_path: Path) -> None:
     result = call_tool({"target": str(tmp_path / "nope")})
 

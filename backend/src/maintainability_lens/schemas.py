@@ -47,6 +47,8 @@ class MeasureName(StrEnum):
     FILE_LINES_OF_CODE = "file_lines_of_code"
     DUPLICATED_LINES = "duplicated_lines"
     FILE_FAN_IN = "file_fan_in"
+    MODULE_STATE = "module_state"
+    HIDDEN_DEPENDENCIES = "hidden_dependencies"
 
 
 class Measure(BaseModel):
@@ -57,16 +59,73 @@ class Measure(BaseModel):
     line_start: int = Field(ge=1)
     line_end: int = Field(ge=1)
     is_test_code: bool = False
+    # Why: carried only to the units_with_hidden_dependencies entries, not shown on every Measure.
+    is_constructor_or_factory: bool = Field(default=False, exclude=True)
+
+
+class CountedUnit(BaseModel):
+    function: str
+    file: str
+    line_start: int = Field(ge=1)
+    line_end: int = Field(ge=1)
+    value: int = Field(ge=1)
+
+
+class UnitWithHiddenDependencies(CountedUnit):
+    is_constructor_or_factory: bool
 
 
 class ProjectMeasures(BaseModel):
     measures: list[Measure] = Field(default_factory=list)
     unparsed_files: list[str] = Field(default_factory=list)
 
+    def find_production_units_measured_by(self, name: MeasureName) -> list[tuple[str, Measure]]:
+        return sorted(
+            (
+                (measure.function, measure)
+                for measure in self.measures
+                if measure.name is name
+                and measure.function is not None
+                and not measure.is_test_code
+            ),
+            key=lambda unit: (-unit[1].value, unit[1].file, unit[1].line_start),
+        )
+
+    def list_units_with_module_state(self) -> list[CountedUnit]:
+        return [
+            CountedUnit(
+                function=function,
+                file=measure.file,
+                line_start=measure.line_start,
+                line_end=measure.line_end,
+                value=measure.value,
+            )
+            for function, measure in self.find_production_units_measured_by(
+                MeasureName.MODULE_STATE
+            )
+        ]
+
+    def list_units_with_hidden_dependencies(self) -> list[UnitWithHiddenDependencies]:
+        return [
+            UnitWithHiddenDependencies(
+                function=function,
+                file=measure.file,
+                line_start=measure.line_start,
+                line_end=measure.line_end,
+                value=measure.value,
+                is_constructor_or_factory=measure.is_constructor_or_factory,
+            )
+            for function, measure in self.find_production_units_measured_by(
+                MeasureName.HIDDEN_DEPENDENCIES
+            )
+        ]
+
 
 class ProjectMeasureSummary(BaseModel):
     measures: list[Measure]
     function_count: int = Field(ge=0)
+    units_with_module_state: list[CountedUnit]
+    units_with_hidden_dependencies: list[UnitWithHiddenDependencies]
     unparsed_files: list[str]
 
 
@@ -155,6 +214,8 @@ class FileProfile(BaseModel):
     fan_in_band: RiskBand
     risk_profiles: list[RiskProfile]
     units_above_low_risk: list[BandedUnit]
+    units_with_module_state: list[CountedUnit]
+    units_with_hidden_dependencies: list[UnitWithHiddenDependencies]
     project_characteristic_ratings: list[CharacteristicRating]
     project_system_property_ratings: list[SystemPropertyRating]
 

@@ -32,6 +32,12 @@ in `plugin/`; Python goes in `backend/`.
   methods) from `ast`; one module per tool (`function_measures.py` for lizard,
   `cognitive_complexity.py` for complexipy) attaches its numbers to those units;
   `unit_interfacing.py` turns each unit's parameter count into a Measure;
+  `unit_scope.py` finds which names a unit binds and which it takes from its module;
+  `module_state.py` counts the module-level mutable objects each unit reads or writes;
+  `hidden_dependencies.py` counts what each unit obtains itself instead of receiving
+  (project classes it instantiates, standard-library clients, the clock, the environment,
+  other modules' module-level objects); `project_definitions.py` indexes the project's
+  top-level classes and objects, and `import_bindings.py` resolves the names imports bind;
   `parsed_file.py` parses each file once and finds its code lines; `file_volume.py` counts
   them; `duplication.py` finds 6-line blocks repeated across files; `module_coupling.py`
   resolves imports to project files and counts each file's fan-in;

@@ -84,3 +84,38 @@ def test_an_unparsed_file_has_no_profile(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="could not be parsed"):
         profile(tmp_path, "broken.py")
+
+
+def write_project_with_hidden_dependencies(target: Path) -> None:
+    (target / "store.py").write_text("class Store:\n    pass\n")
+    (target / "app.py").write_text(
+        "import time\nfrom store import Store\n\nSEEN = set()\n\n\n"
+        "class Cache:\n    def __init__(self):\n        self.store = Store()\n\n"
+        "    def remember(self, key):\n        SEEN.add(key)\n"
+        "        return Store(), time.time()\n"
+    )
+    (target / "test_app.py").write_text(
+        "from store import Store\n\n\ndef test_store():\n    assert Store()\n"
+    )
+
+
+def test_lists_the_units_with_module_state_or_hidden_dependencies(tmp_path: Path) -> None:
+    write_project_with_hidden_dependencies(tmp_path)
+
+    file_profile = profile(tmp_path, "app.py")
+
+    assert [(unit.function, unit.value) for unit in file_profile.units_with_module_state] == [
+        ("Cache.remember", 1)
+    ]
+    assert [
+        (unit.function, unit.value, unit.is_constructor_or_factory)
+        for unit in file_profile.units_with_hidden_dependencies
+    ] == [("Cache.remember", 2, False), ("Cache.__init__", 1, True)]
+
+
+def test_lists_no_unit_of_test_code(tmp_path: Path) -> None:
+    write_project_with_hidden_dependencies(tmp_path)
+
+    file_profile = profile(tmp_path, "test_app.py")
+
+    assert file_profile.units_with_hidden_dependencies == []

@@ -33,6 +33,17 @@ project_measure_cache = ProjectMeasureCache()
 working_tree_cache = ProjectMeasureCache(measure=measure_working_tree)
 measure_commit_once = lru_cache(maxsize=DEFAULT_COMMIT_LIMIT)(measure_commit)
 
+COUNTED_MEASURES_DESCRIPTION = (
+    "Module state counts the module-level lists, dicts, sets and bytearrays (or names rebound "
+    "through `global`) that some function mutates and this function reads or writes. Hidden "
+    "dependencies counts what the function obtains itself instead of receiving: instances of "
+    "classes from other production modules of the project (not exceptions, dataclasses, enums, "
+    "named tuples, typed dicts or pydantic models), the standard library's network and process "
+    "clients (`subprocess`, `socket`, ...), the clock, the environment, and module-level objects "
+    "of other production modules; `is_constructor_or_factory` marks `__init__` and factories. "
+    "Both lists hold production functions only, with the highest count first. Neither Measure "
+    "has a risk band or a Rating."
+)
 FILE_DESCRIPTION = (
     "One Python file, relative to `target` with forward slashes. Duplication and fan-in are "
     "still counted against the whole project."
@@ -63,11 +74,12 @@ def measure_scope(target: str, file: str | None) -> ProjectMeasures:
     name="measure_project",
     description=(
         "Compute Measures (cyclomatic complexity, cognitive complexity, lines of code, "
-        "parameter count) for the Python functions under `target`, an absolute directory "
-        "path. Returns every Measure of "
+        "parameter count, module state, hidden dependencies) for the Python functions "
+        "under `target`, an absolute directory path. Returns every Measure of "
         "the `function_limit` functions with the highest cyclomatic complexity, the number of "
-        "functions measured, and files that could not be parsed. With `file`, only that "
-        "file's functions."
+        "functions measured, up to `function_limit` functions each with module state or "
+        "hidden dependencies, and files that could not be parsed. With `file`, only that "
+        "file's functions. " + COUNTED_MEASURES_DESCRIPTION
     ),
 )
 def measure_target(
@@ -101,8 +113,10 @@ def rate_target(target: str) -> ProjectRatings:
         "Profile one Python file of the project under `target`, an absolute directory path. "
         "A file has too few units for a Rating of its own, so this returns its Risk profiles, "
         "each function outside the low risk band with its Measure and band (unit size, unit "
-        "complexity, unit interfacing), its lines of code, duplicated lines, and fan-in with "
-        "its band, plus the Ratings of the whole project as context."
+        "complexity, unit interfacing), each function with module state or hidden "
+        "dependencies, its lines of code, duplicated lines, and fan-in with "
+        "its band, plus the Ratings of the whole project as context. "
+        + COUNTED_MEASURES_DESCRIPTION
     ),
 )
 def profile_target(target: str, file: RequiredFileArgument) -> FileProfile:
