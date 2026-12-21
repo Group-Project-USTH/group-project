@@ -48,18 +48,51 @@ properties it misses, used only for those properties.
 2. **New testability Measures**, for the kinds no Approach detected. Each is computed from
    `ast` by our code, gives a number per unit with its lines, and is served by
    `measure_project` and `profile_file`:
-   - **Module state:** the module-level mutable objects (a list, dict or set literal or
-     constructor call, or a name rebound through `global`) that a unit reads or writes.
-     Catalogue: Fowler, *Refactoring*, 2nd ed., "Global Data" and "Mutable Data".
-   - **Constructed collaborators:** the classes from other modules of the project, or the
-     network, file or process clients of the standard library, that a unit instantiates in
-     its body instead of receiving. `__init__` and factories named as such are counted
-     separately. Catalogue: Feathers, *Working Effectively with Legacy Code* (2004), ch. 9,
-     "I Can't Get This Class into a Test Harness", "The Case of the Hidden Dependency",
-     checked against the book before the Measure's PR.
+   - **Module state:** the distinct module-level mutable objects a unit reads or writes. An
+     object counts if, at the module's top level, it is bound to a list, dict or set display
+     or comprehension, or to a call of `list`, `dict`, `set`, `bytearray`, `defaultdict`,
+     `OrderedDict`, `deque` or `Counter`, or is declared `global` in a unit; and if some unit
+     of the module mutates it (a mutating method call, a subscript assignment or `del`, an
+     augmented assignment, or a `global` rebinding), directly or through a local alias
+     (`x = NAME`, then a mutation of `x`). A module-level collection no unit mutates is a
+     lookup table and does not count. Catalogue: Fowler, *Refactoring*, 2nd ed., "Global
+     Data" and "Mutable Data".
+   - **Hidden dependencies:** the distinct dependencies a unit obtains itself instead of
+     receiving them:
+     - a class of another production module of the project that the unit instantiates,
+       except inside a `raise`, an exception class (its bases reach `Exception` or
+       `BaseException`, directly or through project classes), or a value type (a
+       `dataclass`, or a subclass of `NamedTuple`, an enum, `TypedDict` or pydantic
+       `BaseModel`);
+     - a network or process client of the standard library (`socket.socket`,
+       `socket.create_connection`, `http.client.HTTPConnection` and `HTTPSConnection`,
+       `urllib.request.urlopen`, `smtplib.SMTP`, `ftplib.FTP`, `sqlite3.connect`, and
+       `subprocess.Popen`, `run`, `call` and `check_output`), but not `open`, because file
+       I/O is often the unit's own job;
+     - an ambient read: the clock (`datetime.datetime.now`, `utcnow` and `today`,
+       `datetime.date.today`, `time.time`, `time.time_ns`), the environment (`os.environ`,
+       `os.getenv`), or a module-level object of another production module of the project
+       (a name that module binds at its top level to a call result, not to a class, a
+       function, a constant literal or a module). The clock and the environment count once
+       each.
+
+     `__init__` and factories named as such (`create_`, `make_`, `build_`, `_factory`, or a
+     `from_` classmethod) are listed, and marked. Catalogue: Feathers, *Working Effectively
+     with Legacy Code* (2004), ch. 9, "I Can't Get This Class into a Test Harness", "The Case
+     of the Hidden Dependency", checked against the book before the Measure's PR; and, for
+     the ambient reads, Fowler, *Refactoring*, 2nd ed., "Global Data".
 
    Neither gets a risk band or a Rating: no published table exists, and calibrating one is
-   out of scope. They are listed per unit, like the units above the low risk band.
+   out of scope. They are listed per unit, like the units above the low risk band, for
+   production code only, with the highest count first.
+
+   Both definitions were revised on 2026-12-21, on development data only (P, Q, N, H) and
+   before the freeze: "constructed collaborators" became hidden dependencies, and module
+   state gained `bytearray` and local aliases. Planted defects whose Measure rose on the
+   planted unit: mutable module state 3 → 4 of 4, hard-wired dependency 1 → 3 of 9. Flagged
+   production units on the originals, hidden dependencies before → after: N 31 → 25 units,
+   14 → 14 of 26 originals; H 54 → 50 units, 18 → 14 of 52 originals. Module state did not
+   change on the originals (N 1 unit, H 5 units).
 3. **The Measures alone, as an Approach.** Claude Code without the plugin, with its question
    unchanged, plus the `maintainability-lens` MCP server and one sentence saying its tools
    give Measures of the project, as the SonarQube Approach is told about its server. No
@@ -170,7 +203,7 @@ first held-out set H.
 Each item is its own PR:
 
 1. **This plan**, with the decisions settled.
-2. **Measures:** module state and constructed collaborators, in `measures/`, served by the
+2. **Measures:** module state and hidden dependencies, in `measures/`, served by the
    MCP server, with tests and the development counts above.
 3. **Harness:**
    - the Measures-alone Approach (`claude-code-measures-only`), and its line in the
