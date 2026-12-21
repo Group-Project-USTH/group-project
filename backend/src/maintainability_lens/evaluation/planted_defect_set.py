@@ -19,6 +19,11 @@ class PlantedDefectKind(StrEnum):
     HARD_WIRED_DEPENDENCY = "hard_wired_dependency"
     HARD_CODED_SPECIALISATION = "hard_coded_specialisation"
     PRIVATE_REACH_IN = "private_reach_in"
+    MESSAGE_CHAIN = "message_chain"
+    MUTABLE_MODULE_STATE = "mutable_module_state"
+    BENIGN_LONG_MAPPING = "benign_long_mapping"
+    BENIGN_MANY_FIELDS = "benign_many_fields"
+    BENIGN_FLAT_DISPATCH = "benign_flat_dispatch"
 
 
 @dataclass(frozen=True)
@@ -27,6 +32,7 @@ class PlantedDefectKindSpec:
     also_expected: tuple[Characteristic, ...]
     measured_as: SystemProperty | None
     may_improve: SystemProperty | None = None
+    is_benign: bool = False
 
 
 # Why: fixed in docs/evaluation/planted-defects.md before any planted defect was written.
@@ -64,6 +70,26 @@ PLANTED_DEFECT_KINDS = {
     ),
     PlantedDefectKind.PRIVATE_REACH_IN: PlantedDefectKindSpec(
         Characteristic.MODULARITY, (Characteristic.MODIFIABILITY,), None
+    ),
+    # Why: these five were fixed in docs/evaluation/held-out-study.md before any file was chosen.
+    PlantedDefectKind.MESSAGE_CHAIN: PlantedDefectKindSpec(
+        Characteristic.MODULARITY,
+        (Characteristic.MODIFIABILITY, Characteristic.ANALYSABILITY),
+        None,
+    ),
+    PlantedDefectKind.MUTABLE_MODULE_STATE: PlantedDefectKindSpec(
+        Characteristic.TESTABILITY,
+        (Characteristic.ANALYSABILITY, Characteristic.MODIFIABILITY),
+        None,
+    ),
+    PlantedDefectKind.BENIGN_LONG_MAPPING: PlantedDefectKindSpec(
+        Characteristic.ANALYSABILITY, (), SystemProperty.UNIT_SIZE, is_benign=True
+    ),
+    PlantedDefectKind.BENIGN_MANY_FIELDS: PlantedDefectKindSpec(
+        Characteristic.REUSABILITY, (), SystemProperty.UNIT_INTERFACING, is_benign=True
+    ),
+    PlantedDefectKind.BENIGN_FLAT_DISPATCH: PlantedDefectKindSpec(
+        Characteristic.TESTABILITY, (), SystemProperty.UNIT_COMPLEXITY, is_benign=True
     ),
 }
 

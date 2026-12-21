@@ -500,3 +500,53 @@ def test_score_planted_defects_finds_no_difference_on_a_single_original(
         "(higher is better) | 100.0% | 0.0% | +100.0 pt | +100.0 pt to +100.0 pt | "
     )
     assert detection.endswith("| no difference |")
+
+
+def test_score_planted_defects_reads_run_counts_and_baseline_runs_from_flags(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    planted_defect_set = tmp_path / "planted_defect_set.json"
+    planted_defect_set.write_text(
+        json.dumps(
+            [
+                {
+                    "planted_id": "P01",
+                    "file_id": "F01",
+                    "kind": "tangled_branching",
+                    "patch": "P01.patch",
+                    "planted_lines": [{"file": "app.py", "line_start": 1, "line_end": 5}],
+                }
+            ]
+        )
+    )
+    skill, without = "claude-code-skill", "claude-code-without-plugin"
+    failing_first_three = ["fail", "fail", "fail", "pass", "pass"]
+    folders = {
+        "--with-plugin": write_skill_findings(tmp_path / "with", failing_first_three, skill, "P01"),
+        "--without-plugin": write_skill_findings(tmp_path / "plain", ["pass"] * 5, without, "P01"),
+        "--with-plugin-originals": write_skill_findings(tmp_path / "with-o", ["pass"] * 5, skill),
+        "--without-plugin-originals": write_skill_findings(
+            tmp_path / "plain-o", ["pass"] * 5, without
+        ),
+    }
+    arguments = [part for option, folder in folders.items() for part in (option, str(folder))]
+
+    code = cli.main(
+        [
+            "score-planted-defects",
+            "--planted-defect-set",
+            str(planted_defect_set),
+            *arguments,
+            "--planted-repetitions",
+            "3",
+            "--baseline-repetitions",
+            "0",
+            "1",
+            "2",
+        ]
+    )
+
+    output = capsys.readouterr().out
+    assert code == 0
+    detection = next(line for line in output.splitlines() if line.startswith("| detection:"))
+    assert "| 100.0% | 0.0% | +100.0 pt |" in detection

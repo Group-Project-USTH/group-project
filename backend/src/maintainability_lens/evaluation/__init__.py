@@ -40,6 +40,7 @@ from maintainability_lens.evaluation.paired_comparison import (
 from maintainability_lens.evaluation.planted_defect_checks import check_planted_defect
 from maintainability_lens.evaluation.planted_defect_scores import (
     PlantedDefectRuns,
+    RunRepetitions,
     score_planted_defects,
 )
 from maintainability_lens.evaluation.planted_defect_set import (
@@ -92,6 +93,7 @@ __all__ = [
     "PlantedDefectRuns",
     "PlantedLines",
     "RecordedFileFindings",
+    "RunRepetitions",
     "SonarQubeScanError",
     "SonarQubeServer",
     "append_recorded_findings",
