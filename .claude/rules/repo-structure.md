@@ -50,7 +50,8 @@ in `plugin/`; Python goes in `backend/`.
   `planted_defect_set.py` loads the planted-defect set and its kinds,
   `planted_defect_checks.py` checks that a patch did what its kind requires;
   `planted_defect_scores.py` scores one Approach against another on them by the planted-defect
-  criteria; one module per runnable Approach (`size_only.py`, `ratings_only.py`,
+  criteria, with the rows, the pass-share guard and the claim they make in
+  `planted_defect_rows.py`; one module per runnable Approach (`size_only.py`, `ratings_only.py`,
   `claude_code_skill.py`, which also runs Claude Code without the plugin, with the
   SonarQube plugin, with the skill's rubric alone and with the Measures alone) turns a file
   into Findings;

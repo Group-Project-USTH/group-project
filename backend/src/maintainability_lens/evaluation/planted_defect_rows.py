@@ -1,6 +1,9 @@
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from maintainability_lens.evaluation.paired_comparison import (
+    ComparedRow,
+    ComparisonOutcome,
     ComparisonRow,
     Counts,
     Direction,
@@ -17,6 +20,24 @@ ALL = "all"
 MEASURED = "measured kinds"
 NOT_MEASURED = "not-measured kinds"
 BENIGN = "benign controls"
+TARGETED = "targeted kinds"
+# Why: fixed in docs/evaluation/light-touch-study.md, "What is scored": the kinds a Measure
+# covers, old or new.
+TARGETED_KINDS = frozenset(
+    {
+        PlantedDefectKind.LONG_FUNCTION,
+        PlantedDefectKind.TANGLED_BRANCHING,
+        PlantedDefectKind.LONG_PARAMETER_LIST,
+        PlantedDefectKind.COPIED_BLOCK,
+        PlantedDefectKind.HUB,
+        PlantedDefectKind.MUTABLE_MODULE_STATE,
+        PlantedDefectKind.HARD_WIRED_DEPENDENCY,
+    }
+)
+# Why: fixed in docs/evaluation/light-touch-study.md, decision 2: without the plugin Claude
+# passed 88.8% of the held-out originals, and a plugin passing under 79% is still mostly
+# strictness.
+PASS_SHARE_GUARD_MARGIN = 0.10
 
 
 def lift(scope: str, planted_tally: str, baseline_tally: str) -> Callable[[Counts], float | None]:
@@ -28,29 +49,39 @@ def lift(scope: str, planted_tally: str, baseline_tally: str) -> Callable[[Count
     return value_of
 
 
-def detection_rows(
+def detection_row(
     scope: str, label: str, direction: Direction, is_primary: bool = False
-) -> list[ComparisonRow]:
-    return [
-        ComparisonRow(
-            f"detection{label}: fail share on the primary Characteristic, planted minus baseline",
-            direction,
-            lift(scope, "fails", "fails"),
-            is_primary=is_primary,
-        ),
-        ComparisonRow(
-            f"detection that points at the defect{label}: fail share citing the planted lines, "
-            "minus baseline",
-            direction,
-            lift(scope, "pointing", "fails"),
-        ),
-    ]
+) -> ComparisonRow:
+    return ComparisonRow(
+        f"detection{label}: fail share on the primary Characteristic, planted minus baseline",
+        direction,
+        lift(scope, "fails", "fails"),
+        is_primary=is_primary,
+    )
 
 
-ROWS = [
-    *detection_rows(ALL, "", Direction.HIGHER_IS_BETTER, is_primary=True),
+def pointing_row(scope: str, label: str, direction: Direction) -> ComparisonRow:
+    return ComparisonRow(
+        f"detection that points at the defect{label}: fail share citing the planted lines, "
+        "minus baseline",
+        direction,
+        lift(scope, "pointing", "fails"),
+    )
+
+
+def detection_rows(scope: str, label: str, direction: Direction) -> list[ComparisonRow]:
+    return [detection_row(scope, label, direction), pointing_row(scope, label, direction)]
+
+
+DETECTION_ROW = detection_row(ALL, "", Direction.HIGHER_IS_BETTER, is_primary=True)
+JUDGED_ROWS = [
+    DETECTION_ROW,
+    pointing_row(ALL, "", Direction.HIGHER_IS_BETTER),
     *detection_rows(MEASURED, f", {MEASURED}", Direction.HIGHER_IS_BETTER),
     *detection_rows(NOT_MEASURED, f", {NOT_MEASURED}", Direction.HIGHER_IS_BETTER),
+]
+TARGETED_KINDS_ROW = detection_row(TARGETED, f", {TARGETED}", Direction.HIGHER_IS_BETTER)
+REPORTED_ROWS = [
     ComparisonRow(
         "planted: fail share on the primary Characteristic",
         Direction.NOT_JUDGED,
@@ -104,6 +135,13 @@ ROWS = [
 ]
 
 
+PASS_SHARE_GUARD_ROW = ComparisonRow(
+    "guard: pass share on the originals, holds if the lower end of its interval is above "
+    f"{-100 * PASS_SHARE_GUARD_MARGIN:.1f} pt",
+    Direction.HIGHER_IS_BETTER,
+    ratio("pass", "verdicts"),
+    guard_margin=PASS_SHARE_GUARD_MARGIN,
+)
 ORIGINAL_ROWS = [
     ComparisonRow("originals: pass share", Direction.NOT_JUDGED, ratio("pass", "verdicts")),
     *[
@@ -120,3 +158,34 @@ ORIGINAL_ROWS = [
         ratio("unanimous pairs", "repeated pairs"),
     ),
 ]
+
+
+def list_planted_rows(has_targeted_kinds_and_guard: bool) -> list[ComparisonRow]:
+    targeted = [TARGETED_KINDS_ROW] if has_targeted_kinds_and_guard else []
+    return [*JUDGED_ROWS, *targeted, *REPORTED_ROWS]
+
+
+def list_original_rows(has_targeted_kinds_and_guard: bool) -> list[ComparisonRow]:
+    guard = [PASS_SHARE_GUARD_ROW] if has_targeted_kinds_and_guard else []
+    return [*guard, *ORIGINAL_ROWS]
+
+
+@dataclass(frozen=True)
+class BetterClaim:
+    primary: ComparedRow
+    guard: ComparedRow
+
+    @property
+    def does_guard_hold(self) -> bool:
+        return self.guard.outcome is ComparisonOutcome.GUARD_HOLDS
+
+    @property
+    def is_better(self) -> bool:
+        return self.primary.outcome is ComparisonOutcome.COMPARED_BETTER and self.does_guard_hold
+
+
+def find_better_claim(rows: list[ComparedRow]) -> BetterClaim | None:
+    rows_by_name = {row.name: row for row in rows}
+    if PASS_SHARE_GUARD_ROW.name not in rows_by_name:
+        return None
+    return BetterClaim(rows_by_name[DETECTION_ROW.name], rows_by_name[PASS_SHARE_GUARD_ROW.name])

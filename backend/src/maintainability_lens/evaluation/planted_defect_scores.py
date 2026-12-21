@@ -15,8 +15,10 @@ from maintainability_lens.evaluation.planted_defect_rows import (
     BENIGN,
     MEASURED,
     NOT_MEASURED,
-    ORIGINAL_ROWS,
-    ROWS,
+    TARGETED,
+    TARGETED_KINDS,
+    list_original_rows,
+    list_planted_rows,
 )
 from maintainability_lens.evaluation.planted_defect_set import (
     PlantedDefect,
@@ -47,9 +49,11 @@ def scopes_of(planted_defect: PlantedDefect) -> list[str]:
     if planted_defect.spec.is_benign:
         return [BENIGN, f"kind {planted_defect.kind}"]
     group = NOT_MEASURED if planted_defect.spec.measured_as is None else MEASURED
+    targeted = [TARGETED] if planted_defect.kind in TARGETED_KINDS else []
     return [
         ALL,
         group,
+        *targeted,
         f"characteristic {planted_defect.spec.primary}",
         f"kind {planted_defect.kind}",
     ]
@@ -167,18 +171,19 @@ def score_planted_defects(
     against: PlantedDefectRuns,
     resamples: int = RESAMPLES,
     repetitions: RunRepetitions = RunRepetitions(),
+    has_targeted_kinds_and_guard: bool = False,
 ) -> list[ComparedRow]:
     original_ids = sorted({entry.file_id for entry in compared.originals + against.originals})
     return [
         *compare_counts(
-            ROWS,
+            list_planted_rows(has_targeted_kinds_and_guard),
             count_originals(planted_defects, compared, repetitions),
             count_originals(planted_defects, against, repetitions),
             resamples,
             DecisionRule.SIGN_FLIP_HOLM,
         ),
         *compare_counts(
-            ORIGINAL_ROWS,
+            list_original_rows(has_targeted_kinds_and_guard),
             count_verdicts_per_original(original_ids, compared),
             count_verdicts_per_original(original_ids, against),
             resamples,
