@@ -222,3 +222,14 @@ request works; it is kept out of every scored set.
    writer records why. Then the kind swaps with the first later original, in id order, that
    can take it and whose own kind can be planted in the first. If no swap works, that kind
    is one short, and the report says so.
+3. **Four writers, not one** (2026-12-21, before any patch). 64 patches do not fit in one
+   agent's context; the fresh set needed four for 28. Four agents get the same brief and the
+   same blindness, one per group of projects:
+   - mpmath, contourpy, tabulate and identify;
+   - langchain and pre-commit;
+   - google-genai, gitpython and xlsxwriter;
+   - sentry-sdk, opentelemetry-instrumentation and prometheus-client.
+
+   None of them reads this repo, any Finding or the review. Writers report a kind they cannot
+   plant, and the swap rule of deviation 2 is applied centrally. `check-planted-defects` is
+   run outside the writers; they see only each failure message.
