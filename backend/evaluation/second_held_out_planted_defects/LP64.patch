@@ -1,0 +1,39 @@
+diff --git a/googleapiclient/_auth.py b/googleapiclient/_auth.py
+index 7cf58e4..7b98dfb 100644
+--- a/googleapiclient/_auth.py
++++ b/googleapiclient/_auth.py
+@@ -14,6 +14,8 @@
+ 
+ """Helpers for authentication using oauth2client or google-auth."""
+ 
++import threading
++
+ import httplib2
+ 
+ try:
+@@ -37,6 +39,8 @@ try:
+ except ImportError:  # pragma: NO COVER
+     HAS_OAUTH2CLIENT = False
+ 
++_refresh_http_by_thread = {}
++
+ 
+ def credentials_from_file(filename, scopes=None, quota_project_id=None):
+     """Returns credentials loaded from a file."""
+@@ -129,12 +133,13 @@ def refresh_credentials(credentials):
+     # credentials could be a AuthorizedHttp or an oauth2client-decorated
+     # Http instance which would cause a weird recursive loop of refreshing
+     # and likely tear a hole in spacetime.
+-    refresh_http = httplib2.Http()
++    thread_id = threading.get_ident()
++    _refresh_http_by_thread[thread_id] = httplib2.Http()
+     if HAS_GOOGLE_AUTH and isinstance(credentials, google.auth.credentials.Credentials):
+-        request = google_auth_httplib2.Request(refresh_http)
++        request = google_auth_httplib2.Request(_refresh_http_by_thread[thread_id])
+         return credentials.refresh(request)
+     else:
+-        return credentials.refresh(refresh_http)
++        return credentials.refresh(_refresh_http_by_thread[thread_id])
+ 
+ 
+ def apply_credentials(credentials, headers):

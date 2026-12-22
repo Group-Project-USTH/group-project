@@ -185,6 +185,29 @@
     ]
   },
   {
+    "planted_id": "LP05",
+    "file_id": "L05",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP05.patch",
+    "planted_lines": [
+      {
+        "file": "scripts/changesummary.py",
+        "line_start": 41,
+        "line_end": 42
+      },
+      {
+        "file": "scripts/changesummary.py",
+        "line_start": 414,
+        "line_end": 414
+      },
+      {
+        "file": "scripts/changesummary.py",
+        "line_start": 450,
+        "line_end": 450
+      }
+    ]
+  },
+  {
     "planted_id": "LP06",
     "file_id": "L06",
     "kind": "mutable_module_state",
@@ -876,6 +899,39 @@
     ]
   },
   {
+    "planted_id": "LP29",
+    "file_id": "L29",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP29.patch",
+    "planted_lines": [
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 40,
+        "line_end": 40
+      },
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 121,
+        "line_end": 121
+      },
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 135,
+        "line_end": 135
+      },
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 149,
+        "line_end": 149
+      },
+      {
+        "file": "scripts/diff_shades_gha_helper.py",
+        "line_start": 157,
+        "line_end": 158
+      }
+    ]
+  },
+  {
     "planted_id": "LP30",
     "file_id": "L30",
     "kind": "hub",
@@ -1176,6 +1232,34 @@
     ]
   },
   {
+    "planted_id": "LP35",
+    "file_id": "L35",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP35.patch",
+    "planted_lines": [
+      {
+        "file": "fastjsonschema/generator.py",
+        "line_start": 14,
+        "line_end": 15
+      },
+      {
+        "file": "fastjsonschema/generator.py",
+        "line_start": 74,
+        "line_end": 74
+      },
+      {
+        "file": "fastjsonschema/generator.py",
+        "line_start": 159,
+        "line_end": 159
+      },
+      {
+        "file": "fastjsonschema/generator.py",
+        "line_start": 240,
+        "line_end": 240
+      }
+    ]
+  },
+  {
     "planted_id": "LP36",
     "file_id": "L36",
     "kind": "meaningless_names",
@@ -1364,6 +1448,24 @@
         "file": "asn1crypto/ocsp.py",
         "line_start": 372,
         "line_end": 388
+      }
+    ]
+  },
+  {
+    "planted_id": "LP45",
+    "file_id": "L45",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP45.patch",
+    "planted_lines": [
+      {
+        "file": "jsonpatch_cli.py",
+        "line_start": 27,
+        "line_end": 29
+      },
+      {
+        "file": "jsonpatch_cli.py",
+        "line_start": 35,
+        "line_end": 36
       }
     ]
   },
@@ -1669,6 +1771,87 @@
     ]
   },
   {
+    "planted_id": "LP64",
+    "file_id": "L64",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP64.patch",
+    "planted_lines": [
+      {
+        "file": "googleapiclient/_auth.py",
+        "line_start": 17,
+        "line_end": 18
+      },
+      {
+        "file": "googleapiclient/_auth.py",
+        "line_start": 42,
+        "line_end": 43
+      },
+      {
+        "file": "googleapiclient/_auth.py",
+        "line_start": 136,
+        "line_end": 137
+      },
+      {
+        "file": "googleapiclient/_auth.py",
+        "line_start": 139,
+        "line_end": 139
+      },
+      {
+        "file": "googleapiclient/_auth.py",
+        "line_start": 142,
+        "line_end": 142
+      }
+    ]
+  },
+  {
+    "planted_id": "LP65",
+    "file_id": "L65",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP65.patch",
+    "planted_lines": [
+      {
+        "file": "describe.py",
+        "line_start": 138,
+        "line_end": 138
+      },
+      {
+        "file": "describe.py",
+        "line_start": 311,
+        "line_end": 311
+      },
+      {
+        "file": "describe.py",
+        "line_start": 324,
+        "line_end": 324
+      },
+      {
+        "file": "describe.py",
+        "line_start": 326,
+        "line_end": 326
+      },
+      {
+        "file": "describe.py",
+        "line_start": 329,
+        "line_end": 330
+      },
+      {
+        "file": "describe.py",
+        "line_start": 337,
+        "line_end": 338
+      },
+      {
+        "file": "describe.py",
+        "line_start": 349,
+        "line_end": 349
+      },
+      {
+        "file": "describe.py",
+        "line_start": 351,
+        "line_end": 351
+      }
+    ]
+  },
+  {
     "planted_id": "LP69",
     "file_id": "L69",
     "kind": "private_reach_in",
@@ -1678,6 +1861,39 @@
         "file": "src/docx/opc/part.py",
         "line_start": 124,
         "line_end": 124
+      }
+    ]
+  },
+  {
+    "planted_id": "LP70",
+    "file_id": "L70",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP70.patch",
+    "planted_lines": [
+      {
+        "file": "scripts/download_import_cldr.py",
+        "line_start": 266,
+        "line_end": 268
+      },
+      {
+        "file": "scripts/download_import_cldr.py",
+        "line_start": 325,
+        "line_end": 325
+      },
+      {
+        "file": "scripts/download_import_cldr.py",
+        "line_start": 332,
+        "line_end": 332
+      },
+      {
+        "file": "scripts/download_import_cldr.py",
+        "line_start": 338,
+        "line_end": 338
+      },
+      {
+        "file": "scripts/download_import_cldr.py",
+        "line_start": 342,
+        "line_end": 342
       }
     ]
   },
@@ -1696,6 +1912,42 @@
         "file": "babel/messages/checkers.py",
         "line_start": 170,
         "line_end": 196
+      }
+    ]
+  },
+  {
+    "planted_id": "LP76",
+    "file_id": "L76",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP76.patch",
+    "planted_lines": [
+      {
+        "file": "src/docx/image/helpers.py",
+        "line_start": 8,
+        "line_end": 9
+      },
+      {
+        "file": "src/docx/image/helpers.py",
+        "line_start": 83,
+        "line_end": 83
+      }
+    ]
+  },
+  {
+    "planted_id": "LP79",
+    "file_id": "L79",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP79.patch",
+    "planted_lines": [
+      {
+        "file": "babel/lists.py",
+        "line_start": 27,
+        "line_end": 28
+      },
+      {
+        "file": "babel/lists.py",
+        "line_start": 105,
+        "line_end": 108
       }
     ]
   },
@@ -1719,6 +1971,67 @@
         "file": "tornado/wsgi.py",
         "line_start": 301,
         "line_end": 322
+      }
+    ]
+  },
+  {
+    "planted_id": "LP81",
+    "file_id": "L81",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP81.patch",
+    "planted_lines": [
+      {
+        "file": "sqlparse/utils.py",
+        "line_start": 21,
+        "line_end": 22
+      },
+      {
+        "file": "sqlparse/utils.py",
+        "line_start": 39,
+        "line_end": 39
+      },
+      {
+        "file": "sqlparse/utils.py",
+        "line_start": 46,
+        "line_end": 47
+      },
+      {
+        "file": "sqlparse/utils.py",
+        "line_start": 52,
+        "line_end": 52
+      }
+    ]
+  },
+  {
+    "planted_id": "LP83",
+    "file_id": "L83",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP83.patch",
+    "planted_lines": [
+      {
+        "file": "babel/messages/mofile.py",
+        "line_start": 25,
+        "line_end": 26
+      },
+      {
+        "file": "babel/messages/mofile.py",
+        "line_start": 39,
+        "line_end": 39
+      },
+      {
+        "file": "babel/messages/mofile.py",
+        "line_start": 83,
+        "line_end": 83
+      },
+      {
+        "file": "babel/messages/mofile.py",
+        "line_start": 85,
+        "line_end": 85
+      },
+      {
+        "file": "babel/messages/mofile.py",
+        "line_start": 112,
+        "line_end": 112
       }
     ]
   },
@@ -1750,6 +2063,95 @@
         "file": "babel/localtime/_unix.py",
         "line_start": 37,
         "line_end": 37
+      }
+    ]
+  },
+  {
+    "planted_id": "LP88",
+    "file_id": "L88",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP88.patch",
+    "planted_lines": [
+      {
+        "file": "features/steps/image.py",
+        "line_start": 9,
+        "line_end": 10
+      },
+      {
+        "file": "features/steps/image.py",
+        "line_start": 16,
+        "line_end": 16
+      },
+      {
+        "file": "features/steps/image.py",
+        "line_start": 24,
+        "line_end": 24
+      }
+    ]
+  },
+  {
+    "planted_id": "LP89",
+    "file_id": "L89",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP89.patch",
+    "planted_lines": [
+      {
+        "file": "maint/scripts/pre_tag_checks.py",
+        "line_start": 37,
+        "line_end": 38
+      },
+      {
+        "file": "maint/scripts/pre_tag_checks.py",
+        "line_start": 79,
+        "line_end": 82
+      },
+      {
+        "file": "maint/scripts/pre_tag_checks.py",
+        "line_start": 90,
+        "line_end": 90
+      },
+      {
+        "file": "maint/scripts/pre_tag_checks.py",
+        "line_start": 95,
+        "line_end": 95
+      },
+      {
+        "file": "maint/scripts/pre_tag_checks.py",
+        "line_start": 102,
+        "line_end": 109
+      },
+      {
+        "file": "maint/scripts/pre_tag_checks.py",
+        "line_start": 142,
+        "line_end": 147
+      },
+      {
+        "file": "maint/scripts/pre_tag_checks.py",
+        "line_start": 161,
+        "line_end": 165
+      }
+    ]
+  },
+  {
+    "planted_id": "LP91",
+    "file_id": "L91",
+    "kind": "mutable_module_state",
+    "patch": "second_held_out_planted_defects/LP91.patch",
+    "planted_lines": [
+      {
+        "file": "maint/benchmark/compare_benchmarks.py",
+        "line_start": 62,
+        "line_end": 64
+      },
+      {
+        "file": "maint/benchmark/compare_benchmarks.py",
+        "line_start": 84,
+        "line_end": 84
+      },
+      {
+        "file": "maint/benchmark/compare_benchmarks.py",
+        "line_start": 90,
+        "line_end": 91
       }
     ]
   },
