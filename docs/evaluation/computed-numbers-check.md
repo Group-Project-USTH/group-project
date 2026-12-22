@@ -33,10 +33,15 @@ Also reported, not judged: the share of functions with exactly equal values in c
 reasons for the disagreements in the high bands; and in check 3 the share of commits with at least
 one report, and the reports per commit.
 
+- ruff leaves out `*args` and `**kwargs`, which our Measure counts, so parameters are compared on
+  functions without them, and ruff's exemption for names starting with `_` is turned off.
 - radon runs through `uvx`, outside the project: no new dependency.
+- Check 4 uses the Findings on original files only, from the Evaluation set and both held-out
+  sets, where the name matches exactly one function of the evaluated file.
 - In check 4 a stated length counts as right if it is within 10% of either the lines of code or
   the first-to-last line span, because a Finding does not say which it means.
-- In check 3, "unchanged" means the same syntax tree, leaving out the function's own name.
+- In check 3, "unchanged" means the same syntax tree, leaving out the function's own name, and
+  that the commit did not add a copy: a copied function is a real new one.
 - A check that fails is reported as failed. If the cause is a bug in our code, the fix gets its
   own PR and the check is run again, with both results shown.
 
