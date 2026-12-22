@@ -104,13 +104,20 @@ The wording does not name any planted-defect kind. Both planted sets have now be
 they are development data: neither can show whether this change helps. That needs a new set
 from projects outside both, registered before any Run.
 
-## Changed on 2026-12-21
+## Changed on 2026-12-22
 
-The `evaluate` skill is now the light-touch skill of
-[`light-touch-study.md`](light-touch-study.md). Step 4 asks the same question, word for word,
-as the prompt for Claude Code without the plugin, and drops the per-Characteristic questions
-of 2026-12-17. The Measures point Claude at code to read. A Measure can support a `fail` only
-for the defect it measures, on the Characteristics listed for it, and only through rework
-the code shows. It is never the reason to `pass`. The held-out study
-([`held-out-study-results.md`](held-out-study-results.md)) found that the 2026-12-17 wording
-made Claude stricter on clean code without detecting more.
+The `evaluate` skill now has Claude decide from the code first and check the Measures second
+([`light-touch-study.md`](light-touch-study.md)):
+
+- **The question** is the one Claude Code without the plugin gets, word for word where it asks
+  for the Verdict. The per-Characteristic questions of 2026-12-17 are gone: the held-out study
+  ([`held-out-study-results.md`](held-out-study-results.md)) found that they made Claude
+  stricter on clean code without detecting more.
+- **The tools come after the decision.** A Measure changes a `pass` to `fail` only when it
+  shows a fact Claude missed, the lines it points at show the rework, and it bears on that
+  Characteristic. A risk band alone does not, and a Measure is never the reason to `pass`.
+
+A first version, piloted on 2026-12-21, called the tools before deciding. It failed clean code
+more often (pass share on the held-out originals −15.8 pt against without the plugin; this
+version −4.6 pt). Both pilots used the held-out set, which is development data, so they do not
+show that this version is better than Claude Code without the plugin.
