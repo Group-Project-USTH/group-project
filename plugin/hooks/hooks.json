@@ -12,9 +12,7 @@
               "--from",
               "${CLAUDE_PLUGIN_ROOT}/backend",
               "maintainability-lens",
-              "edit-hook",
-              "--enabled",
-              "${user_config.check_edits}"
+              "edit-hook"
             ],
             "timeout": 30,
             "statusMessage": "Measuring the edited Python file"

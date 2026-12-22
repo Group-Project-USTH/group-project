@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from maintainability_lens import cli
+from maintainability_lens.config import EDIT_CHECK_VARIABLE
 from maintainability_lens.evaluation.approach_runs import ApproachRunSummary
 
 SAMPLE = Path(__file__).parent / "fixtures" / "sample_project"
@@ -406,8 +407,9 @@ def test_edit_hook_is_silent_when_switched_off(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr("sys.stdin", io.StringIO(long_function_edit(tmp_path)))
+    monkeypatch.setenv(EDIT_CHECK_VARIABLE, "false")
 
-    assert cli.main(["edit-hook", "--enabled", "false"]) == 0
+    assert cli.main(["edit-hook"]) == 0
     assert capsys.readouterr().out == ""
 
 
