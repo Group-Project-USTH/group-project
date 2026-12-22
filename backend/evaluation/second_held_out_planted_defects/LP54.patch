@@ -1,0 +1,63 @@
+diff --git a/docs/sphinxext/github.py b/docs/sphinxext/github.py
+index c800a50..65c0f69 100644
+--- a/docs/sphinxext/github.py
++++ b/docs/sphinxext/github.py
+@@ -26,33 +26,6 @@ from sphinx.util.logging import getLogger
+ info = getLogger(__name__).info
+ 
+ 
+-def make_link_node(rawtext, app, type, slug, options):
+-    """Create a link to a github resource.
+-
+-    :param rawtext: Text being replaced with link node.
+-    :param app: Sphinx application context
+-    :param type: Link type (issues, changeset, etc.)
+-    :param slug: ID of the thing to link to
+-    :param options: Options dictionary passed to role func.
+-    """
+-
+-    try:
+-        base = app.config.github_project_url
+-        if not base:
+-            raise AttributeError
+-        if not base.endswith("/"):
+-            base += "/"
+-    except AttributeError as err:
+-        raise ValueError(f"github_project_url configuration value is not set ({err!s})") from err
+-
+-    ref = base + type + "/" + slug + "/"
+-    set_classes(options)
+-    prefix = "#"
+-    if type == "pull":
+-        prefix = "PR " + prefix
+-    return nodes.reference(rawtext, prefix + utils.unescape(slug), refuri=ref, **options)
+-
+-
+ def ghissue_role(name, rawtext, text, lineno, inliner, options=None, content=None):
+     """Link to a GitHub issue.
+ 
+@@ -95,7 +68,23 @@ def ghissue_role(name, rawtext, text, lineno, inliner, options=None, content=Non
+         )
+         prb = inliner.problematic(rawtext, rawtext, msg)
+         return [prb], [msg]
+-    node = make_link_node(rawtext, app, category, str(issue_num), options)
++
++    try:
++        base = app.config.github_project_url
++        if not base:
++            raise AttributeError
++        if not base.endswith("/"):
++            base += "/"
++    except AttributeError as err:
++        raise ValueError(f"github_project_url configuration value is not set ({err!s})") from err
++
++    slug = str(issue_num)
++    ref = base + category + "/" + slug + "/"
++    set_classes(options)
++    prefix = "#"
++    if category == "pull":
++        prefix = "PR " + prefix
++    node = nodes.reference(rawtext, prefix + utils.unescape(slug), refuri=ref, **options)
+     return [node], []
+ 
+ 

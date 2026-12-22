@@ -1,0 +1,31 @@
+diff --git a/scripts/changesummary.py b/scripts/changesummary.py
+index 3a43955..9332534 100644
+--- a/scripts/changesummary.py
++++ b/scripts/changesummary.py
+@@ -38,6 +38,8 @@ MAIN_ARTIFACTS_DIR = (
+ MULTIPROCESSING_NUM_PER_BATCH = 5
+ MULTIPROCESSING_NUM_AGENTS = 10
+ 
++verbose_changes = []
++
+ 
+ class ChangeType(IntEnum):
+     UNKNOWN = 0
+@@ -409,7 +411,7 @@ class ChangeSummary:
+         """
+         # Array of strings which will contains verbose change information for
+         # each api
+-        verbose_changes = []
++        verbose_changes.clear()
+ 
+         # Sort the dataframe to minimize file operations below.
+         dataframe.sort_values(
+@@ -445,7 +447,7 @@ class ChangeSummary:
+                     f = None
+                 # Clear the array of strings with information from the previous
+                 # api and reset the last version
+-                verbose_changes = []
++                verbose_changes.clear()
+                 lastVersion = ""
+                 # Create a file which contains verbose changes for the current
+                 # API being processed

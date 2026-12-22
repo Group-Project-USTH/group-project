@@ -1,0 +1,48 @@
+diff --git a/babel/messages/checkers.py b/babel/messages/checkers.py
+index cf0fbcd..ad66508 100644
+--- a/babel/messages/checkers.py
++++ b/babel/messages/checkers.py
+@@ -12,6 +12,7 @@ Various routines that help with validation of translations.
+ 
+ from __future__ import annotations
+ 
++import sys
+ from collections.abc import Callable
+ 
+ from babel.messages.catalog import PYTHON_FORMAT, Catalog, Message, TranslationError
+@@ -167,10 +168,32 @@ def _validate_format(format: str, alternative: str) -> None:
+ 
+ 
+ def _find_checkers() -> list[Callable[[Catalog | None, Message], object]]:
+-    from babel.messages._compat import find_entrypoints
+-
+     checkers: list[Callable[[Catalog | None, Message], object]] = []
+-    checkers.extend(load() for (name, load) in find_entrypoints('babel.checkers'))
++    group_name = 'babel.checkers'
++    loaded_from_importlib = False
++    if sys.version_info >= (3, 10):
++        # "Changed in version 3.10: importlib.metadata is no longer provisional."
++        try:
++            from importlib.metadata import entry_points
++        except ImportError:
++            pass
++        else:
++            eps = entry_points(group=group_name)
++            # Only do this if this implementation of `importlib.metadata` is
++            # modern enough to not return a dict.
++            if not isinstance(eps, dict):
++                for entry_point in eps:
++                    checkers.append(entry_point.load())
++                loaded_from_importlib = True
++
++    if not loaded_from_importlib:
++        try:
++            from pkg_resources import working_set
++        except ImportError:
++            pass
++        else:
++            for entry_point in working_set.iter_entry_points(group_name):
++                checkers.append(entry_point.load(require=True))
+     if len(checkers) == 0:
+         # if entrypoints are not available or no usable egg-info was found
+         # (see #230), just resort to hard-coded checkers

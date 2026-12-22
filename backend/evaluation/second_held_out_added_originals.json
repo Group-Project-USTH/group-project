@@ -1,0 +1,272 @@
+[
+  {
+    "file_id": "L66",
+    "project": "sqlparse",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+    "path": "sqlparse/filters/tokens.py",
+    "url": "https://github.com/andialbrecht/sqlparse/blob/7d5bbe37a381913c2e86c135833ce4329c642cd0/sqlparse/filters/tokens.py"
+  },
+  {
+    "file_id": "L67",
+    "project": "joserfc",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/authlib/joserfc",
+    "commit": "61efcd64867ebaaee8536b7a430cfd0dde669221",
+    "path": "src/joserfc/_rfc7519/claims.py",
+    "url": "https://github.com/authlib/joserfc/blob/61efcd64867ebaaee8536b7a430cfd0dde669221/src/joserfc/_rfc7519/claims.py"
+  },
+  {
+    "file_id": "L68",
+    "project": "sqlparse",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+    "path": "sqlparse/filters/others.py",
+    "url": "https://github.com/andialbrecht/sqlparse/blob/7d5bbe37a381913c2e86c135833ce4329c642cd0/sqlparse/filters/others.py"
+  },
+  {
+    "file_id": "L69",
+    "project": "python-docx",
+    "licence": "MIT",
+    "repository_url": "https://github.com/python-openxml/python-docx",
+    "commit": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+    "path": "src/docx/opc/part.py",
+    "url": "https://github.com/python-openxml/python-docx/blob/e45454602b53e8e572b179ccf1c91093ec9f4ed7/src/docx/opc/part.py"
+  },
+  {
+    "file_id": "L70",
+    "project": "babel",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/python-babel/babel",
+    "commit": "1da47fd7743091d72161e03367aef4be1498d080",
+    "path": "scripts/download_import_cldr.py",
+    "url": "https://github.com/python-babel/babel/blob/1da47fd7743091d72161e03367aef4be1498d080/scripts/download_import_cldr.py"
+  },
+  {
+    "file_id": "L71",
+    "project": "markdown",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/Python-Markdown/markdown",
+    "commit": "6762c6f5747d8b247c88ffe31216753f7b35c6ae",
+    "path": "markdown/extensions/def_list.py",
+    "url": "https://github.com/Python-Markdown/markdown/blob/6762c6f5747d8b247c88ffe31216753f7b35c6ae/markdown/extensions/def_list.py"
+  },
+  {
+    "file_id": "L72",
+    "project": "tornado",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/tornadoweb/tornado",
+    "commit": "e8e2eaef523451239194fc81f9353d37395d0e41",
+    "path": "maint/vm/windows/bootstrap.py",
+    "url": "https://github.com/tornadoweb/tornado/blob/e8e2eaef523451239194fc81f9353d37395d0e41/maint/vm/windows/bootstrap.py"
+  },
+  {
+    "file_id": "L73",
+    "project": "tornado",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/tornadoweb/tornado",
+    "commit": "e8e2eaef523451239194fc81f9353d37395d0e41",
+    "path": "demos/chat/chatdemo.py",
+    "url": "https://github.com/tornadoweb/tornado/blob/e8e2eaef523451239194fc81f9353d37395d0e41/demos/chat/chatdemo.py"
+  },
+  {
+    "file_id": "L74",
+    "project": "markdown",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/Python-Markdown/markdown",
+    "commit": "6762c6f5747d8b247c88ffe31216753f7b35c6ae",
+    "path": "markdown/serializers.py",
+    "url": "https://github.com/Python-Markdown/markdown/blob/6762c6f5747d8b247c88ffe31216753f7b35c6ae/markdown/serializers.py"
+  },
+  {
+    "file_id": "L75",
+    "project": "babel",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/python-babel/babel",
+    "commit": "1da47fd7743091d72161e03367aef4be1498d080",
+    "path": "babel/messages/checkers.py",
+    "url": "https://github.com/python-babel/babel/blob/1da47fd7743091d72161e03367aef4be1498d080/babel/messages/checkers.py"
+  },
+  {
+    "file_id": "L76",
+    "project": "python-docx",
+    "licence": "MIT",
+    "repository_url": "https://github.com/python-openxml/python-docx",
+    "commit": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+    "path": "src/docx/image/helpers.py",
+    "url": "https://github.com/python-openxml/python-docx/blob/e45454602b53e8e572b179ccf1c91093ec9f4ed7/src/docx/image/helpers.py"
+  },
+  {
+    "file_id": "L77",
+    "project": "joserfc",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/authlib/joserfc",
+    "commit": "61efcd64867ebaaee8536b7a430cfd0dde669221",
+    "path": "src/joserfc/_keys.py",
+    "url": "https://github.com/authlib/joserfc/blob/61efcd64867ebaaee8536b7a430cfd0dde669221/src/joserfc/_keys.py"
+  },
+  {
+    "file_id": "L78",
+    "project": "joserfc",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/authlib/joserfc",
+    "commit": "61efcd64867ebaaee8536b7a430cfd0dde669221",
+    "path": "src/joserfc/_rfc7797/json.py",
+    "url": "https://github.com/authlib/joserfc/blob/61efcd64867ebaaee8536b7a430cfd0dde669221/src/joserfc/_rfc7797/json.py"
+  },
+  {
+    "file_id": "L79",
+    "project": "babel",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/python-babel/babel",
+    "commit": "1da47fd7743091d72161e03367aef4be1498d080",
+    "path": "babel/lists.py",
+    "url": "https://github.com/python-babel/babel/blob/1da47fd7743091d72161e03367aef4be1498d080/babel/lists.py"
+  },
+  {
+    "file_id": "L80",
+    "project": "tornado",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/tornadoweb/tornado",
+    "commit": "e8e2eaef523451239194fc81f9353d37395d0e41",
+    "path": "tornado/wsgi.py",
+    "url": "https://github.com/tornadoweb/tornado/blob/e8e2eaef523451239194fc81f9353d37395d0e41/tornado/wsgi.py"
+  },
+  {
+    "file_id": "L81",
+    "project": "sqlparse",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+    "path": "sqlparse/utils.py",
+    "url": "https://github.com/andialbrecht/sqlparse/blob/7d5bbe37a381913c2e86c135833ce4329c642cd0/sqlparse/utils.py"
+  },
+  {
+    "file_id": "L82",
+    "project": "joserfc",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/authlib/joserfc",
+    "commit": "61efcd64867ebaaee8536b7a430cfd0dde669221",
+    "path": "src/joserfc/_rfc7516/compact.py",
+    "url": "https://github.com/authlib/joserfc/blob/61efcd64867ebaaee8536b7a430cfd0dde669221/src/joserfc/_rfc7516/compact.py"
+  },
+  {
+    "file_id": "L83",
+    "project": "babel",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/python-babel/babel",
+    "commit": "1da47fd7743091d72161e03367aef4be1498d080",
+    "path": "babel/messages/mofile.py",
+    "url": "https://github.com/python-babel/babel/blob/1da47fd7743091d72161e03367aef4be1498d080/babel/messages/mofile.py"
+  },
+  {
+    "file_id": "L84",
+    "project": "markdown",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/Python-Markdown/markdown",
+    "commit": "6762c6f5747d8b247c88ffe31216753f7b35c6ae",
+    "path": "tools/superfences_formaters.py",
+    "url": "https://github.com/Python-Markdown/markdown/blob/6762c6f5747d8b247c88ffe31216753f7b35c6ae/tools/superfences_formaters.py"
+  },
+  {
+    "file_id": "L85",
+    "project": "joserfc",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/authlib/joserfc",
+    "commit": "61efcd64867ebaaee8536b7a430cfd0dde669221",
+    "path": "src/joserfc/util.py",
+    "url": "https://github.com/authlib/joserfc/blob/61efcd64867ebaaee8536b7a430cfd0dde669221/src/joserfc/util.py"
+  },
+  {
+    "file_id": "L86",
+    "project": "sqlparse",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+    "path": "sqlparse/engine/statement_splitter.py",
+    "url": "https://github.com/andialbrecht/sqlparse/blob/7d5bbe37a381913c2e86c135833ce4329c642cd0/sqlparse/engine/statement_splitter.py"
+  },
+  {
+    "file_id": "L87",
+    "project": "babel",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/python-babel/babel",
+    "commit": "1da47fd7743091d72161e03367aef4be1498d080",
+    "path": "babel/localtime/_unix.py",
+    "url": "https://github.com/python-babel/babel/blob/1da47fd7743091d72161e03367aef4be1498d080/babel/localtime/_unix.py"
+  },
+  {
+    "file_id": "L88",
+    "project": "python-docx",
+    "licence": "MIT",
+    "repository_url": "https://github.com/python-openxml/python-docx",
+    "commit": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+    "path": "features/steps/image.py",
+    "url": "https://github.com/python-openxml/python-docx/blob/e45454602b53e8e572b179ccf1c91093ec9f4ed7/features/steps/image.py"
+  },
+  {
+    "file_id": "L89",
+    "project": "tornado",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/tornadoweb/tornado",
+    "commit": "e8e2eaef523451239194fc81f9353d37395d0e41",
+    "path": "maint/scripts/pre_tag_checks.py",
+    "url": "https://github.com/tornadoweb/tornado/blob/e8e2eaef523451239194fc81f9353d37395d0e41/maint/scripts/pre_tag_checks.py"
+  },
+  {
+    "file_id": "L90",
+    "project": "markdown",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/Python-Markdown/markdown",
+    "commit": "6762c6f5747d8b247c88ffe31216753f7b35c6ae",
+    "path": "markdown/extensions/fenced_code.py",
+    "url": "https://github.com/Python-Markdown/markdown/blob/6762c6f5747d8b247c88ffe31216753f7b35c6ae/markdown/extensions/fenced_code.py"
+  },
+  {
+    "file_id": "L91",
+    "project": "tornado",
+    "licence": "Apache-2.0",
+    "repository_url": "https://github.com/tornadoweb/tornado",
+    "commit": "e8e2eaef523451239194fc81f9353d37395d0e41",
+    "path": "maint/benchmark/compare_benchmarks.py",
+    "url": "https://github.com/tornadoweb/tornado/blob/e8e2eaef523451239194fc81f9353d37395d0e41/maint/benchmark/compare_benchmarks.py"
+  },
+  {
+    "file_id": "L92",
+    "project": "sqlparse",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+    "path": "sqlparse/lexer.py",
+    "url": "https://github.com/andialbrecht/sqlparse/blob/7d5bbe37a381913c2e86c135833ce4329c642cd0/sqlparse/lexer.py"
+  },
+  {
+    "file_id": "L93",
+    "project": "python-docx",
+    "licence": "MIT",
+    "repository_url": "https://github.com/python-openxml/python-docx",
+    "commit": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+    "path": "features/steps/hyperlink.py",
+    "url": "https://github.com/python-openxml/python-docx/blob/e45454602b53e8e572b179ccf1c91093ec9f4ed7/features/steps/hyperlink.py"
+  },
+  {
+    "file_id": "L94",
+    "project": "python-docx",
+    "licence": "MIT",
+    "repository_url": "https://github.com/python-openxml/python-docx",
+    "commit": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+    "path": "src/docx/text/paragraph.py",
+    "url": "https://github.com/python-openxml/python-docx/blob/e45454602b53e8e572b179ccf1c91093ec9f4ed7/src/docx/text/paragraph.py"
+  },
+  {
+    "file_id": "L95",
+    "project": "markdown",
+    "licence": "BSD-3-Clause",
+    "repository_url": "https://github.com/Python-Markdown/markdown",
+    "commit": "6762c6f5747d8b247c88ffe31216753f7b35c6ae",
+    "path": "markdown/extensions/attr_list.py",
+    "url": "https://github.com/Python-Markdown/markdown/blob/6762c6f5747d8b247c88ffe31216753f7b35c6ae/markdown/extensions/attr_list.py"
+  }
+]

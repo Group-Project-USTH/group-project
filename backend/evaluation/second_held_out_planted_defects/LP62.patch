@@ -1,0 +1,34 @@
+diff --git a/asyncpg/_testbase/fuzzer.py b/asyncpg/_testbase/fuzzer.py
+index 99ad366..7e58a46 100644
+--- a/asyncpg/_testbase/fuzzer.py
++++ b/asyncpg/_testbase/fuzzer.py
+@@ -123,7 +123,9 @@ class TCPFuzzingProxy:
+             except StopServer:
+                 break
+ 
+-            conn = self.connection_factory(client_sock, backend_sock, self)
++            conn = self.connection_factory(
++                client_sock, backend_sock, self, self.loop,
++                self.connectivity, self.connectivity_loss)
+             conn_task = self.loop.create_task(conn.handle())
+             self.connections[conn] = conn_task
+ 
+@@ -155,13 +157,14 @@ class TCPFuzzingProxy:
+ 
+ 
+ class Connection:
+-    def __init__(self, client_sock, backend_sock, proxy):
++    def __init__(self, client_sock, backend_sock, proxy, loop,
++                 connectivity, connectivity_loss):
+         self.client_sock = client_sock
+         self.backend_sock = backend_sock
+         self.proxy = proxy
+-        self.loop = proxy.loop
+-        self.connectivity = proxy.connectivity
+-        self.connectivity_loss = proxy.connectivity_loss
++        self.loop = loop
++        self.connectivity = connectivity
++        self.connectivity_loss = connectivity_loss
+         self.proxy_to_backend_task = None
+         self.proxy_from_backend_task = None
+         self.is_closed = False

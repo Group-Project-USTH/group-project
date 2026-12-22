@@ -1,0 +1,39 @@
+diff --git a/packages/pizzlies/src/pizzlies/_plugin/repr.py b/packages/pizzlies/src/pizzlies/_plugin/repr.py
+index 2ad31f2..d632429 100644
+--- a/packages/pizzlies/src/pizzlies/_plugin/repr.py
++++ b/packages/pizzlies/src/pizzlies/_plugin/repr.py
+@@ -16,7 +16,6 @@ MAX_COLS = 8
+ MAX_WIDTH = 25
+ CELL_WIDTHS = (None, 15, 8)
+ """Widths cells are cut to (`None`: not cut), narrower ones only if wider ones don't fit."""
+-ELLIPSIS = "…"
+ 
+ _SHORT_DTYPE_NAMES = {
+     "Int8": "i8",
+@@ -95,7 +94,7 @@ def _truncate(text: str, width: int | None = MAX_WIDTH) -> str:
+         if used > width - 1:
+             break
+         kept.append(char)
+-    return f"{''.join(kept)}{ELLIPSIS}"
++    return f"{''.join(kept)}…"
+ 
+ 
+ def _ljust(text: str, width: int) -> str:
+@@ -133,7 +132,7 @@ def _row_indices(n_rows: int) -> list[int | None]:
+ 
+ 
+ def _format_column(values: Sequence[Any], rows: Sequence[int | None]) -> list[str]:
+-    return [ELLIPSIS if i is None else _format_value(values[i]) for i in rows]
++    return ["…" if i is None else _format_value(values[i]) for i in rows]
+ 
+ 
+ def _table_width(widths: Sequence[int]) -> int:
+@@ -196,7 +195,7 @@ def frame_repr(
+     if len(shown) < len(columns):
+         # The elided columns sit between the leading and the trailing shown ones.
+         split = next((k for k, index in enumerate(shown) if index != k), len(shown))
+-        elided = [ELLIPSIS, "---", ELLIPSIS, *(ELLIPSIS for _ in rows)]
++        elided = ["…", "---", "…", *("…" for _ in rows)]
+         columns = [
+             *(columns[i] for i in shown[:split]),
+             elided,

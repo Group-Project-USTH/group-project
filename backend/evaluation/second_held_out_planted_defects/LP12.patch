@@ -1,0 +1,44 @@
+diff --git a/asn1crypto/_iri.py b/asn1crypto/_iri.py
+index 7394b4d..1794697 100644
+--- a/asn1crypto/_iri.py
++++ b/asn1crypto/_iri.py
+@@ -190,6 +190,9 @@ def _iri_utf8_errors_handler(exc):
+ codecs.register_error('iriutf8', _iri_utf8_errors_handler)
+ 
+ 
++_escapes = []
++
++
+ def _urlquote(string, safe=''):
+     """
+     Quotes a unicode string for use in a URL
+@@ -209,7 +212,7 @@ def _urlquote(string, safe=''):
+ 
+     # Anything already hex quoted is pulled out of the URL and unquoted if
+     # possible
+-    escapes = []
++    del _escapes[:]
+     if re.search('%[0-9a-fA-F]{2}', string):
+         # Try to unquote any percent values, restoring them if they are not
+         # valid UTF-8. Also, requote any safe chars since encoded versions of
+@@ -225,7 +228,7 @@ def _urlquote(string, safe=''):
+         # Once we have the minimal set of hex quoted values, removed them from
+         # the string so that they are not double quoted
+         def _extract_escape(match):
+-            escapes.append(match.group(0).encode('ascii'))
++            _escapes.append(match.group(0).encode('ascii'))
+             return '\x00'
+         string = re.sub('%[0-9a-fA-F]{2}', _extract_escape, string)
+ 
+@@ -234,9 +237,9 @@ def _urlquote(string, safe=''):
+         output = output.encode('ascii')
+ 
+     # Restore the existing quoted values that we extracted
+-    if len(escapes) > 0:
++    if len(_escapes) > 0:
+         def _return_escape(_):
+-            return escapes.pop(0)
++            return _escapes.pop(0)
+         output = re.sub(b'%00', _return_escape, output)
+ 
+     return output

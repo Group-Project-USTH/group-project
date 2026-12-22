@@ -1,0 +1,21 @@
+diff --git a/docker/api/build.py b/docker/api/build.py
+index 47216a5..c8b46cc 100644
+--- a/docker/api/build.py
++++ b/docker/api/build.py
+@@ -4,6 +4,7 @@ import os
+ import random
+ 
+ from .. import auth, constants, errors, utils
++from ..utils.build import _TAG
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -126,7 +127,7 @@ class BuildApiMixin:
+                 'Can not use custom encoding if gzip is enabled'
+             )
+         if tag is not None:
+-            if not utils.match_tag(tag):
++            if not _TAG.match(tag):
+                 raise errors.DockerException(
+                     f"invalid tag '{tag}': invalid reference format"
+             )

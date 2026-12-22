@@ -1,0 +1,145 @@
+diff --git a/tests/config/test_sphinxdoc.py b/tests/config/test_sphinxdoc.py
+index feba4fb..b3c92fc 100644
+--- a/tests/config/test_sphinxdoc.py
++++ b/tests/config/test_sphinxdoc.py
+@@ -136,18 +136,21 @@ def test_class_config_rst_doc_omits_defaults_it_cannot_render():
+ 
+ 
+ def test_reverse_aliases_maps_traits_to_their_aliases():
+-    res = reverse_aliases(SampleApp())
++    app = SampleApp()
++    res = reverse_aliases(app.aliases, app.flags)
+     assert res["Sample.name"] == ["n"]
+     assert res["Sample.count"] == ["count"]
+ 
+ 
+ def test_reverse_aliases_treats_true_setting_flags_as_aliases():
+-    res = reverse_aliases(SampleApp())
++    app = SampleApp()
++    res = reverse_aliases(app.aliases, app.flags)
+     assert res["Sample.undocumented"] == ["flagged"]
+ 
+ 
+ def test_reverse_aliases_ignores_flags_that_are_not_simple_aliases():
+-    res = reverse_aliases(SampleApp())
++    app = SampleApp()
++    res = reverse_aliases(app.aliases, app.flags)
+     for aliases in res.values():
+         assert "off" not in aliases
+         assert "two-classes" not in aliases
+@@ -156,7 +159,15 @@ def test_reverse_aliases_ignores_flags_that_are_not_simple_aliases():
+ 
+ def test_write_doc(tmp_path):
+     path = tmp_path / "options.rst"
+-    write_doc(str(path), "Sample options", SampleApp(), preamble="Some preamble.")
++    app = SampleApp()
++    write_doc(
++        str(path),
++        "Sample options",
++        app.aliases,
++        app.flags,
++        app._classes_inc_parents(),
++        preamble="Some preamble.",
++    )
+     text = path.read_text(encoding="utf-8")
+ 
+     assert text.startswith("Sample options\n==============\n")
+@@ -167,7 +178,8 @@ def test_write_doc(tmp_path):
+ 
+ def test_write_doc_without_a_preamble(tmp_path):
+     path = tmp_path / "options.rst"
+-    write_doc(str(path), "Sample options", SampleApp())
++    app = SampleApp()
++    write_doc(str(path), "Sample options", app.aliases, app.flags, app._classes_inc_parents())
+     text = path.read_text(encoding="utf-8")
+ 
+     assert text.startswith("Sample options\n==============\n")
+diff --git a/traitlets/config/sphinxdoc.py b/traitlets/config/sphinxdoc.py
+index df5ca0c..bfed4b8 100644
+--- a/traitlets/config/sphinxdoc.py
++++ b/traitlets/config/sphinxdoc.py
+@@ -19,9 +19,12 @@ Sphinx builds::
+     from traitlets.config.sphinxdoc import write_doc
+     from myapp import MyApplication
+ 
++    app = MyApplication()
+     writedoc('config/options.rst',    # File to write
+              'MyApp config options',  # Title
+-             MyApplication()
++             app.aliases,
++             app.flags,
++             app._classes_inc_parents(),
+             )
+ 
+ The generated rST syntax looks like this::
+@@ -40,7 +43,6 @@ from collections import defaultdict
+ from textwrap import dedent
+ 
+ from traitlets import HasTraits, Undefined
+-from traitlets.config.application import Application
+ from traitlets.utils.text import indent
+ 
+ 
+@@ -118,15 +120,15 @@ def class_config_rst_doc(cls: type[HasTraits], trait_aliases: dict[str, t.Any])
+     return "\n".join(lines)
+ 
+ 
+-def reverse_aliases(app: Application) -> dict[str, list[str]]:
++def reverse_aliases(aliases: dict[str, t.Any], flags: dict[str, t.Any]) -> dict[str, list[str]]:
+     """Produce a mapping of trait names to lists of command line aliases."""
+     res = defaultdict(list)
+-    for alias, trait in app.aliases.items():
++    for alias, trait in aliases.items():
+         res[trait].append(alias)
+ 
+     # Flags also often act as aliases for a boolean trait.
+     # Treat flags which set one trait to True as aliases.
+-    for flag, (cfg, _) in app.flags.items():
++    for flag, (cfg, _) in flags.items():
+         if len(cfg) == 1:
+             classname = next(iter(cfg))
+             cls_cfg = cfg[classname]
+@@ -138,7 +140,14 @@ def reverse_aliases(app: Application) -> dict[str, list[str]]:
+     return res
+ 
+ 
+-def write_doc(path: str, title: str, app: Application, preamble: str | None = None) -> None:
++def write_doc(
++    path: str,
++    title: str,
++    aliases: dict[str, t.Any],
++    flags: dict[str, t.Any],
++    classes: t.Iterable[type[HasTraits]],
++    preamble: str | None = None,
++) -> None:
+     """Write a rst file documenting config options for a traitlets application.
+ 
+     Parameters
+@@ -147,12 +156,16 @@ def write_doc(path: str, title: str, app: Application, preamble: str | None = No
+         The file to be written
+     title : str
+         The human-readable title of the document
+-    app : traitlets.config.Application
+-        An instance of the application class to be documented
++    aliases : dict
++        The command line aliases of the application to be documented
++    flags : dict
++        The command line flags of the application to be documented
++    classes : iterable of HasTraits subclasses
++        The configurable classes of the application, parents included
+     preamble : str
+         Extra text to add just after the title (optional)
+     """
+-    trait_aliases = reverse_aliases(app)
++    trait_aliases = reverse_aliases(aliases, flags)
+     with open(path, "w") as f:
+         f.write(title + "\n")
+         f.write(("=" * len(title)) + "\n")
+@@ -160,6 +173,6 @@ def write_doc(path: str, title: str, app: Application, preamble: str | None = No
+         if preamble is not None:
+             f.write(preamble + "\n\n")
+ 
+-        for c in app._classes_inc_parents():
++        for c in classes:
+             f.write(class_config_rst_doc(c, trait_aliases))
+             f.write("\n")

@@ -1,0 +1,13 @@
+diff --git a/features/steps/hyperlink.py b/features/steps/hyperlink.py
+index 14fa9f7..540fa25 100644
+--- a/features/steps/hyperlink.py
++++ b/features/steps/hyperlink.py
+@@ -104,7 +104,7 @@ def then_hyperlink_runs_has_length(context: Context, value: str):
+ 
+ @then("hyperlink.text is the visible text of the hyperlink")
+ def then_hyperlink_text_is_the_visible_text_of_the_hyperlink(context: Context):
+-    actual_value = context.hyperlink.text
++    actual_value = context.hyperlink._hyperlink.text
+     expected_value = "awesome hyperlink"
+     assert actual_value == expected_value, f"expected: {expected_value}, got: {actual_value}"
+ 

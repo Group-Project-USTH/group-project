@@ -1,0 +1,32 @@
+diff --git a/maint/benchmark/compare_benchmarks.py b/maint/benchmark/compare_benchmarks.py
+index b62e9ca..7e43194 100644
+--- a/maint/benchmark/compare_benchmarks.py
++++ b/maint/benchmark/compare_benchmarks.py
+@@ -59,6 +59,9 @@ class Worker:
+         self.proc.wait()
+ 
+ 
++_workers: dict[str, Worker] = {}
++
++
+ def _pipe(f: IO[str] | None) -> IO[str]:
+     assert f is not None
+     return f
+@@ -78,14 +81,14 @@ def compare(
+     base: dict[str, Any] = {}
+     head: dict[str, Any] = {}
+     for i in range(rounds):
+-        workers = {"base": Worker(base_tree), "head": Worker(head_tree)}
++        _workers.update(base=Worker(base_tree), head=Worker(head_tree))
+         for name in names:
+             for j in range(reps):
+                 order = ["base", "head"] if (i + j) % 2 == 0 else ["head", "base"]
+                 for which in order:
+                     best = base if which == "base" else head
+-                    best[name] = faster(best.get(name), workers[which].measure(name))
+-        for w in workers.values():
++                    best[name] = faster(best.get(name), _workers[which].measure(name))
++        for w in _workers.values():
+             w.close()
+         print(f"round {i + 1}/{rounds} done", file=sys.stderr)
+     return base, head

@@ -1,0 +1,51 @@
+{
+  "snapshot": {
+    "url": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages.min.json",
+    "last_update": "2026-11-01 06:41:05"
+  },
+  "first_rank": 255,
+  "projects": [
+    {
+      "project": "sqlparse",
+      "download_rank": 257,
+      "repository_url": "https://github.com/andialbrecht/sqlparse",
+      "commit": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "python-docx",
+      "download_rank": 258,
+      "repository_url": "https://github.com/python-openxml/python-docx",
+      "commit": "e45454602b53e8e572b179ccf1c91093ec9f4ed7",
+      "licence": "MIT"
+    },
+    {
+      "project": "babel",
+      "download_rank": 259,
+      "repository_url": "https://github.com/python-babel/babel",
+      "commit": "1da47fd7743091d72161e03367aef4be1498d080",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "tornado",
+      "download_rank": 264,
+      "repository_url": "https://github.com/tornadoweb/tornado",
+      "commit": "e8e2eaef523451239194fc81f9353d37395d0e41",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "markdown",
+      "download_rank": 265,
+      "repository_url": "https://github.com/Python-Markdown/markdown",
+      "commit": "6762c6f5747d8b247c88ffe31216753f7b35c6ae",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "joserfc",
+      "download_rank": 267,
+      "repository_url": "https://github.com/authlib/joserfc",
+      "commit": "61efcd64867ebaaee8536b7a430cfd0dde669221",
+      "licence": "BSD-3-Clause"
+    }
+  ]
+}

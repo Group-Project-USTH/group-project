@@ -1,0 +1,24 @@
+diff --git a/jsonpatch_cli.py b/jsonpatch_cli.py
+index 6d11ba5..20f6468 100644
+--- a/jsonpatch_cli.py
++++ b/jsonpatch_cli.py
+@@ -24,14 +24,16 @@ jsondiff_parser.add_argument('-v', '--version', action='version',
+                              version='%(prog)s ' + jsonpatch.__version__)
+ 
+ 
++_open_inputs = ExitStack()
++
++
+ def _input_files(*streams):
+     """ Closes the input files when the returned context is left; stdin is
+     left open, as it is not ours """
+-    inputs = ExitStack()
+     for stream in streams:
+         if stream is not sys.stdin:
+-            inputs.enter_context(stream)
+-    return inputs
++            _open_inputs.enter_context(stream)
++    return _open_inputs
+ 
+ 
+ def _load(stream, loads=json.loads):

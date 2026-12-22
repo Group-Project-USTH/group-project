@@ -1,0 +1,50 @@
+diff --git a/utils/bump_version.py b/utils/bump_version.py
+index ce8c989..bbc8a66 100644
+--- a/utils/bump_version.py
++++ b/utils/bump_version.py
+@@ -17,7 +17,6 @@ BumpKind = Literal["patch", "minor", "major"]
+ 
+ GIT = "git"
+ UV = "uv"
+-REMOTE = "upstream"
+ 
+ 
+ @dataclass(frozen=True)
+@@ -91,8 +90,8 @@ def main() -> None:
+     if run(GIT, "status", "--porcelain", "--untracked-files=no"):
+         sys.exit("Commit or stash your changes to tracked files first.")
+ 
+-    run(GIT, "fetch", REMOTE, "--prune", "--prune-tags", "--force")
+-    run(GIT, "switch", "-C", pkg.branch, f"{REMOTE}/main")
++    run(GIT, "fetch", "upstream", "--prune", "--prune-tags", "--force")
++    run(GIT, "switch", "-C", pkg.branch, "upstream/main")
+ 
+     old_version = run(*uv_version, "--short")
+     new_version = run(*uv_version, "--bump", bump, "--short", "--dry-run", "--frozen")
+@@ -100,7 +99,7 @@ def main() -> None:
+         sys.exit("`uv version --bump` returned an empty version.")
+     tag = f"{pkg.tag_prefix}{new_version}"
+     if run(GIT, "tag", "--list", tag):
+-        sys.exit(f"Tag {tag} already exists on {REMOTE}.")
++        sys.exit(f"Tag {tag} already exists on upstream.")
+ 
+     # Plugins lock Narwhals as an editable path dependency, recording its version,
+     # so a Narwhals release must bump their locks too or `uv lock --locked` fails.
+@@ -133,7 +132,7 @@ def main() -> None:
+         print(run(GIT, "show", "--stat", "HEAD"))
+ 
+         answer = input(
+-            f"\nTag and push {tag} to {REMOTE}? This publishes {pkg.name} to PyPI. [y/N] "
++            f"\nTag and push {tag} to upstream? This publishes {pkg.name} to PyPI. [y/N] "
+         )
+         if answer.strip().lower() not in {"y", "yes"}:
+             print(f"Nothing pushed. The next run resets {pkg.branch}.")
+@@ -144,7 +143,7 @@ def main() -> None:
+             GIT,
+             "push",
+             "--atomic",
+-            REMOTE,
++            "upstream",
+             f"HEAD:refs/heads/{pkg.branch}",
+             f"refs/tags/{tag}",
+         )

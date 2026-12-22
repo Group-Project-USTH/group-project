@@ -1,0 +1,41 @@
+diff --git a/tools/unicodedata/dawg.py b/tools/unicodedata/dawg.py
+index b74d602..4328f84 100644
+--- a/tools/unicodedata/dawg.py
++++ b/tools/unicodedata/dawg.py
+@@ -14,6 +14,8 @@
+ from collections import defaultdict
+ from functools import cached_property
+ 
++_positions = {}
++
+ 
+ # This class represents a node in the directed acyclic word graph (DAWG). It
+ # has a list of edges to other nodes. It has functions for testing whether it
+@@ -258,11 +260,11 @@ class Dawg:
+                 incoming[child].add((label, node))
+         no_incoming = [order[0]]
+         topoorder = []
+-        positions = {}
++        _positions.clear()
+         while no_incoming:
+             node = no_incoming.pop()
+             topoorder.append(node)
+-            positions[node] = len(topoorder)
++            _positions[node] = len(topoorder)
+             # use "reversed" to make sure that the linear_edges get reorderd
+             # from their alphabetical order as little as necessary (no_incoming
+             # is LIFO)
+@@ -276,11 +278,11 @@ class Dawg:
+         assert len(set(topoorder)) == len(topoorder)
+ 
+         for node in order:
+-            node.linear_edges.sort(key=lambda element: positions[element[1]])
++            node.linear_edges.sort(key=lambda element: _positions[element[1]])
+ 
+         for node in order:
+             for label, child in node.linear_edges:
+-                assert positions[child] > positions[node]
++                assert _positions[child] > _positions[node]
+         # number the nodes. afterwards every input string in the set has a
+         # unique number in the 0 <= number < len(data). We then put the data in
+         # self.data into a linear list using these numbers as indexes.

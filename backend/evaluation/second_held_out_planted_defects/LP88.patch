@@ -1,0 +1,29 @@
+diff --git a/features/steps/image.py b/features/steps/image.py
+index 5ac5416..0f3c39f 100644
+--- a/features/steps/image.py
++++ b/features/steps/image.py
+@@ -6,12 +6,14 @@ from docx.image.image import Image
+ 
+ from helpers import test_file
+ 
++_image_paths = {}
++
+ # given ===================================================
+ 
+ 
+ @given("the image file '{filename}'")
+ def given_image_filename(context, filename):
+-    context.image_path = test_file(filename)
++    _image_paths["current"] = test_file(filename)
+ 
+ 
+ # when ====================================================
+@@ -19,7 +21,7 @@ def given_image_filename(context, filename):
+ 
+ @when("I construct an image using the image path")
+ def when_construct_image_using_path(context):
+-    context.image = Image.from_file(context.image_path)
++    context.image = Image.from_file(_image_paths["current"])
+ 
+ 
+ # then ====================================================

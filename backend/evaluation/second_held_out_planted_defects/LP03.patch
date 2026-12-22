@@ -1,0 +1,61 @@
+diff --git a/src/rapidfuzz/distance/JaroWinkler_py.py b/src/rapidfuzz/distance/JaroWinkler_py.py
+index d8a5a32..9e61da4 100644
+--- a/src/rapidfuzz/distance/JaroWinkler_py.py
++++ b/src/rapidfuzz/distance/JaroWinkler_py.py
+@@ -94,7 +94,55 @@ def similarity(
+         else:
+             jaro_score_cutoff = max(0.7, _cutoff_jaro_winkler_to_jaro(jaro_score_cutoff, prefix_sim))
+ 
+-    Sim = Jaro._similarity(s1, s2, score_cutoff=jaro_score_cutoff)
++    if P_len == 0 and T_len == 0:
++        return 1.0
++
++    pattern_len = len(s1)
++    text_len = len(s2)
++
++    # short circuit if score_cutoff can not be reached
++    if not Jaro._jaro_length_filter(pattern_len, text_len, jaro_score_cutoff):
++        return 0.0
++
++    if pattern_len == 1 and text_len == 1:
++        return float(s1[0] == s2[0])
++
++    s1, s2, bound = Jaro._jaro_bounds(s1, s2)
++
++    s1_flags = [False] * pattern_len
++    s2_flags = [False] * text_len
++
++    # todo use bitparallel implementation
++    # looking only within search range, count & flag matched pairs
++    common_chars = 0
++    for i, s1_ch in enumerate(s1):
++        low = max(0, i - bound)
++        hi = min(i + bound, text_len - 1)
++        for j in range(low, hi + 1):
++            if not s2_flags[j] and s2[j] == s1_ch:
++                s1_flags[i] = s2_flags[j] = True
++                common_chars += 1
++                break
++
++    # short circuit if score_cutoff can not be reached
++    if not Jaro._jaro_common_char_filter(pattern_len, text_len, common_chars, jaro_score_cutoff):
++        return 0.0
++
++    # todo use bitparallel implementation
++    # count transpositions
++    k = trans_count = 0
++    for i, s1_f in enumerate(s1_flags):
++        if s1_f:
++            for j in range(k, text_len):
++                if s2_flags[j]:
++                    k = j + 1
++                    break
++            if s1[i] != s2[j]:
++                trans_count += 1
++
++    Sim = Jaro._jaro_calculate_similarity(pattern_len, text_len, common_chars, trans_count)
++    if Sim < jaro_score_cutoff:
++        Sim = 0.0
+     if Sim > 0.7:
+         Sim += prefix * prefix_weight * (1.0 - Sim)
+         Sim = min(Sim, 1.0)

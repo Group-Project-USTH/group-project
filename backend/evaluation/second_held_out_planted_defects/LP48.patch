@@ -1,0 +1,22 @@
+diff --git a/asgiref/wsgi.py b/asgiref/wsgi.py
+index f4a293d..a24ebee 100644
+--- a/asgiref/wsgi.py
++++ b/asgiref/wsgi.py
+@@ -4,6 +4,8 @@ from tempfile import SpooledTemporaryFile
+ 
+ from asgiref.sync import AsyncToSync, sync_to_async
+ 
++_headers = defaultdict(list)
++
+ 
+ class WsgiToAsgi:
+     """
+@@ -90,7 +92,7 @@ class WsgiToAsgiInstance:
+             environ["REMOTE_ADDR"] = scope["client"][0]
+ 
+         # Go through headers and make them into environ entries
+-        _headers = defaultdict(list)
++        _headers.clear()
+         for name, value in self.scope.get("headers", []):
+             name = name.decode("latin1")
+             if name == "content-length":

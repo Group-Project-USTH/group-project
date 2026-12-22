@@ -1,0 +1,57 @@
+diff --git a/playwright/_impl/playwright.py b/playwright/_impl/playwright.py
+index 6227c15..295314a 100644
+--- a/playwright/_impl/playwright.py
++++ b/playwright/_impl/playwright.py
+@@ -19,6 +19,7 @@ only), and errors = { TimeoutError } is not ported: the API exports the error
+ classes.
+ """
+ 
++import asyncio
+ from typing import TYPE_CHECKING, Any, Dict, List, Optional, cast
+ 
+ from playwright._impl.browser import Browser
+@@ -30,6 +31,8 @@ from playwright._impl.selectors import Selectors
+ if TYPE_CHECKING:  # pragma: no cover
+     from playwright._impl import protocol_types as channels
+     from playwright._impl.browser_context import BrowserContext
++    from playwright._impl.client_instrumentation import ClientInstrumentation
++    from playwright._impl.connection import Connection
+     from playwright._impl.page import Page
+     from playwright._impl.protocol_channels import PlaywrightChannel
+ 
+@@ -44,7 +47,34 @@ class Playwright(ChannelOwner):
+         guid: str,
+         initializer: "channels.PlaywrightInitializer",
+     ) -> None:
+-        super().__init__(parent, type, guid, initializer)
++        connection: "Connection" = (
++            parent._connection if isinstance(parent, ChannelOwner) else parent
++        )
++        super(ChannelOwner, self).__init__()
++        self.set_max_listeners(0)
++        self._connection = connection
++        self._loop: asyncio.AbstractEventLoop = connection._loop
++        self._dispatcher_fiber: Any = connection._dispatcher_fiber
++        self._type = type
++        self._guid = guid
++        self._parent: Optional[ChannelOwner] = (
++            parent if isinstance(parent, ChannelOwner) else None
++        )
++        self._objects: Dict[str, ChannelOwner] = {}
++        self._instrumentation: "ClientInstrumentation" = (
++            self._connection._instrumentation
++        )
++        self._event_to_subscription_mapping: Dict[str, str] = {}
++        self._was_collected = False
++        self._logger: Any = None
++
++        self._connection._objects[guid] = self
++        if self._parent:
++            self._parent._objects[guid] = self
++            self._logger = self._parent._logger
++
++        self._channel = self._create_channel()
++        self._initializer = initializer
+         self.request = APIRequest(self)
+         self.chromium: BrowserType = BrowserType.from_(initializer["chromium"])
+         self.chromium._playwright = self

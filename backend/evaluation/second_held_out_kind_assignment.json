@@ -1,0 +1,537 @@
+[
+  {
+    "planted_id": "LP01",
+    "file_id": "L01",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP02",
+    "file_id": "L02",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP03",
+    "file_id": "L03",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP04",
+    "file_id": "L04",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP05",
+    "file_id": "L05",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP06",
+    "file_id": "L06",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP07",
+    "file_id": "L07",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP08",
+    "file_id": "L08",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP09",
+    "file_id": "L09",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP10",
+    "file_id": "L10",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP11",
+    "file_id": "L11",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LP12",
+    "file_id": "L12",
+    "kind": "long_function"
+  },
+  {
+    "planted_id": "LP13",
+    "file_id": "L13",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP14",
+    "file_id": "L14",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP15",
+    "file_id": "L15",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP16",
+    "file_id": "L16",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP17",
+    "file_id": "L17",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP18",
+    "file_id": "L18",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP19",
+    "file_id": "L19",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP20",
+    "file_id": "L20",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP21",
+    "file_id": "L21",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP22",
+    "file_id": "L22",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP23",
+    "file_id": "L23",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LP24",
+    "file_id": "L24",
+    "kind": "long_function"
+  },
+  {
+    "planted_id": "LP25",
+    "file_id": "L25",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP26",
+    "file_id": "L26",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP27",
+    "file_id": "L27",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP28",
+    "file_id": "L28",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP29",
+    "file_id": "L29",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP30",
+    "file_id": "L30",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP31",
+    "file_id": "L31",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP32",
+    "file_id": "L32",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP33",
+    "file_id": "L33",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP34",
+    "file_id": "L34",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP35",
+    "file_id": "L35",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LP36",
+    "file_id": "L36",
+    "kind": "long_function"
+  },
+  {
+    "planted_id": "LP37",
+    "file_id": "L37",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP38",
+    "file_id": "L38",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP39",
+    "file_id": "L39",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP40",
+    "file_id": "L40",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP41",
+    "file_id": "L41",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP42",
+    "file_id": "L42",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP43",
+    "file_id": "L43",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP44",
+    "file_id": "L44",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP45",
+    "file_id": "L45",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP46",
+    "file_id": "L46",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP47",
+    "file_id": "L47",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LP48",
+    "file_id": "L48",
+    "kind": "long_function"
+  },
+  {
+    "planted_id": "LP49",
+    "file_id": "L49",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP50",
+    "file_id": "L50",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP51",
+    "file_id": "L51",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP52",
+    "file_id": "L52",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP53",
+    "file_id": "L53",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP54",
+    "file_id": "L54",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP55",
+    "file_id": "L55",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP56",
+    "file_id": "L56",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP57",
+    "file_id": "L57",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP58",
+    "file_id": "L58",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP59",
+    "file_id": "L59",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LP60",
+    "file_id": "L60",
+    "kind": "long_function"
+  },
+  {
+    "planted_id": "LP61",
+    "file_id": "L61",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP62",
+    "file_id": "L62",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP63",
+    "file_id": "L63",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP64",
+    "file_id": "L64",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP65",
+    "file_id": "L65",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP66",
+    "file_id": "L66",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP67",
+    "file_id": "L67",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP68",
+    "file_id": "L68",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP69",
+    "file_id": "L69",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP70",
+    "file_id": "L70",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP71",
+    "file_id": "L71",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LP72",
+    "file_id": "L72",
+    "kind": "long_function"
+  },
+  {
+    "planted_id": "LP73",
+    "file_id": "L73",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP74",
+    "file_id": "L74",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP75",
+    "file_id": "L75",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP76",
+    "file_id": "L76",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP77",
+    "file_id": "L77",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP78",
+    "file_id": "L78",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP79",
+    "file_id": "L79",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP80",
+    "file_id": "L80",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP81",
+    "file_id": "L81",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP82",
+    "file_id": "L82",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP83",
+    "file_id": "L83",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LP84",
+    "file_id": "L84",
+    "kind": "long_function"
+  },
+  {
+    "planted_id": "LP85",
+    "file_id": "L85",
+    "kind": "hard_wired_dependency"
+  },
+  {
+    "planted_id": "LP86",
+    "file_id": "L86",
+    "kind": "long_parameter_list"
+  },
+  {
+    "planted_id": "LP87",
+    "file_id": "L87",
+    "kind": "copied_block"
+  },
+  {
+    "planted_id": "LP88",
+    "file_id": "L88",
+    "kind": "hard_coded_specialisation"
+  },
+  {
+    "planted_id": "LP89",
+    "file_id": "L89",
+    "kind": "message_chain"
+  },
+  {
+    "planted_id": "LP90",
+    "file_id": "L90",
+    "kind": "mutable_module_state"
+  },
+  {
+    "planted_id": "LP91",
+    "file_id": "L91",
+    "kind": "hub"
+  },
+  {
+    "planted_id": "LP92",
+    "file_id": "L92",
+    "kind": "meaningless_names"
+  },
+  {
+    "planted_id": "LP93",
+    "file_id": "L93",
+    "kind": "private_reach_in"
+  },
+  {
+    "planted_id": "LP94",
+    "file_id": "L94",
+    "kind": "tangled_branching"
+  },
+  {
+    "planted_id": "LP95",
+    "file_id": "L95",
+    "kind": "scattered_literals"
+  },
+  {
+    "planted_id": "LB22",
+    "file_id": "L22",
+    "kind": "benign_long_mapping"
+  },
+  {
+    "planted_id": "LB44",
+    "file_id": "L44",
+    "kind": "benign_long_mapping"
+  },
+  {
+    "planted_id": "LB53",
+    "file_id": "L53",
+    "kind": "benign_long_mapping"
+  },
+  {
+    "planted_id": "LB39",
+    "file_id": "L39",
+    "kind": "benign_long_mapping"
+  },
+  {
+    "planted_id": "LB50",
+    "file_id": "L50",
+    "kind": "benign_many_fields"
+  },
+  {
+    "planted_id": "LB11",
+    "file_id": "L11",
+    "kind": "benign_many_fields"
+  },
+  {
+    "planted_id": "LB43",
+    "file_id": "L43",
+    "kind": "benign_many_fields"
+  },
+  {
+    "planted_id": "LB31",
+    "file_id": "L31",
+    "kind": "benign_many_fields"
+  },
+  {
+    "planted_id": "LB15",
+    "file_id": "L15",
+    "kind": "benign_flat_dispatch"
+  },
+  {
+    "planted_id": "LB45",
+    "file_id": "L45",
+    "kind": "benign_flat_dispatch"
+  },
+  {
+    "planted_id": "LB06",
+    "file_id": "L06",
+    "kind": "benign_flat_dispatch"
+  },
+  {
+    "planted_id": "LB54",
+    "file_id": "L54",
+    "kind": "benign_flat_dispatch"
+  }
+]

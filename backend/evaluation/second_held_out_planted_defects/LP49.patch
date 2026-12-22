@@ -1,0 +1,36 @@
+diff --git a/asgiref/current_thread_executor.py b/asgiref/current_thread_executor.py
+index 68e37bb..1539a65 100644
+--- a/asgiref/current_thread_executor.py
++++ b/asgiref/current_thread_executor.py
+@@ -48,12 +48,16 @@ class CurrentThreadExecutor(Executor):
+     the thread they came from.
+     """
+ 
+-    def __init__(self, old_executor: "CurrentThreadExecutor | None") -> None:
++    def __init__(self) -> None:
++        from .sync import AsyncToSync
++
+         self._work_thread = threading.current_thread()
+         self._work_ready = threading.Condition(threading.Lock())
+         self._work_items = deque[_WorkItem]()  # synchronized by _work_ready
+         self._broken = False  # synchronized by _work_ready
+-        self._old_executor = old_executor
++        self._old_executor: "CurrentThreadExecutor | None" = getattr(
++            AsyncToSync.executors, "current", None
++        )
+ 
+     def run_until_future(self, future: "Future[Any]") -> None:
+         """
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+index c9843e2..e30c123 100644
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -311,7 +311,7 @@ class AsyncToSync(Generic[_P, _R]):
+         # need one for every sync frame, even if there's one above us in the
+         # same thread.
+         old_executor = getattr(self.executors, "current", None)
+-        current_executor = CurrentThreadExecutor(old_executor)
++        current_executor = CurrentThreadExecutor()
+         self.executors.current = current_executor
+ 
+         # Wrapping context in list so it can be reassigned from within

@@ -1,0 +1,77 @@
+diff --git a/authlib/jose/rfc7518/jwe_algs.py b/authlib/jose/rfc7518/jwe_algs.py
+index 778cc47..6dcdbbc 100644
+--- a/authlib/jose/rfc7518/jwe_algs.py
++++ b/authlib/jose/rfc7518/jwe_algs.py
+@@ -220,18 +220,18 @@ class ECDHESAlgorithm(JWEAlgorithm):
+             preset["cek"] = cek
+         return preset
+ 
+-    def compute_fixed_info(self, headers, bit_size):
++    def compute_fixed_info(self, enc, alg, apu, apv, bit_size):
+         # AlgorithmID
+         if self.key_size is None:
+-            alg_id = u32be_len_input(headers["enc"])
++            alg_id = u32be_len_input(enc)
+         else:
+-            alg_id = u32be_len_input(headers["alg"])
++            alg_id = u32be_len_input(alg)
+ 
+         # PartyUInfo
+-        apu_info = u32be_len_input(headers.get("apu"), True)
++        apu_info = u32be_len_input(apu, True)
+ 
+         # PartyVInfo
+-        apv_info = u32be_len_input(headers.get("apv"), True)
++        apv_info = u32be_len_input(apv, True)
+ 
+         # SuppPubInfo
+         pub_info = struct.pack(">I", bit_size)
+@@ -249,7 +249,13 @@ class ECDHESAlgorithm(JWEAlgorithm):
+ 
+     def deliver(self, key, pubkey, headers, bit_size):
+         shared_key = key.exchange_shared_key(pubkey)
+-        fixed_info = self.compute_fixed_info(headers, bit_size)
++        fixed_info = self.compute_fixed_info(
++            headers["enc"],
++            headers["alg"],
++            headers.get("apu"),
++            headers.get("apv"),
++            bit_size,
++        )
+         return self.compute_derived_key(shared_key, fixed_info, bit_size)
+ 
+     def _generate_ephemeral_key(self, key):
+diff --git a/tests/jose/test_jwe.py b/tests/jose/test_jwe.py
+index d0771eb..6fa680d 100644
+--- a/tests/jose/test_jwe.py
++++ b/tests/jose/test_jwe.py
+@@ -639,7 +639,13 @@ def test_ecdh_es_key_agreement_computation():
+         ]
+     )
+ 
+-    _fixed_info_at_alice = alg.compute_fixed_info(headers, enc.key_size)
++    _fixed_info_at_alice = alg.compute_fixed_info(
++        headers["enc"],
++        headers["alg"],
++        headers.get("apu"),
++        headers.get("apv"),
++        enc.key_size,
++    )
+     assert _fixed_info_at_alice == bytes(
+         [
+             0,
+@@ -699,7 +705,13 @@ def test_ecdh_es_key_agreement_computation():
+     _shared_key_at_bob = bob_static_key.exchange_shared_key(alice_ephemeral_pubkey)
+     assert _shared_key_at_bob == _shared_key_at_alice
+ 
+-    _fixed_info_at_bob = alg.compute_fixed_info(headers, enc.key_size)
++    _fixed_info_at_bob = alg.compute_fixed_info(
++        headers["enc"],
++        headers["alg"],
++        headers.get("apu"),
++        headers.get("apv"),
++        enc.key_size,
++    )
+     assert _fixed_info_at_bob == _fixed_info_at_alice
+ 
+     _dk_at_bob = alg.compute_derived_key(
