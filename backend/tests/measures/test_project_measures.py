@@ -336,6 +336,8 @@ def measure_values_by_file(root: Path, name: MeasureName) -> dict[str, int]:
         pytest.param("conftest.py", True, id="pytest-conftest"),
         pytest.param("tests/helpers.py", True, id="inside-tests-folder"),
         pytest.param("shop/test/factories.py", True, id="inside-nested-test-folder"),
+        pytest.param("tests.py", True, id="tests-module-at-the-root"),
+        pytest.param("test.py", True, id="test-module-at-the-root"),
         pytest.param("app.py", False, id="production"),
         pytest.param("testing_tools.py", False, id="test-is-only-a-prefix-of-a-word"),
         pytest.param("latest.py", False, id="test-is-only-a-suffix-of-a-word"),
