@@ -247,7 +247,7 @@ aside a.lang::before{content:none}
     <dd>30 Python files, each at a pinned commit, that every Approach judges so the Approaches
       can be compared.</dd>
     <dt>Calibration set</dt>
-    <dd>100 Python projects whose Risk profiles set the Rating thresholds for System properties
+    <dd>99 Python projects whose Risk profiles set the Rating thresholds for System properties
       without a published table. No project is in both sets.</dd>
     <dt>Approach</dt>
     <dd>One way of producing Verdicts on the Evaluation set: size only, Ratings only, the Claude
@@ -296,7 +296,7 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     {"file": "app.py", "line_start": 6, "line_end": 25, "snippet": "def process_order(order):"}
   ],
   "rationale": "Analysability is rated o: duplication ++ (Heitlager 2007) and unit size --
-                (calibrated on 100 Python projects), since 90% of the code is in process_order,
+                (calibrated on 99 Python projects), since 90% of the code is in process_order,
                 19 lines that mix validation, pricing, persistence and output; ..."
 }</code></pre>
 </section>
@@ -495,11 +495,11 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
   </div>
 
   <table>
-    <tr><th colspan="4">Calibrated on 100 Python projects (max % of LOC, <b>cumulative</b>: moderate-or-worse / high-or-worse / very high)</th></tr>
+    <tr><th colspan="4">Calibrated on 99 Python projects (max % of LOC, <b>cumulative</b>: moderate-or-worse / high-or-worse / very high)</th></tr>
     <tr><th>Rating</th><th>Unit size</th><th>Unit interfacing</th><th>Module coupling</th></tr>
-    <tr><td><span class="rating r-pp">++</span></td><td>31.1 / 9.3 / 0.0</td><td>16.4 / 2.1 / 0.0</td><td>0.0 / 0.0 / 0.0</td></tr>
-    <tr><td><span class="rating">+</span></td><td>54.8 / 27.8 / 9.3</td><td>32.1 / 12.7 / 6.4</td><td>23.7 / 16.5 / 3.5</td></tr>
-    <tr><td><span class="rating">o</span></td><td>66.4 / 43.5 / 21.3</td><td>40.9 / 22.7 / 11.9</td><td>39.0 / 30.3 / 15.0</td></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td>31.4 / 9.3 / 0.0</td><td>16.4 / 2.1 / 0.0</td><td>0.0 / 0.0 / 0.0</td></tr>
+    <tr><td><span class="rating">+</span></td><td>56.1 / 32.2 / 10.5</td><td>31.7 / 12.5 / 6.4</td><td>23.9 / 17.3 / 3.7</td></tr>
+    <tr><td><span class="rating">o</span></td><td>66.6 / 44.4 / 21.4</td><td>40.9 / 22.3 / 11.9</td><td>40.1 / 31.5 / 15.0</td></tr>
     <tr><td><span class="rating">-</span></td><td>78.7 / 63.2 / 37.8</td><td>62.1 / 38.5 / 30.7</td><td>62.1 / 52.1 / 29.7</td></tr>
   </table>
   <p>Every threshold is a named constant in <code>ratings/</code> with a comment citing its
@@ -729,9 +729,9 @@ def process_order(order):
   interfacing</b> and <b>module coupling</b> we only had risk bands, so we built the tables
   ourselves:</p>
   <div class="seq">
-    <div class="n">1</div><div class="t"><p><b>Calibration set:</b> walk the top PyPI packages by downloads (snapshot of 2026-11-01). Keep those with a GitHub repo that is mainly Python, not archived, not a fork, ≤ 1 GB, not in the Evaluation set, and with ≥ 1,000 production LOC. That gives 100 projects (1,043 to 171,131 LOC each, 2.45 million in all). Script: <code>scripts/select_calibration_set.py</code>.</p></div>
+    <div class="n">1</div><div class="t"><p><b>Calibration set:</b> walk the top PyPI packages by downloads (snapshot of 2026-11-01). Keep those with a GitHub repo that is mainly Python, not archived, not a fork, ≤ 1 GB, not in the Evaluation set, and with ≥ 1,000 production LOC. That gives 99 projects (1,043 to 171,131 LOC each, 2.45 million in all). Script: <code>scripts/select_calibration_set.py</code>.</p></div>
     <div class="n">2</div><div class="t"><p>Measure each one and store its Risk profiles in <code>backend/evaluation/calibration_risk_profiles.json</code>.</p></div>
-    <div class="n">3</div><div class="t"><p>Choose limits so the 100 projects fall <b>5 / 30 / 30 / 30 / 5 %</b> into <code>++ + o - --</code>, the same split SIG/TÜV NORD V18.0 uses for its own benchmark. Script: <code>scripts/calibrate_rating_thresholds.py</code>.</p></div>
+    <div class="n">3</div><div class="t"><p>Choose limits so the 99 projects fall <b>5 / 30 / 30 / 30 / 5 %</b> into <code>++ + o - --</code>, the same split SIG/TÜV NORD V18.0 uses for its own benchmark. Script: <code>scripts/calibrate_rating_thresholds.py</code>.</p></div>
     <div class="n">4</div><div class="t"><p>For module coupling, our fan-in counts <i>importing files</i>, not invocations as SIG does. So the bands themselves (3/5/10) also come from the Calibration set, using Alves, Ypma &amp; Visser (2010): where 70/80/90 % of the code lies.</p></div>
   </div>
   <p>Volume is not rated (V18 dropped it, and there is no Python "man-years" factor), but lines
@@ -871,7 +871,7 @@ claude plugin validate .</code></pre>
       an architecture model, so modularity and testability get partial Ratings.</li>
     <li><b>One file can't be rated.</b> It has too few functions; <code>profile_file</code> gives
       bands, not Ratings.</li>
-    <li><b>Calibrated tables are ours.</b> They come from 100 popular PyPI projects, not from
+    <li><b>Calibrated tables are ours.</b> They come from 99 popular PyPI projects, not from
       SIG's benchmark. Ratings never claim SIG or TÜV NORD certification.</li>
     <li><b>The hook relies on an undocumented field</b> (<code>originalFile</code>). Without it,
       it falls back to rebuilding the old file, or stays silent.</li>

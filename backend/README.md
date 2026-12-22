@@ -77,7 +77,7 @@ Starts an MCP server over stdio with four tools. Claude Code starts it through t
   source, the Risk profiles, production and test lines of code, the duplicated percentage,
   and the production files with the most duplicated lines and the highest fan-in. Test code is
   left out of every Rating. Unit complexity and duplication use the Heitlager et al. 2007
-  tables; unit size, unit interfacing and module coupling use limits calibrated on 100 Python
+  tables; unit size, unit interfacing and module coupling use limits calibrated on 99 Python
   projects (`docs/evaluation/rating-calibration.md`; ADR 0001, decision 8).
 - `profile_file(target, file)`: one file, relative to `target`. A single file has too few
   functions for a Rating of its own (`docs/evaluation/rating-calibration.md`, "Limits of these

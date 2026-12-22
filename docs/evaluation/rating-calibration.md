@@ -7,7 +7,7 @@ and the tables that came out; the Ratings use them (`ratings/system_property_rat
 
 ## The Calibration set
 
-100 open-source Python projects, each at a pinned commit, listed in
+99 open-source Python projects, each at a pinned commit, listed in
 [`backend/evaluation/calibration_set.json`](../../backend/evaluation/calibration_set.json).
 [`scripts/select_calibration_set.py`](../../scripts/select_calibration_set.py) walks the
 [top PyPI packages by downloads](https://hugovk.github.io/top-pypi-packages/) (snapshot of
@@ -20,8 +20,8 @@ and the tables that came out; the Ratings use them (`ratings/system_property_rat
 - it is not one of the Evaluation set's six projects;
 - it has at least 1,000 lines of production code by our Measures.
 
-The 100th project is at download rank 180. Production code ranges from 1,043 to 171,131 lines
-(median 7,675; 2.45 million in all). Only references are stored, never copies. The Risk
+The last project is at download rank 180. Production code ranges from 1,043 to 171,131 lines
+(median 7,781; 2.45 million in all). Only references are stored, never copies. The Risk
 profiles of every project are in
 [`backend/evaluation/calibration_risk_profiles.json`](../../backend/evaluation/calibration_risk_profiles.json),
 with the lines of code at each file fan-in value.
@@ -37,6 +37,20 @@ had almost all counted fan-in 0. It moved three module coupling limits (`+` high
 16.4 to 16.5, very high 2.8 to 3.5; `o` high or worse 29.9 to 30.3) and left the bands
 3 / 5 / 10 as they were. The per-file shares under "Limits of these tables" predate it.
 
+Recalibrated on 2026-12-22 after two fixes to what is measured: a `test.py` or `tests.py` at a
+project's root counts as test code, and `@typing.overload` stubs are not units.
+
+- The selection first gave 100 projects. **defusedxml was dropped:** without its root `tests.py`
+  it has 840 lines of production code, under the minimum. It was not replaced, because the next
+  download ranks are where the held-out projects were drawn from.
+- The Risk profiles of 22 of the other 99 projects changed, 21 through stubs and lxml through its
+  root `test.py`. The other 77 came out identical.
+- Most of the change in the limits comes from dropping one project, not from the fixes: with
+  the old Measures, 99 projects already give `+` 56.2 / 32.3 / 10.5 for unit size, against
+  54.8 / 27.8 / 9.3 with 100. One project more or less can move a limit by several points.
+- Five Ratings changed, each one step better: unit size for setuptools and pandas, unit
+  interfacing for mcp, module coupling for numpy and oauthlib.
+
 ## Method
 
 **Risk bands.**
@@ -46,7 +60,7 @@ had almost all counted fan-in 0. It moved three module coupling limits (`+` high
   per unit).
 - Module coupling does not. V18.1's bands, 10/20/50, count incoming dependencies "such as
   invocations"; our `file_fan_in` counts the files that import a file, which is far lower. On
-  those bands, 40 of the 100 projects have no code at all above fan-in 10, so 40 projects tie
+  those bands, 39 of the 99 projects have no code at all above fan-in 10, so 39 projects tie
   at the best Rating and no limit can separate them.
 - So module coupling gets bands derived from the Calibration set with the method of Alves,
   Ypma and Visser (ICSM 2010): each band ends where 70, 80 and 90 % of the code lies at or
@@ -71,16 +85,16 @@ had almost all counted fan-in 0. It moved three module coupling limits (`+` high
 ## Results
 
 Each cell is the most code (%) allowed above that band, cumulative. The last column is how
-many of the 100 projects get that Rating.
+many of the 99 projects get that Rating.
 
 **Unit size** (lines of code per unit; bands 15 / 30 / 60):
 
 | Rating | > 15 | > 30 | > 60 | projects |
 |---|---|---|---|---|
-| `++` | 31.1 | 9.3 | 0.0 | 6 |
-| `+` | 54.8 | 27.8 | 9.3 | 29 |
-| `o` | 66.4 | 43.5 | 21.3 | 30 |
-| `-` | 78.7 | 63.2 | 37.8 | 31 |
+| `++` | 31.4 | 9.3 | 0.0 | 5 |
+| `+` | 56.1 | 32.2 | 10.5 | 30 |
+| `o` | 66.6 | 44.4 | 21.4 | 30 |
+| `-` | 78.7 | 63.2 | 37.8 | 30 |
 | `--` | above | above | above | 4 |
 
 **Unit interfacing** (parameters per unit, without `self` and `cls`; bands 2 / 4 / 6):
@@ -88,9 +102,9 @@ many of the 100 projects get that Rating.
 | Rating | > 2 | > 4 | > 6 | projects |
 |---|---|---|---|---|
 | `++` | 16.4 | 2.1 | 0.0 | 5 |
-| `+` | 32.1 | 12.7 | 6.4 | 30 |
-| `o` | 40.9 | 22.7 | 11.9 | 30 |
-| `-` | 62.1 | 38.5 | 30.7 | 31 |
+| `+` | 31.7 | 12.5 | 6.4 | 31 |
+| `o` | 40.9 | 22.3 | 11.9 | 29 |
+| `-` | 62.1 | 38.5 | 30.7 | 30 |
 | `--` | above | above | above | 4 |
 
 **Module coupling** (files importing the file; bands 3 / 5 / 10, derived above):
@@ -98,9 +112,9 @@ many of the 100 projects get that Rating.
 | Rating | > 3 | > 5 | > 10 | projects |
 |---|---|---|---|---|
 | `++` | 0.0 | 0.0 | 0.0 | 12 |
-| `+` | 23.7 | 16.5 | 3.5 | 23 |
-| `o` | 39.0 | 30.3 | 15.0 | 30 |
-| `-` | 62.1 | 52.1 | 29.7 | 31 |
+| `+` | 23.9 | 17.3 | 3.7 | 23 |
+| `o` | 40.1 | 31.5 | 15.0 | 30 |
+| `-` | 62.1 | 52.1 | 29.7 | 30 |
 | `--` | above | above | above | 4 |
 
 12 projects, not 5, get `++` for module coupling: none of their code is in a file with
@@ -110,13 +124,14 @@ fan-in above 3, and no limit can split a tie at zero.
 
 | | > low | > moderate | > high |
 |---|---|---|---|
-| Unit size, Python `+` | 54.8 | 27.8 | 9.3 |
+| Unit size, Python `+` | 56.1 | 32.2 | 10.5 |
 | Unit size, V18.1 4 stars | 48.0 | 24.2 | 9.1 |
-| Unit interfacing, Python `+` | 32.1 | 12.7 | 6.4 |
+| Unit interfacing, Python `+` | 31.7 | 12.5 | 6.4 |
 | Unit interfacing, V18.1 4 stars | 15.4 | 3.4 | 0.9 |
 
-Unit size comes out close to SIG's limit. Unit interfacing comes out about twice as lenient:
-popular Python libraries take more parameters per unit than SIG's benchmark.
+Unit size comes out more lenient than SIG's limit, by up to 8 points. Unit interfacing comes out
+at least twice as lenient: popular Python libraries take more parameters per unit than SIG's
+benchmark.
 
 ## Limits of these tables
 

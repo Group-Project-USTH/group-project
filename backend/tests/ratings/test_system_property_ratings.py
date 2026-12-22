@@ -12,7 +12,7 @@ from maintainability_lens.schemas import (
 
 COMPLEXITY_PER_BAND = {"low": 1, "moderate": 15, "high": 30, "very_high": 60}
 SIZE_PER_BAND = {"low": 10, "moderate": 20, "high": 40, "very_high": 80}
-CALIBRATION = "maintainability-lens calibration on 100 Python projects (2026-11)"
+CALIBRATION = "maintainability-lens calibration on 99 Python projects (2026-12)"
 
 
 def unit(

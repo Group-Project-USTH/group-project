@@ -78,7 +78,7 @@ New to the project? Download `docs/maintainability-lens-explained.html` (or the 
   band, and say whether to fix it before merging.
 - **Thresholds:** unit complexity and duplication use the published tables of Heitlager,
   Kuipers and Visser (2007); unit size, unit interfacing and module coupling use limits
-  calibrated on 100 Python projects (`docs/evaluation/rating-calibration.md`). Modularity and
+  calibrated on 99 Python projects (`docs/evaluation/rating-calibration.md`). Modularity and
   testability are partial Ratings until components are measured. Ratings never claim SIG or
   TÜV NORD certification. The decisions: `docs/adr/0001-deliver-as-claude-code-plugin.md`.
 
