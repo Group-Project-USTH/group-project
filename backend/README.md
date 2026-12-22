@@ -90,11 +90,12 @@ Starts an MCP server over stdio with four tools. Claude Code starts it through t
   the whole branch. Both sides hold the Python files git sees: the current side includes
   uncommitted and untracked files but not files git ignores. Returns each Characteristic's
   and System property's Rating before and after, the duplicated percentage before and after,
-  the changed Python files, every production function whose risk band for unit size, unit
-  complexity or unit interfacing got worse (`worsened_units`, new functions with no base) or
-  better (`improved_units`), with both values and bands, the functions outside the low band
-  at the base that are gone (`removed_units`: removed, renamed or moved, with their lines at
-  the base), and the files whose fan-in moved to a worse band. The base is read with
+  the changed Python files, those git detects as renamed (`renamed_files`; their functions are
+  compared with those of the old file), every production function whose risk band for unit
+  size, unit complexity or unit interfacing got worse (`worsened_units`, new functions with no
+  base) or better (`improved_units`), with both values and bands, the functions outside the low
+  band at the base that are gone (`removed_units`: removed, renamed or moved to another file,
+  with their lines at the base), and the files whose fan-in moved to a worse band. The base is read with
   `git ls-tree` and `git cat-file` into a temporary folder, so `export-ignore` and
   `export-subst` attributes don't change it; the server keeps the Measures of the last 4
   base commits, and of the current side until one of its Python files changes.

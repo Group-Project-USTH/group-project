@@ -1,5 +1,5 @@
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from itertools import zip_longest
 
 from maintainability_lens.ratings.file_profile import BAND_SEVERITY, UNIT_RISK_PROFILE_RULES
@@ -25,6 +25,7 @@ UnitName = tuple[str, str]
 UnitMeasures = dict[SystemProperty, tuple[Measure, RiskBand]]
 UnitPair = tuple[UnitMeasures, UnitMeasures]
 NO_UNIT: UnitMeasures = {}
+CurrentFileNames = Mapping[str, str]
 
 
 def production_measures(project_measures: ProjectMeasures, name: MeasureName) -> list[Measure]:
@@ -38,13 +39,16 @@ def production_measures(project_measures: ProjectMeasures, name: MeasureName) ->
     )
 
 
-def band_production_units(project_measures: ProjectMeasures) -> dict[UnitName, list[UnitMeasures]]:
+def band_production_units(
+    project_measures: ProjectMeasures, current_file_names: CurrentFileNames
+) -> dict[UnitName, list[UnitMeasures]]:
     units: dict[UnitName, dict[int, UnitMeasures]] = defaultdict(lambda: defaultdict(dict))
     for rule in UNIT_RISK_PROFILE_RULES:
         for measure in production_measures(project_measures, rule.banded_by):
             if measure.function is None:
                 continue
-            unit = units[(measure.file, measure.function)][measure.line_start]
+            file = current_file_names.get(measure.file, measure.file)
+            unit = units[(file, measure.function)][measure.line_start]
             unit[rule.system_property] = (measure, band_of(measure.value, rule.band_limits))
     return {
         name: [units_by_line[line] for line in sorted(units_by_line)]
@@ -72,10 +76,12 @@ def pair_changed_units(
 
 
 def find_changed_units(
-    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+    base_measures: ProjectMeasures,
+    current_measures: ProjectMeasures,
+    current_file_names: CurrentFileNames,
 ) -> Iterator[tuple[str, UnitPair]]:
-    base_units = band_production_units(base_measures)
-    current_units = band_production_units(current_measures)
+    base_units = band_production_units(base_measures, current_file_names)
+    current_units = band_production_units(current_measures, {})
     for name in base_units | current_units:
         for pair in pair_changed_units(base_units.get(name, []), current_units.get(name, [])):
             yield name[1], pair
@@ -86,9 +92,13 @@ def severity_of(band: RiskBand | None) -> int:
 
 
 def compare_units(
-    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+    base_measures: ProjectMeasures,
+    current_measures: ProjectMeasures,
+    current_file_names: CurrentFileNames,
 ) -> Iterator[UnitBandChange]:
-    for function, (base_unit, unit) in find_changed_units(base_measures, current_measures):
+    for function, (base_unit, unit) in find_changed_units(
+        base_measures, current_measures, current_file_names
+    ):
         for system_property, (measure, band) in unit.items():
             base_measure, base_band = base_unit.get(system_property, (None, None))
             if severity_of(base_band) == BAND_SEVERITY[band]:
@@ -107,7 +117,9 @@ def compare_units(
 
 
 def find_removed_units(
-    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+    base_measures: ProjectMeasures,
+    current_measures: ProjectMeasures,
+    current_file_names: CurrentFileNames,
 ) -> list[RemovedUnit]:
     removed_units = [
         RemovedUnit(
@@ -119,7 +131,9 @@ def find_removed_units(
             base_value=base_measure.value,
             base_band=base_band,
         )
-        for function, (base_unit, unit) in find_changed_units(base_measures, current_measures)
+        for function, (base_unit, unit) in find_changed_units(
+            base_measures, current_measures, current_file_names
+        )
         for system_property, (base_measure, base_band) in base_unit.items()
         if system_property not in unit and base_band is not RiskBand.LOW
     ]
@@ -129,10 +143,12 @@ def find_removed_units(
 
 
 def find_worsened_fan_in_files(
-    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+    base_measures: ProjectMeasures,
+    current_measures: ProjectMeasures,
+    current_file_names: CurrentFileNames,
 ) -> list[FanInChange]:
     base_fan_ins = {
-        measure.file: measure.value
+        current_file_names.get(measure.file, measure.file): measure.value
         for measure in production_measures(base_measures, MeasureName.FILE_FAN_IN)
     }
     changes = []
@@ -196,7 +212,8 @@ def compare_ratings(
     base_measures: ProjectMeasures, current_measures: ProjectMeasures, change_scope: ChangeScope
 ) -> RatingChanges:
     base_ratings, ratings = rate_project(base_measures), rate_project(current_measures)
-    unit_changes = list(compare_units(base_measures, current_measures))
+    current_file_names = {renamed.base_file: renamed.file for renamed in change_scope.renamed_files}
+    unit_changes = list(compare_units(base_measures, current_measures, current_file_names))
     return RatingChanges(
         **change_scope.model_dump(),
         characteristic_changes=compare_characteristic_ratings(base_ratings, ratings),
@@ -211,7 +228,9 @@ def compare_ratings(
             (change for change in unit_changes if not is_worse(change)),
             key=lambda change: (-severity_of(change.base_band), change.value),
         ),
-        removed_units=find_removed_units(base_measures, current_measures),
-        worsened_fan_in_files=find_worsened_fan_in_files(base_measures, current_measures),
+        removed_units=find_removed_units(base_measures, current_measures, current_file_names),
+        worsened_fan_in_files=find_worsened_fan_in_files(
+            base_measures, current_measures, current_file_names
+        ),
         unparsed_files=ratings.unparsed_files,
     )

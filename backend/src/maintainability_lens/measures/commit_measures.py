@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from maintainability_lens.measures.project_measures import measure_project
-from maintainability_lens.schemas import ProjectMeasures
+from maintainability_lens.schemas import ProjectMeasures, RenamedFile
 
 REGULAR_FILE_MODES = frozenset({"100644", "100755"})
 # Why: git merge-base exits 1 without a message when the two commits share no history.
@@ -50,6 +50,26 @@ def find_changed_python_files(target: Path, commit: str) -> list[str]:
     changed = split_paths(run_git(target, "diff", "--name-only", "--relative", "-z", commit))
     untracked = split_paths(run_git(target, "ls-files", "--others", "--exclude-standard", "-z"))
     return sorted({file for file in [*changed, *untracked] if file.endswith(".py")})
+
+
+def find_renamed_python_files(target: Path, compared_revisions: str) -> list[RenamedFile]:
+    fields = split_paths(
+        run_git(
+            target,
+            "diff",
+            "--find-renames",
+            "--diff-filter=R",
+            "--name-status",
+            "--relative",
+            "-z",
+            compared_revisions,
+        )
+    )
+    return [
+        RenamedFile(base_file=base_file, file=file)
+        for base_file, file in zip(fields[1::3], fields[2::3], strict=True)
+        if base_file.endswith(".py") and file.endswith(".py")
+    ]
 
 
 def measure_python_files(target: Path, python_files: Iterable[PythonFile]) -> ProjectMeasures:

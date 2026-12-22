@@ -94,14 +94,14 @@ the plugin and without it on the same files, some with a Planted defect.
 - Of the functions either side puts in a high risk band, both do for 96.6% on complexity (against
   radon) and 99.4% on parameters (against ruff). For lines of code it is 91.5% once docstrings
   are left out of both counts, and 41.7% as that check was first written.
-- Replaying 800 real commits, the change comparison reported something on 10% of them.
+- Replaying 1,200 real commits, the change comparison reported something on 10% of them. On the
+  400 commits used only as a last test, 4 of the 102 functions reported were false alarms.
 
 **What did not:**
 
-- **Change reports when files are renamed.** On the first 400 commits, 3 of the 60 functions
-  reported are false alarms (6 of 61 before a fix). On the next 400 it is 192 of 513, over our 10%
-  limit: 188 of them are in renamed files, whose functions all count as new. Elsewhere it is 4 of
-  322.
+- **Change reports when code moves between files.** A function moved into another file counts as
+  new. Files that git sees as renamed are followed only since a check gave 192 false alarms in
+  513 functions, 188 of them in renamed files. On 30 commits picked because they rename files, 8 of 21 are still false alarms.
 - **Finding more defects.** On 41 Planted defects, detection was no better with the plugin: +1.6
   points, p 0.90 (`docs/evaluation/held-out-study-results.md`). A second study, on two kinds of
   defect, met its criterion, but Claude had flagged all 22 defects without the plugin too, often

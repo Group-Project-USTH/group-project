@@ -22,11 +22,12 @@ Base given by the user: "$base"
 4. Read the code of every function in `worsened_units`, at the file and lines given. For a
    function that is new (`base_band` is null), the whole function is the change, unless
    `removed_units` has a function with the same System property and a `base_value` equal to
-   its `value`: then it was most likely renamed or moved. Confirm by reading the removed one
-   with `git -C <target> show <base_commit>:./<file>` (its lines are those at
+   its `value`: then it was most likely renamed or moved to another file. Confirm by reading
+   the removed one with `git -C <target> show <base_commit>:./<file>` (its lines are those at
    `base_commit`); if the code is the same, report it as renamed or moved, not as a new
-   problem. Read the files in `worsened_fan_in_files` far enough to know what they provide
-   to their new importers.
+   problem. A function in a file listed in `renamed_files` is already compared with the one in
+   its `base_file`; read its old code there. Read the files in `worsened_fan_in_files` far
+   enough to know what they provide to their new importers.
 5. For each worsened function, decide whether the change is worth fixing before merging:
    - Name the Measure, its value before and after, and the band it moved to (for example
      "parse_order: 18 to 42 lines, low to high risk for unit size").

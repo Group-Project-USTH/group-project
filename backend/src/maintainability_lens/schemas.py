@@ -263,10 +263,16 @@ class FanInChange(BaseModel):
     band: RiskBand
 
 
+class RenamedFile(BaseModel):
+    base_file: str
+    file: str
+
+
 class ChangeScope(BaseModel):
     base: str
     base_commit: str
     changed_files: list[str]
+    renamed_files: list[RenamedFile]
 
 
 class RatingChanges(ChangeScope):

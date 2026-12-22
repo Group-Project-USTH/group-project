@@ -6,10 +6,12 @@ import pytest
 from maintainability_lens.measures import (
     find_changed_python_files,
     find_fork_commit,
+    find_renamed_python_files,
     measure_commit,
     measure_project,
     measure_working_tree,
 )
+from maintainability_lens.schemas import RenamedFile
 
 
 def git(repository: Path, *arguments: str) -> str:
@@ -83,6 +85,35 @@ def test_changed_python_files_are_relative_to_a_target_inside_the_repository(
     (repository / "app.py").write_text("def f(x):\n    return x + 1\n")
 
     assert find_changed_python_files(repository / "backend", base) == ["package/core.py"]
+
+
+def test_renamed_python_files_include_moved_and_lightly_edited_ones(repository: Path) -> None:
+    (repository / "long.py").write_text("".join(f"VALUE_{step} = {step}\n" for step in range(20)))
+    base = commit_all(repository, "long")
+    (repository / "package").mkdir()
+    git(repository, "mv", "long.py", "package/longer.py")
+    git(repository, "mv", "notes.md", "package/notes.md")
+    with (repository / "package" / "longer.py").open("a") as moved_file:
+        moved_file.write("ADDED = 1\n")
+    (repository / "new.py").write_text("def n(x):\n    return x\n")
+    git(repository, "add", "new.py")
+
+    assert find_renamed_python_files(repository, base) == [
+        RenamedFile(base_file="long.py", file="package/longer.py")
+    ]
+
+
+def test_renamed_python_files_are_relative_to_a_target_inside_the_repository(
+    repository: Path,
+) -> None:
+    (repository / "backend").mkdir()
+    (repository / "backend" / "before.py").write_text("def c(x):\n    return x * 2\n")
+    base = commit_all(repository, "backend")
+    git(repository, "mv", "backend/before.py", "backend/after.py")
+
+    assert find_renamed_python_files(repository / "backend", base) == [
+        RenamedFile(base_file="before.py", file="after.py")
+    ]
 
 
 def test_a_commit_is_measured_as_committed_not_as_in_the_working_tree(

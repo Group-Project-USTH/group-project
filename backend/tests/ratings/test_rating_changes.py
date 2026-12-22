@@ -6,6 +6,7 @@ from maintainability_lens.schemas import (
     ChangeScope,
     Characteristic,
     RatingChanges,
+    RenamedFile,
     RiskBand,
     SystemProperty,
 )
@@ -24,10 +25,20 @@ def write_files(project: Path, files: dict[str, str]) -> Path:
     return project
 
 
-def compare(tmp_path: Path, base_files: dict[str, str], files: dict[str, str]) -> RatingChanges:
+def compare(
+    tmp_path: Path,
+    base_files: dict[str, str],
+    files: dict[str, str],
+    renamed_files: list[RenamedFile] | None = None,
+) -> RatingChanges:
     base = measure_project(write_files(tmp_path / "base" / "project", base_files))
     current = measure_project(write_files(tmp_path / "current" / "project", files))
-    change_scope = ChangeScope(base="main", base_commit="abc123", changed_files=["app.py"])
+    change_scope = ChangeScope(
+        base="main",
+        base_commit="abc123",
+        changed_files=["app.py"],
+        renamed_files=renamed_files or [],
+    )
     return compare_ratings(base, current, change_scope)
 
 
@@ -256,3 +267,56 @@ def test_same_named_definitions_are_matched_on_all_their_measures_together(
         (1, SystemProperty.UNIT_SIZE),
         (1, SystemProperty.UNIT_INTERFACING),
     }
+
+
+BEFORE_TO_AFTER = RenamedFile(base_file="before.py", file="after.py")
+
+
+def test_an_unchanged_function_in_a_renamed_file_is_not_listed(tmp_path: Path) -> None:
+    source = function_of("long", 40)
+    changes = compare(tmp_path, {"before.py": source}, {"after.py": source}, [BEFORE_TO_AFTER])
+
+    assert changes.worsened_units == []
+    assert changes.improved_units == []
+    assert changes.removed_units == []
+    assert changes.renamed_files == [BEFORE_TO_AFTER]
+
+
+def test_a_function_that_grew_in_a_renamed_file_is_listed_with_both_values(
+    tmp_path: Path,
+) -> None:
+    changes = compare(
+        tmp_path,
+        {"before.py": function_of("grow", 10)},
+        {"after.py": function_of("grow", 40)},
+        [BEFORE_TO_AFTER],
+    )
+
+    [unit] = changes.worsened_units
+    assert (unit.file, unit.base_value, unit.value) == ("after.py", 12, 42)
+
+
+def test_a_function_removed_from_a_renamed_file_is_listed_at_its_place_in_the_base(
+    tmp_path: Path,
+) -> None:
+    changes = compare(
+        tmp_path,
+        {"before.py": function_of("short", 2) + "\n\n" + function_of("long", 40)},
+        {"after.py": function_of("short", 2)},
+        [BEFORE_TO_AFTER],
+    )
+
+    [removed] = changes.removed_units
+    assert (removed.file, removed.function) == ("before.py", "long")
+
+
+def test_the_fan_in_of_a_renamed_file_is_compared_with_its_old_one(tmp_path: Path) -> None:
+    changes = compare(
+        tmp_path,
+        {"before.py": "VALUE = 1\n"}
+        | {f"user_{index}.py": "import before\n" for index in range(4)},
+        {"after.py": "VALUE = 1\n"} | {f"user_{index}.py": "import after\n" for index in range(4)},
+        [BEFORE_TO_AFTER],
+    )
+
+    assert changes.worsened_fan_in_files == []

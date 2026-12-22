@@ -247,6 +247,19 @@ def test_rate_changes_lists_what_uncommitted_work_made_worse(tmp_path: Path) -> 
     ]
 
 
+def test_rate_changes_follows_a_renamed_file(tmp_path: Path) -> None:
+    commit_project(tmp_path, {"before.py": "def wide(a, b, c, d, e, f, g):\n    return a\n"})
+    subprocess.run(["git", "-C", str(tmp_path), "mv", "before.py", "after.py"], check=True)
+
+    result = call_tool({"target": str(tmp_path)}, tool="rate_changes")
+
+    assert not result.is_error
+    changes = result.structured_content
+    assert changes["renamed_files"] == [{"base_file": "before.py", "file": "after.py"}]
+    assert changes["worsened_units"] == []
+    assert changes["removed_units"] == []
+
+
 def test_rate_changes_reports_an_unknown_base_as_an_error(tmp_path: Path) -> None:
     commit_project(tmp_path, {"app.py": "def f(x):\n    return x\n"})
 
