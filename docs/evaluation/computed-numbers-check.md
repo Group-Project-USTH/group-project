@@ -118,10 +118,32 @@ Fixing either can move the calibrated Rating limits, so the calibration has to b
 ([`rating-calibration.md`](rating-calibration.md)) and so was check 3. Its result is the same: 41
 of 400 commits with a report, 6 false alarms in 61 functions. The fixes removed no false alarm.
 
-4 of the 6 have one cause, a third flaw, not fixed yet. aiofiles defines the same function twice,
-in an `if`/`else` on the Python version. When a commit adds the new definition above the old one,
-`rate_changes` pairs same-named functions in file order, so it takes the old, unchanged one for a
+4 of the 6 have one cause, a third flaw. aiofiles defines the same function twice, in an
+`if`/`else` on the Python version. When a commit adds the new definition above the old one,
+`rate_changes` paired same-named functions in file order, so it took the old, unchanged one for a
 new function.
+
+**After the third fix**, same-named functions whose lines of code, complexity and parameter count
+are all unchanged are matched first, and only the rest are paired in file order. The flaw was found
+on these 400 commits, so check 3 was also run on commits not used before: the next 20 of each
+project, just older than the first 20.
+
+| Commits | Code | Commits with a report | False alarms |
+|---|---|---|---|
+| The first 400 | before the fix | 41 | 6 of 61, 9.8% |
+| The first 400 | after it | 41 | 3 of 60, 5.0% |
+| The next 400 | before the fix | 41 | 192 of 513, 37.4% |
+| The next 400 | after it | 41 | 192 of 513, 37.4% |
+
+- **On the new commits check 3 fails.** The fix changes nothing there: every report is the same
+  with and without it.
+- 188 of the 192 are in files the commit renamed: 181 in one playwright commit that moved a whole
+  package, 7 in one aiofiles commit. `rate_changes` does not follow renamed files, so every function
+  in one counts as new. This is a fourth flaw, not fixed yet.
+- In files that were not renamed it is 4 of 322, 1.2%. That split was made after the result, and
+  262 of the 322 come from two playwright commits that added generated or ported code.
+- One of aiofiles' 4 false alarms is left on the first 400: the old definition was also
+  reformatted, so its lines of code changed.
 
 ### What can be said
 
@@ -129,7 +151,9 @@ new function.
   and parameter counts other tools confirm. Lines of code are confirmed only with docstrings left
   out, which was settled after the result. Claude alone almost never states complexity or parameter
   counts.
-- **Can, weakly:** its change reports are infrequent and about one in ten is a false alarm.
+- **Can:** its change reports are infrequent, about one commit in ten.
+- **Cannot:** that those reports are rarely false alarms. That held on the first 400 commits and
+  failed on the next 400, because of renamed files.
 - **Cannot:** that Claude alone gets lengths wrong, or anything the plan already ruled out.
 
 ### Reproduce
@@ -139,6 +163,7 @@ From `backend/`, with each project cloned at its pinned commit and about 400 com
 ```bash
 uv run python ../scripts/check_measure_repeatability.py <projects...>                   # check 1, 1 minute
 uv run python ../scripts/compare_measures_with_other_tools.py <output.json> <projects...>  # check 2, 1 minute
-uv run python ../scripts/replay_commit_changes.py <output.json> <projects...>           # check 3, 12 minutes
+uv run python ../scripts/replay_commit_changes.py <output.json> <projects...>           # check 3, 30 seconds
+uv run python ../scripts/replay_commit_changes.py <output.json> <projects...> --skip-newest-commits 20  # the next 400
 uv run python ../scripts/compare_stated_function_lengths.py <settings.json>             # check 4
 ```

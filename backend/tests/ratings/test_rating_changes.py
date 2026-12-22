@@ -184,3 +184,75 @@ def test_a_renamed_function_is_listed_as_removed_and_as_new_with_the_same_value(
         42,
         RiskBand.HIGH,
     )
+
+
+def test_a_definition_added_above_an_unchanged_one_of_the_same_name_is_the_new_one(
+    tmp_path: Path,
+) -> None:
+    unchanged = function_of("load", 40)
+    changes = compare(
+        tmp_path,
+        {"app.py": unchanged},
+        {"app.py": function_of("load", 70) + "\n\n" + unchanged},
+    )
+
+    [new] = changes.worsened_units
+    assert (new.line_start, new.base_value, new.value, new.band) == (
+        1,
+        None,
+        72,
+        RiskBand.VERY_HIGH,
+    )
+    assert changes.improved_units == []
+    assert changes.removed_units == []
+
+
+def test_a_definition_removed_above_an_unchanged_one_of_the_same_name_is_the_removed_one(
+    tmp_path: Path,
+) -> None:
+    unchanged = function_of("load", 40)
+    changes = compare(
+        tmp_path,
+        {"app.py": function_of("load", 70) + "\n\n" + unchanged},
+        {"app.py": unchanged},
+    )
+
+    [removed] = changes.removed_units
+    assert (removed.line_start, removed.base_value) == (1, 72)
+    assert changes.worsened_units == []
+    assert changes.improved_units == []
+
+
+def test_a_changed_definition_is_compared_with_the_same_named_one_that_is_not_unchanged(
+    tmp_path: Path,
+) -> None:
+    unchanged = function_of("load", 40)
+    changes = compare(
+        tmp_path,
+        {"app.py": function_of("load", 10) + "\n\n" + unchanged},
+        {"app.py": unchanged + "\n\n" + function_of("load", 70)},
+    )
+
+    [grown] = changes.worsened_units
+    assert (grown.base_value, grown.value) == (12, 72)
+    assert changes.improved_units == []
+    assert changes.removed_units == []
+
+
+def test_same_named_definitions_are_matched_on_all_their_measures_together(
+    tmp_path: Path,
+) -> None:
+    changes = compare(
+        tmp_path,
+        {"app.py": function_of("load", 40, "a, b, c")},
+        {
+            "app.py": function_of("load", 40, "a, b, c, d, e")
+            + "\n\n"
+            + function_of("load", 40, "a, b, c")
+        },
+    )
+
+    assert {(unit.line_start, unit.system_property) for unit in changes.worsened_units} == {
+        (1, SystemProperty.UNIT_SIZE),
+        (1, SystemProperty.UNIT_INTERFACING),
+    }
