@@ -71,8 +71,9 @@ New to the project? Download `docs/maintainability-lens-explained.html` (or the 
   very high risk band for unit size, unit complexity or unit interfacing. It runs no LLM,
   stays silent otherwise, and never blocks the edit. Turn it off with the plugin's
   `check_edits` option (see above).
-- **Skills** (`plugin/skills/`): `evaluate` tells Claude to measure, read the code the
-  Measures point at, gather Evidence, then give one Finding per Characteristic; `review`
+- **Skills** (`plugin/skills/`): `evaluate` tells Claude to read the code and decide each
+  Characteristic first, then check the decisions against the Measures, and give one Finding
+  per Characteristic with its Evidence; `review`
   tells Claude to call `rate_changes`, read each function the change moved to a worse risk
   band, and say whether to fix it before merging.
 - **Thresholds:** unit complexity and duplication use the published tables of Heitlager,
