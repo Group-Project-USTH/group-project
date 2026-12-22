@@ -75,6 +75,30 @@ Otherwise we stop and write that in the README.
 - Claude may know these projects, and perhaps the sqlparse and asgiref changes themselves. That is
   the same for both Approaches.
 
+## The script
+
+`scripts/run_edit_check_test.py`, with the three requests in `backend/evaluation/edit_check_tasks.json`.
+From `backend/`:
+
+```bash
+uv run python ../scripts/run_edit_check_test.py prepare --clones <clones> --output <folder>
+uv run python ../scripts/run_edit_check_test.py run --approach without-plugin --clones <clones> --output <folder>  # step 1, uses Claude
+uv run python ../scripts/run_edit_check_test.py run --approach with-plugin --clones <clones> --output <folder>     # step 2, uses Claude
+uv run python ../scripts/run_edit_check_test.py score --clones <clones> --output <folder>
+```
+
+`<clones>` holds the projects' clones, named `asgiref`, `sqlparse` and `tornado`.
+
+Tried on 2026-12-22 without Claude usage. On the authors' own changes it finds exactly the three
+functions in the table above, and all tests pass. With real Claude Code and a fake local API that
+asks for fixed tool calls:
+
+- With the plugin, the edit check's message reaches Claude. At first it did not: the check failed
+  after a normal install, which is fixed in #116. The Runs need that fix.
+- Claude cannot read or write outside its folder, use the network, or see from its folder's path
+  which Approach it is.
+- A crash is repeated, a time limit is recorded, and starting again skips finished Runs.
+
 ## Before any Run
 
 1. This plan is merged.

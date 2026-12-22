@@ -125,7 +125,7 @@ backend/         Python 3.12 (uv): Measures, Ratings, the MCP server, the `maint
 docs/            newcomer's guide (English and Vietnamese), ADRs, the Evaluation set and the
                  Rating calibration, research notes
 scripts/         select_evaluation_set.py, select_calibration_set.py,
-                 calibrate_rating_thresholds.py, the computed-numbers checks,
+                 calibrate_rating_thresholds.py, the computed-numbers checks, run_edit_check_test.py,
                  apply_branch_protection.sh (repo admins)
 .github/         CI, Dependabot, PR template, CODEOWNERS, main-branch ruleset
 .claude/         shared Claude Code settings, rules and third-party skills (see CLAUDE.md)
