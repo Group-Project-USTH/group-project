@@ -40,12 +40,15 @@ second set, so the claim is narrowed to where a difference was seen.
   is not in the claim, so the claim is not about testability as a whole.
 - **Guard, judged:** unchanged. The plugin is called better, on these two kinds, only if the
   primary row is a difference in its favour **and** the guard holds.
-- **Reported, not judged:** every other row, including detection overall and the targeted
-  kinds. No Holm adjustment is needed, because only one row is tested.
+- **Files run:** the 85 originals and the Planted defects of these two kinds only, **1 Run
+  each**. The set's other Planted defects and its Benign controls are not run.
+- **Reported, not judged:** every other row these Runs can fill. No Holm adjustment is needed,
+  because only one row is tested.
 - **Approaches:** the plugin and without the plugin. The Measures alone are not run on the
   second set, so the study cannot say whether the skill adds to the Measures.
-- **Scored with** `score-planted-defects --planted-repetitions 3 --baseline-repetitions 0 1 2
-  --state-and-dependency-claim`, once.
+- **Scored with** `score-planted-defects --planted-repetitions 1 --baseline-repetitions 0
+  --state-and-dependency-claim`, once, on a planted-defect set file holding only these two
+  kinds.
 
 ### What the claim can and cannot say
 
@@ -56,24 +59,34 @@ second set, so the claim is narrowed to where a difference was seen.
   reported beside the claim: in the pilot the plugin failed 4 of 52 originals on testability
   that Claude Code without the plugin passed in all 3 Runs. Nobody has labelled those files, so
   whether the 4 are wrong is unknown.
+- It says nothing about the other ten kinds: on them, neither gains nor losses are measured on
+  this set. With 1 Run per file, stability is not measured either.
 - The module state Measure counts what these patches plant. The study tests whether serving
   that Measure changes Claude's Verdicts, not how often such defects occur in real code.
 
-### Decisions, settled by the user on 2026-12-22: both recommended options
+### Decisions, settled by the user on 2026-12-22
 
 1. **More mutable module state defects.** The set in PR #104 has 7, and 2 hard-wired
    dependencies. The sign-flip test cannot reach p < 0.05 with fewer than 6 originals that
-   differ, all in the plugin's favour. If the plugin catches 75% of module state, as in the
-   pilot, and no hard-wired dependency, 7 defects reach 6 only 44% of the time.
+   differ, all in the plugin's favour. The chance that it succeeds, with 1 Run per file, if no
+   hard-wired dependency is caught, 8% of the originals already fail testability with the
+   plugin (as in the pilot) and none do without it:
+
+   | Share of module state defects the plugin catches | 7 defects | 21 defects |
+   |---|---|---|
+   | 50% | 4% | 79% |
+   | 60% | 10% | 93% |
+   | 75%, as in the pilot | 29% | above 99% |
+
    Decided: plant one in each of the 14 kept originals that have no Planted defect and that
    the blind writers' tables, filled before any patch, say can take it: L05, L29, L35, L45,
    L64, L65, L70, L76, L79, L81, L83, L88, L89 and L91. All 14 are used, so nothing is picked.
-   With 21, the chance is above 99% at 75% caught, and 99% at 50%. The patches are written
-   blind, checked and reviewed like the others. A patch that proves impossible is left out and
+   The patches are written blind, checked and reviewed like the others. A patch that proves impossible is left out and
    not replaced.
-2. **The Runs.** Decided: every file, so that losses on the other kinds stay visible. Two
-   Approaches, 3 Runs each, on the 85 originals, the 74 Planted defects if all 14 fit, and the 6
-   Benign controls: up to 990 Runs. Running only what is judged would have taken 648.
+2. **The Runs.** Decided: only what settles the claim, to save usage: up to 216 Runs, which is
+   85 originals and 23 Planted defects under two Approaches, 1 Run each. The user first chose
+   every file with 3 Runs each (up to 990), and changed it the same day, before any Run.
+   All 85 originals are kept for the guard: on 52, one Run each gave an interval 7 pt wide.
 
 ## Why
 
