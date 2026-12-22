@@ -1,0 +1,62 @@
+diff --git a/describe.py b/describe.py
+index 3236caf..40097a2 100644
+--- a/describe.py
++++ b/describe.py
+@@ -135,6 +135,7 @@ METHOD_LINK = """<p class="toc_element">
+ <p class="firstline">$firstline</p>"""
+ 
+ BASE = pathlib.Path(__file__).resolve().parent / "docs" / "dyn"
++page_names = {}
+ 
+ # Obtain the discovery index and artifacts from googleapis/discovery-artifact-manager
+ DIRECTORY_URI = "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/master/discoveries/index.json"
+@@ -307,8 +308,7 @@ def document_collection(resource, path, root_discovery, discovery, css=CSS):
+         describes the resource.
+       css: string, The CSS to include in the generated file.
+     """
+-    collections = []
+-    methods = []
++    page_names.update(collections=[], methods=[])
+     resource_name = path.split(".")[-2]
+     html = [
+         "<html><body>",
+@@ -321,21 +321,21 @@ def document_collection(resource, path, root_discovery, discovery, css=CSS):
+     for name in dir(resource):
+         if not name.startswith("_") and callable(getattr(resource, name)):
+             if hasattr(getattr(resource, name), "__is_resource__"):
+-                collections.append(name)
++                page_names["collections"].append(name)
+             else:
+-                methods.append(name)
++                page_names["methods"].append(name)
+ 
+     # TOC
+-    if collections:
+-        for name in collections:
++    if page_names["collections"]:
++        for name in page_names["collections"]:
+             if not name.startswith("_") and callable(getattr(resource, name)):
+                 href = path + name + ".html"
+                 html.append(
+                     string.Template(COLLECTION_LINK).substitute(href=href, name=name)
+                 )
+ 
+-    if methods:
+-        for name in methods:
++    if page_names["methods"]:
++        for name in page_names["methods"]:
+             if not name.startswith("_") and callable(getattr(resource, name)):
+                 doc = getattr(resource, name).__doc__
+                 params = method_params(doc)
+@@ -346,9 +346,9 @@ def document_collection(resource, path, root_discovery, discovery, css=CSS):
+                     )
+                 )
+ 
+-    if methods:
++    if page_names["methods"]:
+         html.append("<h3>Method Details</h3>")
+-        for name in methods:
++        for name in page_names["methods"]:
+             dname = name.rsplit("_")[0]
+             html.append(method(name, getattr(resource, name).__doc__))
+ 

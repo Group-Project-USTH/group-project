@@ -1,0 +1,167 @@
+diff --git a/src/black/brackets.py b/src/black/brackets.py
+index 81f7d5a..5d3af29 100644
+--- a/src/black/brackets.py
++++ b/src/black/brackets.py
+@@ -86,47 +86,61 @@ def mark(self, leaf: Leaf) -> None:
+         needed) and it's on depth 0, its `id()` is stored in the tracker's
+         `delimiters` field.
+         """
+-        if leaf.type == token.COMMENT:
+-            return
+-
+-        if (
+-            self.depth == 0
+-            and leaf.type in CLOSING_BRACKETS
+-            and (self.depth, leaf.type) not in self.bracket_match
+-        ):
+-            return
+-
+-        self.maybe_decrement_after_for_loop_variable(leaf)
+-        self.maybe_decrement_after_lambda_arguments(leaf)
+-        if leaf.type in CLOSING_BRACKETS:
+-            self.depth -= 1
+-            try:
+-                opening_bracket = self.bracket_match.pop((self.depth, leaf.type))
+-            except KeyError as e:
+-                raise BracketMatchError(
+-                    "Unable to match a closing bracket to the following opening"
+-                    f" bracket: {leaf}"
+-                ) from e
+-            leaf.opening_bracket = opening_bracket
+-            if not leaf.value:
+-                self.invisible.append(leaf)
+-        leaf.bracket_depth = self.depth
+-        if self.depth == 0:
+-            delim = is_split_before_delimiter(leaf, self.previous)
+-            if delim and self.previous is not None:
+-                self.delimiters[id(self.previous)] = delim
+-            else:
+-                delim = is_split_after_delimiter(leaf)
+-                if delim:
+-                    self.delimiters[id(leaf)] = delim
+-        if leaf.type in OPENING_BRACKETS:
+-            self.bracket_match[self.depth, BRACKET[leaf.type]] = leaf
+-            self.depth += 1
+-            if not leaf.value:
+-                self.invisible.append(leaf)
+-        self.previous = leaf
+-        self.maybe_increment_lambda_arguments(leaf)
+-        self.maybe_increment_for_loop_variable(leaf)
++        if leaf.type != token.COMMENT:
++            if (
++                self.depth != 0
++                or leaf.type not in CLOSING_BRACKETS
++                or (self.depth, leaf.type) in self.bracket_match
++            ):
++                if leaf.type == token.NAME:
++                    if (
++                        self._for_loop_depths
++                        and self._for_loop_depths[-1] == self.depth
++                    ):
++                        if leaf.value == "in":
++                            self.depth -= 1
++                            self._for_loop_depths.pop()
++                elif leaf.type == token.COLON:
++                    if self._lambda_argument_depths:
++                        if self._lambda_argument_depths[-1] == self.depth:
++                            self.depth -= 1
++                            self._lambda_argument_depths.pop()
++                if leaf.type in CLOSING_BRACKETS:
++                    self.depth -= 1
++                    try:
++                        opening_bracket = self.bracket_match.pop(
++                            (self.depth, leaf.type)
++                        )
++                    except KeyError as e:
++                        raise BracketMatchError(
++                            "Unable to match a closing bracket to the following"
++                            f" opening bracket: {leaf}"
++                        ) from e
++                    leaf.opening_bracket = opening_bracket
++                    if not leaf.value:
++                        self.invisible.append(leaf)
++                leaf.bracket_depth = self.depth
++                if self.depth == 0:
++                    delim = is_split_before_delimiter(leaf, self.previous)
++                    if delim and self.previous is not None:
++                        self.delimiters[id(self.previous)] = delim
++                    else:
++                        delim = is_split_after_delimiter(leaf)
++                        if delim:
++                            self.delimiters[id(leaf)] = delim
++                if leaf.type in OPENING_BRACKETS:
++                    self.bracket_match[self.depth, BRACKET[leaf.type]] = leaf
++                    self.depth += 1
++                    if not leaf.value:
++                        self.invisible.append(leaf)
++                self.previous = leaf
++                if leaf.type == token.NAME:
++                    if leaf.value == "lambda":
++                        self.depth += 1
++                        self._lambda_argument_depths.append(self.depth)
++                    elif leaf.value == "for":
++                        self.depth += 1
++                        self._for_loop_depths.append(self.depth)
+ 
+     def any_open_for_or_lambda(self) -> bool:
+         """Return True if there is an open for or lambda expression on the line.
+@@ -158,59 +172,6 @@ def delimiter_count_with_priority(self, priority: Priority = 0) -> int:
+         priority = priority or self.max_delimiter_priority()
+         return sum(1 for p in self.delimiters.values() if p == priority)
+ 
+-    def maybe_increment_for_loop_variable(self, leaf: Leaf) -> bool:
+-        """In a for loop, or comprehension, the variables are often unpacks.
+-
+-        To avoid splitting on the comma in this situation, increase the depth of
+-        tokens between `for` and `in`.
+-        """
+-        if leaf.type == token.NAME and leaf.value == "for":
+-            self.depth += 1
+-            self._for_loop_depths.append(self.depth)
+-            return True
+-
+-        return False
+-
+-    def maybe_decrement_after_for_loop_variable(self, leaf: Leaf) -> bool:
+-        """See `maybe_increment_for_loop_variable` above for explanation."""
+-        if (
+-            self._for_loop_depths
+-            and self._for_loop_depths[-1] == self.depth
+-            and leaf.type == token.NAME
+-            and leaf.value == "in"
+-        ):
+-            self.depth -= 1
+-            self._for_loop_depths.pop()
+-            return True
+-
+-        return False
+-
+-    def maybe_increment_lambda_arguments(self, leaf: Leaf) -> bool:
+-        """In a lambda expression, there might be more than one argument.
+-
+-        To avoid splitting on the comma in this situation, increase the depth of
+-        tokens between `lambda` and `:`.
+-        """
+-        if leaf.type == token.NAME and leaf.value == "lambda":
+-            self.depth += 1
+-            self._lambda_argument_depths.append(self.depth)
+-            return True
+-
+-        return False
+-
+-    def maybe_decrement_after_lambda_arguments(self, leaf: Leaf) -> bool:
+-        """See `maybe_increment_lambda_arguments` above for explanation."""
+-        if (
+-            self._lambda_argument_depths
+-            and self._lambda_argument_depths[-1] == self.depth
+-            and leaf.type == token.COLON
+-        ):
+-            self.depth -= 1
+-            self._lambda_argument_depths.pop()
+-            return True
+-
+-        return False
+-
+     def get_open_lsqb(self) -> Leaf | None:
+         """Return the most recent opening square bracket (if any)."""
+         return self.bracket_match.get((self.depth - 1, token.RSQB))

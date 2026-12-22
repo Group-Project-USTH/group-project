@@ -1,0 +1,55 @@
+diff --git a/tools/generate_exceptions.py b/tools/generate_exceptions.py
+index a36b65e..a9cc135 100755
+--- a/tools/generate_exceptions.py
++++ b/tools/generate_exceptions.py
+@@ -16,19 +16,6 @@ import textwrap
+ from asyncpg.exceptions import _base as apg_exc
+ 
+ 
+-_namemap = {
+-    '08001': 'ClientCannotConnectError',
+-    '08004': 'ConnectionRejectionError',
+-    '08006': 'ConnectionFailureError',
+-    '38002': 'ModifyingExternalRoutineSQLDataNotPermittedError',
+-    '38003': 'ProhibitedExternalRoutineSQLStatementAttemptedError',
+-    '38004': 'ReadingExternalRoutineSQLDataNotPermittedError',
+-    '39004': 'NullValueInExternalRoutineNotAllowedError',
+-    '42000': 'SyntaxOrAccessError',
+-    'XX000': 'InternalServerError',
+-}
+-
+-
+ _subclassmap = {
+     # Special subclass of FeatureNotSupportedError
+     # raised by Postgres in RevalidateCachedQuery.
+@@ -37,8 +24,28 @@ _subclassmap = {
+ 
+ 
+ def _get_error_name(sqlstatename, msgtype, sqlstate):
+-    if sqlstate in _namemap:
+-        return _namemap[sqlstate]
++    if sqlstate.startswith('08'):
++        if sqlstate == '08001':
++            return 'ClientCannotConnectError'
++        elif sqlstate == '08004':
++            return 'ConnectionRejectionError'
++        elif sqlstate == '08006':
++            return 'ConnectionFailureError'
++    elif sqlstate.startswith('38') or sqlstate.startswith('39'):
++        if sqlstate.startswith('38'):
++            if sqlstate == '38002':
++                return 'ModifyingExternalRoutineSQLDataNotPermittedError'
++            elif sqlstate == '38003':
++                return 'ProhibitedExternalRoutineSQLStatementAttemptedError'
++            elif sqlstate == '38004':
++                return 'ReadingExternalRoutineSQLDataNotPermittedError'
++        elif sqlstate == '39004':
++            return 'NullValueInExternalRoutineNotAllowedError'
++    elif sqlstate.startswith('42') or sqlstate.startswith('XX'):
++        if sqlstate == '42000':
++            return 'SyntaxOrAccessError'
++        elif sqlstate.startswith('XX') and sqlstate == 'XX000':
++            return 'InternalServerError'
+ 
+     parts = string.capwords(sqlstatename.replace('_', ' ')).split(' ')
+     if parts[-1] in {'Exception', 'Failure'}:

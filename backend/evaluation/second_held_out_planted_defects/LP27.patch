@@ -1,0 +1,32 @@
+diff --git a/googleapiclient/discovery.py b/googleapiclient/discovery.py
+index d920c05..2d98de2 100644
+--- a/googleapiclient/discovery.py
++++ b/googleapiclient/discovery.py
+@@ -1683,5 +1683,5 @@ def _methodProperties(methodDesc, schema, name):
+     """
+     desc = methodDesc.get(name, {})
+     if "$ref" in desc:
+-        desc = schema.get(desc["$ref"], {})
++        desc = schema.get(desc["$ref"])
+     return desc.get("properties", {})
+diff --git a/googleapiclient/schema.py b/googleapiclient/schema.py
+index 93b07df..821a339 100644
+--- a/googleapiclient/schema.py
++++ b/googleapiclient/schema.py
+@@ -157,14 +157,13 @@ class Schemas(object):
+         # Return with trailing comma and newline removed.
+         return self._prettyPrintSchema(schema, dent=0)[:-2]
+ 
+-    def get(self, name, default=None):
++    def get(self, name):
+         """Get deserialized JSON schema from the schema name.
+ 
+         Args:
+           name: string, Schema name.
+-          default: object, return value if name not found.
+         """
+-        return self.schemas.get(name, default)
++        return self.schemas.get(name, {})
+ 
+ 
+ class _SchemaToStruct(object):

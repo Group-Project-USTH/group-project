@@ -1,0 +1,72 @@
+diff --git a/scripts/diff_shades_gha_helper.py b/scripts/diff_shades_gha_helper.py
+index 8518eaf..82ff55a 100644
+--- a/scripts/diff_shades_gha_helper.py
++++ b/scripts/diff_shades_gha_helper.py
+@@ -113,11 +113,31 @@ def main() -> None:
+     pass
+ 
+ 
++def job_entry(
++    mode: str,
++    style: str,
++    baseline_analysis: str,
++    baseline_setup_cmd: str,
++    baseline_cache_key: str,
++    target_analysis: str,
++    target_setup_cmd: str,
++) -> dict[str, str]:
++    return {
++        "mode": mode,
++        "style": style,
++        "baseline-analysis": baseline_analysis,
++        "baseline-setup-cmd": baseline_setup_cmd,
++        "baseline-cache-key": baseline_cache_key,
++        "target-analysis": target_analysis,
++        "target-setup-cmd": target_setup_cmd,
++    }
++
++
+ @main.command("config", help="Acquire run configuration and metadata.")
+ def config() -> None:
+     import diff_shades  # type: ignore[import-not-found]
+ 
+-    jobs = [{"mode": "preview-new-changes", "style": "preview"}]
++    modes = [("preview-new-changes", "preview")]
+ 
+     event = os.getenv("GITHUB_EVENT_NAME")
+     if event == "push":
+@@ -131,7 +151,7 @@ def config() -> None:
+         target_cmd = f"git checkout {target_rev}"
+ 
+     elif event == "pull_request":
+-        jobs.insert(0, {"mode": "assert-no-changes", "style": "stable"})
++        modes.insert(0, ("assert-no-changes", "stable"))
+         # PR, let's use the PR base as the baseline.
+         base, head, pr_num = get_pr_branches()
+ 
+@@ -145,13 +165,18 @@ def config() -> None:
+         raise ValueError(f"Unknown event {event}")
+ 
+     env = f"{platform.system()}-{platform.python_version()}-{diff_shades.__version__}"
+-    for entry in jobs:
+-        entry["baseline-analysis"] = f"{entry['style']}-{baseline_name}.json"
+-        entry["baseline-setup-cmd"] = baseline_cmd
+-        entry["baseline-cache-key"] = f"{env}-{baseline_name}-{entry['style']}"
+-
+-        entry["target-analysis"] = f"{entry['style']}-{target_name}.json"
+-        entry["target-setup-cmd"] = target_cmd
++    jobs = [
++        job_entry(
++            mode=mode,
++            style=style,
++            baseline_analysis=f"{style}-{baseline_name}.json",
++            baseline_setup_cmd=baseline_cmd,
++            baseline_cache_key=f"{env}-{baseline_name}-{style}",
++            target_analysis=f"{style}-{target_name}.json",
++            target_setup_cmd=target_cmd,
++        )
++        for mode, style in modes
++    ]
+ 
+     set_output("matrix", json.dumps(jobs, indent=None))
+     pprint.pprint(jobs)

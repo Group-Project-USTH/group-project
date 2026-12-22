@@ -1,0 +1,26 @@
+diff --git a/src/narwhals/sql.py b/src/narwhals/sql.py
+index 453902a..3d3302e 100644
+--- a/src/narwhals/sql.py
++++ b/src/narwhals/sql.py
+@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Literal
+ from narwhals._duckdb.utils import DeferredTimeZone, narwhals_to_native_dtype
+ from narwhals.dataframe import LazyFrame
+ from narwhals.schema import Schema
+-from narwhals.translate import from_native
+ from narwhals.utils import Version
+ 
+ if TYPE_CHECKING:
+@@ -124,7 +123,12 @@ def table(name: str, schema: IntoSchema) -> SQLTable:
+         CREATE TABLE "{name}"
+         ({dtypes});
+         """)
+-    lf = from_native(cursor.table(name))
++    rel = cursor.table(name)
++    lf = (
++        Version.MAIN.namespace.from_native_object(rel)
++        .compliant.from_native(rel)
++        .to_narwhals()
++    )
+     return SQLTable(lf._compliant_frame, level=lf._level)
+ 
+ 

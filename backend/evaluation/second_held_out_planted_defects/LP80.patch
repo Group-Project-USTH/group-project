@@ -1,0 +1,70 @@
+diff --git a/tornado/wsgi.py b/tornado/wsgi.py
+index 6238d2c..cb46976 100644
+--- a/tornado/wsgi.py
++++ b/tornado/wsgi.py
+@@ -218,7 +218,13 @@ class WSGIContainer:
+             response_written = True
+             request.connection.write_headers(start_line, header_obj, chunk=body)
+             request.connection.finish()
+-            self._log(status_code, request)
++            self._log(
++                status_code,
++                request.method,
++                request.uri,
++                request.remote_ip,
++                1000.0 * request.request_time(),
++            )
+         except iostream.StreamClosedError:
+             pass
+         except Exception:
+@@ -242,7 +248,13 @@ class WSGIContainer:
+                         )
+                         request.connection.write_headers(start_line, header_obj)
+                         request.connection.finish()
+-                        self._log(500, request)
++                        self._log(
++                            500,
++                            request.method,
++                            request.uri,
++                            request.remote_ip,
++                            1000.0 * request.request_time(),
++                        )
+                     except iostream.StreamClosedError:
+                         pass
+                     except Exception:
+@@ -286,22 +298,28 @@ class WSGIContainer:
+             environ["HTTP_" + key.replace("-", "_").upper()] = value
+         return environ
+ 
+-    def _log(self, status_code: int, request: httputil.HTTPServerRequest) -> None:
++    def _log(
++        self,
++        status_code: int,
++        method: str | None,
++        uri: str | None,
++        remote_ip: str,
++        request_time: float,
++    ) -> None:
+         if status_code < 400:
+             log_method = access_log.info
+         elif status_code < 500:
+             log_method = access_log.warning
+         else:
+             log_method = access_log.error
+-        request_time = 1000.0 * request.request_time()
+-        assert request.method is not None
+-        assert request.uri is not None
++        assert method is not None
++        assert uri is not None
+         summary = (
+-            request.method  # type: ignore[operator]
++            method  # type: ignore[operator]
+             + " "
+-            + request.uri
++            + uri
+             + " ("
+-            + request.remote_ip
++            + remote_ip
+             + ")"
+         )
+         log_method("%d %s %.2fms", status_code, summary, request_time)

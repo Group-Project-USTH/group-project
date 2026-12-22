@@ -1,0 +1,193 @@
+diff --git a/src/black/__init__.py b/src/black/__init__.py
+index 472eeb2..973c417 100644
+--- a/src/black/__init__.py
++++ b/src/black/__init__.py
+@@ -70,7 +70,8 @@
+ from black.mode import Mode as Mode  # re-exported
+ from black.mode import Preview, TargetVersion, supports_feature
+ from black.nodes import STARS, is_simple_decorator_expression, syms
+-from black.output import color_diff, diff, dump_to_file, err, ipynb_diff, out
++from black.numerics import err
++from black.output import color_diff, diff, dump_to_file, ipynb_diff, out
+ from black.parsing import (  # noqa F401
+     ASTSafetyError,
+     InvalidInput,
+diff --git a/src/black/cache.py b/src/black/cache.py
+index 528e34b..debf567 100644
+--- a/src/black/cache.py
++++ b/src/black/cache.py
+@@ -13,7 +13,7 @@
+ 
+ from _black_version import version as __version__
+ from black.mode import Mode
+-from black.output import err
++from black.numerics import err
+ 
+ 
+ class FileData(NamedTuple):
+diff --git a/src/black/concurrency.py b/src/black/concurrency.py
+index 8de06c1..e5d080e 100644
+--- a/src/black/concurrency.py
++++ b/src/black/concurrency.py
+@@ -25,7 +25,7 @@
+ from black import WriteBack, format_file_in_place
+ from black.cache import Cache
+ from black.mode import Mode
+-from black.output import err
++from black.numerics import err
+ from black.report import Changed, Report
+ 
+ 
+diff --git a/src/black/files.py b/src/black/files.py
+index 4c69328..f79f8ff 100644
+--- a/src/black/files.py
++++ b/src/black/files.py
+@@ -15,7 +15,7 @@
+ 
+ from black.handle_ipynb_magics import jupyter_dependencies_are_installed
+ from black.mode import TargetVersion
+-from black.output import err
++from black.numerics import err
+ from black.report import Report
+ 
+ if TYPE_CHECKING:
+diff --git a/src/black/numerics.py b/src/black/numerics.py
+index 9bffb5a..e2f46b3 100644
+--- a/src/black/numerics.py
++++ b/src/black/numerics.py
+@@ -2,6 +2,12 @@
+ Formatting numeric literals.
+ """
+ 
++from typing import Any
++
++from click import echo
++from mypy_extensions import mypyc_attr
++
++from black.output import style_output
+ from blib2to3.pytree import Leaf
+ 
+ 
+@@ -61,3 +67,16 @@ def normalize_numeric_literal(leaf: Leaf) -> None:
+     else:
+         text = format_float_or_int_string(text)
+     leaf.value = text
++
++
++@mypyc_attr(patchable=True)
++def _err(message: str | None = None, nl: bool = True, **styles: Any) -> None:
++    if message is not None:
++        if "fg" not in styles:
++            styles["fg"] = "red"
++        message = style_output(message, **styles)
++    echo(message, nl=nl, err=True)
++
++
++def err(message: str | None = None, nl: bool = True, **styles: Any) -> None:
++    _err(message, nl=nl, **styles)
+diff --git a/src/black/output.py b/src/black/output.py
+index 61d712e..72b13d8 100644
+--- a/src/black/output.py
++++ b/src/black/output.py
+@@ -22,24 +22,11 @@ def _out(message: str | None = None, nl: bool = True, **styles: Any) -> None:
+     echo(message, nl=nl, err=True)
+ 
+ 
+-@mypyc_attr(patchable=True)
+-def _err(message: str | None = None, nl: bool = True, **styles: Any) -> None:
+-    if message is not None:
+-        if "fg" not in styles:
+-            styles["fg"] = "red"
+-        message = style_output(message, **styles)
+-    echo(message, nl=nl, err=True)
+-
+-
+ @mypyc_attr(patchable=True)
+ def out(message: str | None = None, nl: bool = True, **styles: Any) -> None:
+     _out(message, nl=nl, **styles)
+ 
+ 
+-def err(message: str | None = None, nl: bool = True, **styles: Any) -> None:
+-    _err(message, nl=nl, **styles)
+-
+-
+ def ipynb_diff(a: str, b: str, a_name: str, b_name: str) -> str:
+     """Return a unified diff string between each cell in notebooks `a` and `b`."""
+     a_nb = json.loads(a)
+diff --git a/src/black/report.py b/src/black/report.py
+index 777cb43..7592109 100644
+--- a/src/black/report.py
++++ b/src/black/report.py
+@@ -6,7 +6,8 @@
+ from enum import Enum
+ from pathlib import Path
+ 
+-from black.output import err, out, style_output
++from black.numerics import err
++from black.output import out, style_output
+ from black.parsing import InvalidInput
+ 
+ 
+diff --git a/tests/test_black.py b/tests/test_black.py
+index b1a2644..01559eb 100644
+--- a/tests/test_black.py
++++ b/tests/test_black.py
+@@ -778,7 +778,7 @@ def out(msg: str, **kwargs: Any) -> None:
+         def err(msg: str, **kwargs: Any) -> None:
+             err_lines.append(msg)
+ 
+-        with patch("black.output._out", out), patch("black.output._err", err):
++        with patch("black.output._out", out), patch("black.numerics._err", err):
+             report.done(Path("f1"), black.Changed.NO)
+             self.assertEqual(len(out_lines), 1)
+             self.assertEqual(len(err_lines), 0)
+@@ -880,7 +880,7 @@ def out(msg: str, **kwargs: Any) -> None:
+         def err(msg: str, **kwargs: Any) -> None:
+             err_lines.append(msg)
+ 
+-        with patch("black.output._out", out), patch("black.output._err", err):
++        with patch("black.output._out", out), patch("black.numerics._err", err):
+             report.done(Path("f1"), black.Changed.NO)
+             self.assertEqual(len(out_lines), 0)
+             self.assertEqual(len(err_lines), 0)
+@@ -1018,7 +1018,7 @@ def out(msg: str, **kwargs: Any) -> None:
+         def err(msg: str, **kwargs: Any) -> None:
+             err_lines.append(msg)
+ 
+-        with patch("black.output._out", out), patch("black.output._err", err):
++        with patch("black.output._out", out), patch("black.numerics._err", err):
+             report.done(Path("f1"), black.Changed.NO)
+             self.assertEqual(len(out_lines), 0)
+             self.assertEqual(len(err_lines), 0)
+@@ -1387,7 +1387,7 @@ def out(msg: str, **kwargs: Any) -> None:
+         def err(msg: str, **kwargs: Any) -> None:
+             err_lines.append(msg)
+ 
+-        with patch("black.output._out", out), patch("black.output._err", err):
++        with patch("black.output._out", out), patch("black.numerics._err", err):
+             with self.assertRaises(AssertionError):
+                 self.assertFormatEqual("j = [1, 2, 3]", "j = [1, 2, 3,]")
+ 
+@@ -1409,7 +1409,7 @@ def out(msg: str, **kwargs: Any) -> None:
+         def err(msg: str, **kwargs: Any) -> None:
+             err_lines.append(msg)
+ 
+-        with patch("black.output._out", out), patch("black.output._err", err):
++        with patch("black.output._out", out), patch("black.numerics._err", err):
+             with self.assertRaises(AssertionError):
+                 self.assertFormatEqual("j = [1, 2, 3]\n", "j = [1, 2, 3,]\n")
+ 
+diff --git a/tests/util.py b/tests/util.py
+index 0acce4b..d315789 100644
+--- a/tests/util.py
++++ b/tests/util.py
+@@ -15,7 +15,8 @@
+ from black.const import DEFAULT_LINE_LENGTH
+ from black.debug import DebugVisitor
+ from black.mode import TargetVersion
+-from black.output import diff, err, out
++from black.numerics import err
++from black.output import diff, out
+ from black.ranges import parse_line_ranges
+ 
+ from . import conftest

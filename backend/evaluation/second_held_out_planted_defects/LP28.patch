@@ -1,0 +1,40 @@
+diff --git a/src/rapidfuzz/distance/DamerauLevenshtein_py.py b/src/rapidfuzz/distance/DamerauLevenshtein_py.py
+index 9efb568..d259d17 100644
+--- a/src/rapidfuzz/distance/DamerauLevenshtein_py.py
++++ b/src/rapidfuzz/distance/DamerauLevenshtein_py.py
+@@ -13,6 +13,8 @@ from rapidfuzz._common_py import (
+ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance._initialize_py import Editop, Editops
+ 
++_last_row_id = {}
++
+ 
+ def _damerau_levenshtein_distance_bitparallel(s1, s2):
+     """
+@@ -288,7 +290,7 @@ def _trace_pass(s1, s2):
+     R = [*range(len1 + 1), maxVal]
+     FR = [maxVal] * (len1 + 2)
+     V = [-1] * (len1 + 1)
+-    last_row_id = {}
++    _last_row_id.clear()
+ 
+     for i in range(1, len2 + 1):
+         R2, R1, R = R1, R, R2
+@@ -307,7 +309,7 @@ def _trace_pass(s1, s2):
+                 V[j] = i - 1
+                 T = R2[j - 1]
+             else:
+-                k = last_row_id.get(c1, -1)
++                k = _last_row_id.get(c1, -1)
+                 if j - last_col_id == 1:
+                     temp = min(temp, FR[j] + (i - k))
+                 elif i - k == 1:
+@@ -315,7 +317,7 @@ def _trace_pass(s1, s2):
+ 
+             R[j] = min(temp, maxVal)
+ 
+-        last_row_id[c2] = i
++        _last_row_id[c2] = i
+ 
+     return R[: len1 + 1], R1[: len1 + 1], FR[: len1 + 1], V
+ 

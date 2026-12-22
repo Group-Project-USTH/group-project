@@ -1,0 +1,121 @@
+{
+  "snapshot": {
+    "url": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages.min.json",
+    "last_update": "2026-11-01 06:41:05"
+  },
+  "first_rank": 222,
+  "projects": [
+    {
+      "project": "asgiref",
+      "download_rank": 225,
+      "repository_url": "https://github.com/django/asgiref",
+      "commit": "7f375898586148cb964d10fc38a1e3c78815c23c",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "docker",
+      "download_rank": 228,
+      "repository_url": "https://github.com/docker/docker-py",
+      "commit": "5eb575b01de0dee1e72294b4f70e02056eef331c",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "asn1crypto",
+      "download_rank": 229,
+      "repository_url": "https://github.com/wbond/asn1crypto",
+      "commit": "a767d2daa8ef4549d497b67a0304561c2eb4b858",
+      "licence": "MIT"
+    },
+    {
+      "project": "toml",
+      "download_rank": 230,
+      "repository_url": "https://github.com/uiri/toml",
+      "commit": "65bab7582ce14c55cdeec2244c65ea23039c9e6f",
+      "licence": "MIT"
+    },
+    {
+      "project": "narwhals",
+      "download_rank": 235,
+      "repository_url": "https://github.com/narwhals-dev/narwhals",
+      "commit": "16dd1ebf323c3259bd1908d574d0208ba425757b",
+      "licence": "MIT"
+    },
+    {
+      "project": "traitlets",
+      "download_rank": 236,
+      "repository_url": "https://github.com/ipython/traitlets",
+      "commit": "5cd03f7bad06ade0a7ec1b7eb8988b3166921cc4",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "google-api-python-client",
+      "download_rank": 238,
+      "repository_url": "https://github.com/googleapis/google-api-python-client",
+      "commit": "271f4ccb45a60100f6f07c9a16250c09761e4118",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "asyncpg",
+      "download_rank": 240,
+      "repository_url": "https://github.com/MagicStack/asyncpg",
+      "commit": "13b01910da3fe01b8241c31cc86eccb1301a2d39",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "aiofiles",
+      "download_rank": 241,
+      "repository_url": "https://github.com/Tinche/aiofiles",
+      "commit": "9d1acc1ebd5dc80bbf76f533d29c2f27f0fb54ff",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "rapidfuzz",
+      "download_rank": 244,
+      "repository_url": "https://github.com/rapidfuzz/RapidFuzz",
+      "commit": "5ebf9ee0ee47eae60369d046bc357019f624d0d4",
+      "licence": "MIT"
+    },
+    {
+      "project": "authlib",
+      "download_rank": 248,
+      "repository_url": "https://github.com/authlib/authlib",
+      "commit": "333a00c74e535af4ec2c0c5cb4e149219e66aa49",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "fastjsonschema",
+      "download_rank": 250,
+      "repository_url": "https://github.com/horejsek/python-fastjsonschema",
+      "commit": "134b7b401c7e2ee8d879994324321b73f2753e0b",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "jsonpatch",
+      "download_rank": 251,
+      "repository_url": "https://github.com/stefankoegl/python-json-patch",
+      "commit": "5b0b1e1d95a92ed9803e6f5518dc42399bf4e9f0",
+      "licence": "BSD-3-Clause"
+    },
+    {
+      "project": "black",
+      "download_rank": 252,
+      "repository_url": "https://github.com/psf/black",
+      "commit": "c518f0f3ee40638905451910a193891d7d969e77",
+      "licence": "MIT"
+    },
+    {
+      "project": "playwright",
+      "download_rank": 253,
+      "repository_url": "https://github.com/microsoft/playwright-python",
+      "commit": "aed036309e6c43aba1c5312cf7c9694e1c1eda50",
+      "licence": "Apache-2.0"
+    },
+    {
+      "project": "executing",
+      "download_rank": 254,
+      "repository_url": "https://github.com/alexmojaki/executing",
+      "commit": "17807a0a6c7e07fd03d896d9b20590bff9d63a65",
+      "licence": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+diff --git a/scripts/download_import_cldr.py b/scripts/download_import_cldr.py
+index 7047b39..47e2008 100755
+--- a/scripts/download_import_cldr.py
++++ b/scripts/download_import_cldr.py
+@@ -263,6 +263,9 @@ BELOW_BASIC_LOCALES = frozenset(
+ )
+ 
+ 
++download_state = {'changed': False}
++
++
+ def reporthook(bytes_transmitted, total_size):
+     cols = shutil.get_terminal_size().columns
+     buffer = 6
+@@ -319,24 +322,24 @@ def main():
+     cldr_path = os.path.join(repo, 'cldr', os.path.splitext(COMMON_FILENAME)[0])
+     common_zip_path = os.path.join(cldr_dl_path, COMMON_FILENAME)
+     exemplars_zip_path = os.path.join(cldr_dl_path, EXEMPLARS_FILENAME)
+-    changed = False
++    download_state['changed'] = False
+     show_progress = (False if os.environ.get("BABEL_CLDR_NO_DOWNLOAD_PROGRESS") else sys.stdout.isatty())
+ 
+     while not is_good_file(common_zip_path, COMMON_FILESUM):
+         tmp_path = f"{common_zip_path}.tmp"
+         download_file(COMMON_URL, tmp_path, (reporthook if show_progress else None))
+         os.replace(tmp_path, common_zip_path)
+-        changed = True
++        download_state['changed'] = True
+         print()
+     while not is_good_file(exemplars_zip_path, EXEMPLARS_FILESUM):
+         tmp_path = f"{exemplars_zip_path}.tmp"
+         download_file(EXEMPLARS_URL, tmp_path, (reporthook if show_progress else None))
+         os.replace(tmp_path, exemplars_zip_path)
+-        changed = True
++        download_state['changed'] = True
+         print()
+     common_path = os.path.join(cldr_path, 'common')
+ 
+-    if changed or not os.path.isdir(common_path):
++    if download_state['changed'] or not os.path.isdir(common_path):
+         if os.path.isdir(common_path):
+             log(f"Deleting old CLDR checkout in '{cldr_path}'")
+             shutil.rmtree(common_path)

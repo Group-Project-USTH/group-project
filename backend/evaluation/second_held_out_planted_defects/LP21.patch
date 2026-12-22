@@ -1,0 +1,60 @@
+diff --git a/asn1crypto/parser.py b/asn1crypto/parser.py
+index 2f5a63e..6ea0b14 100644
+--- a/asn1crypto/parser.py
++++ b/asn1crypto/parser.py
+@@ -19,7 +19,6 @@ from ._types import byte_cls, chr_cls, type_name
+ from .util import int_from_bytes, int_to_bytes
+ 
+ _PY2 = sys.version_info <= (3,)
+-_INSUFFICIENT_DATA_MESSAGE = 'Insufficient data - %s bytes requested but only %s available'
+ _MAX_DEPTH = 10
+ 
+ 
+@@ -170,7 +169,7 @@ def _parse(encoded_data, data_len, pointer=0, lengths_only=False, depth=0):
+     start = pointer
+ 
+     if data_len < pointer + 1:
+-        raise ValueError(_INSUFFICIENT_DATA_MESSAGE % (1, data_len - pointer))
++        raise ValueError('Insufficient data - %s bytes requested but only %s available' % (1, data_len - pointer))
+     first_octet = ord(encoded_data[pointer]) if _PY2 else encoded_data[pointer]
+ 
+     pointer += 1
+@@ -182,7 +181,8 @@ def _parse(encoded_data, data_len, pointer=0, lengths_only=False, depth=0):
+         tag = 0
+         while True:
+             if data_len < pointer + 1:
+-                raise ValueError(_INSUFFICIENT_DATA_MESSAGE % (1, data_len - pointer))
++                raise ValueError('Insufficient data - %s bytes requested but only %s available' % (
++                    1, data_len - pointer))
+             num = ord(encoded_data[pointer]) if _PY2 else encoded_data[pointer]
+             pointer += 1
+             if num == 0x80 and tag == 0:
+@@ -195,7 +195,7 @@ def _parse(encoded_data, data_len, pointer=0, lengths_only=False, depth=0):
+             raise ValueError('Non-minimal tag encoding')
+ 
+     if data_len < pointer + 1:
+-        raise ValueError(_INSUFFICIENT_DATA_MESSAGE % (1, data_len - pointer))
++        raise ValueError('Insufficient data - %s bytes requested but only %s available' % (1, data_len - pointer))
+     length_octet = ord(encoded_data[pointer]) if _PY2 else encoded_data[pointer]
+     pointer += 1
+     trailer = b''
+@@ -207,7 +207,8 @@ def _parse(encoded_data, data_len, pointer=0, lengths_only=False, depth=0):
+         length_octets = length_octet & 127
+         if length_octets:
+             if data_len < pointer + length_octets:
+-                raise ValueError(_INSUFFICIENT_DATA_MESSAGE % (length_octets, data_len - pointer))
++                raise ValueError('Insufficient data - %s bytes requested but only %s available' % (
++                    length_octets, data_len - pointer))
+             pointer += length_octets
+             contents_end = pointer + int_from_bytes(encoded_data[pointer - length_octets:pointer], signed=False)
+ 
+@@ -225,7 +226,8 @@ def _parse(encoded_data, data_len, pointer=0, lengths_only=False, depth=0):
+             trailer = b'\x00\x00'
+ 
+     if contents_end > data_len:
+-        raise ValueError(_INSUFFICIENT_DATA_MESSAGE % (contents_end - pointer, data_len - pointer))
++        raise ValueError('Insufficient data - %s bytes requested but only %s available' % (
++            contents_end - pointer, data_len - pointer))
+ 
+     if lengths_only:
+         return (pointer, contents_end)

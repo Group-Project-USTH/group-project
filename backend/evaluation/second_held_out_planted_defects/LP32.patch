@@ -1,0 +1,75 @@
+diff --git a/asyncpg/transaction.py b/asyncpg/transaction.py
+index 562811e..027361e 100644
+--- a/asyncpg/transaction.py
++++ b/asyncpg/transaction.py
+@@ -100,31 +100,31 @@ class Transaction(connresource.ConnectionResource):
+             raise apg_errors.InterfaceError(
+                 'cannot start; the transaction is already started')
+ 
+-        con = self._connection
++        c = self._connection
+ 
+-        if con._top_xact is None:
+-            if con._protocol.is_in_transaction():
++        if c._top_xact is None:
++            if c._protocol.is_in_transaction():
+                 raise apg_errors.InterfaceError(
+                     'cannot use Connection.transaction() in '
+                     'a manually started transaction')
+-            con._top_xact = self
++            c._top_xact = self
+         else:
+             # Nested transaction block
+             if self._isolation:
+-                top_xact_isolation = con._top_xact._isolation
+-                if top_xact_isolation is None:
+-                    top_xact_isolation = ISOLATION_LEVELS_BY_VALUE[
++                tmp = c._top_xact._isolation
++                if tmp is None:
++                    tmp = ISOLATION_LEVELS_BY_VALUE[
+                         await self._connection.fetchval(
+                             'SHOW transaction_isolation;')]
+-                if self._isolation != top_xact_isolation:
++                if self._isolation != tmp:
+                     raise apg_errors.InterfaceError(
+                         'nested transaction has a different isolation level: '
+                         'current {!r} != outer {!r}'.format(
+-                            self._isolation, top_xact_isolation))
++                            self._isolation, tmp))
+             self._nested = True
+ 
+         if self._nested:
+-            self._id = con._get_unique_id('savepoint')
++            self._id = c._get_unique_id('savepoint')
+             query = 'SAVEPOINT {};'.format(self._id)
+         else:
+             query = 'BEGIN'
+@@ -227,20 +227,20 @@ class Transaction(connresource.ConnectionResource):
+         await self.__rollback()
+ 
+     def __repr__(self):
+-        attrs = []
+-        attrs.append('state:{}'.format(self._state.name.lower()))
++        a1 = []
++        a1.append('state:{}'.format(self._state.name.lower()))
+ 
+         if self._isolation is not None:
+-            attrs.append(self._isolation)
++            a1.append(self._isolation)
+         if self._readonly:
+-            attrs.append('readonly')
++            a1.append('readonly')
+         if self._deferrable:
+-            attrs.append('deferrable')
++            a1.append('deferrable')
+ 
+         if self.__class__.__module__.startswith('asyncpg.'):
+-            mod = 'asyncpg'
++            x = 'asyncpg'
+         else:
+-            mod = self.__class__.__module__
++            x = self.__class__.__module__
+ 
+         return '<{}.{} {} {:#x}>'.format(
+-            mod, self.__class__.__name__, ' '.join(attrs), id(self))
++            x, self.__class__.__name__, ' '.join(a1), id(self))

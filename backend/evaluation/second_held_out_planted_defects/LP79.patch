@@ -1,0 +1,25 @@
+diff --git a/babel/lists.py b/babel/lists.py
+index b6c8598..72bd972 100644
+--- a/babel/lists.py
++++ b/babel/lists.py
+@@ -24,6 +24,8 @@ from babel.core import Locale, default_locale
+ 
+ _DEFAULT_LOCALE = default_locale()  # TODO(3.0): Remove this.
+ 
++_resolved_patterns = {}
++
+ 
+ def __getattr__(name):
+     if name == "DEFAULT_LOCALE":
+@@ -100,7 +102,10 @@ def format_list(
+     if len(lst) == 1:
+         return lst[0]
+ 
+-    patterns = _resolve_list_style(locale, style)
++    patterns = _resolved_patterns.setdefault(
++        (str(locale), style),
++        _resolve_list_style(locale, style),
++    )
+ 
+     if len(lst) == 2 and '2' in patterns:
+         return patterns['2'].format(*lst)

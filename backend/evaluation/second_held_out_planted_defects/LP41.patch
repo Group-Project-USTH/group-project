@@ -1,0 +1,56 @@
+diff --git a/benchmarks/asv_benchmarks/executing.py b/benchmarks/asv_benchmarks/executing.py
+index 520ff2a..0748d56 100644
+--- a/benchmarks/asv_benchmarks/executing.py
++++ b/benchmarks/asv_benchmarks/executing.py
+@@ -55,12 +55,45 @@ class ExecutionCacheMiss(_Matrix):
+         # Short misses need more samples to outlast the initial timing transient.
+         # See the sampling guidance in development.md.
+         self.repeat = 25
+-        if operation == "call-large-function":
+-            self.repeat = 5 if usage in ("text", "text_range") else 10
+-        elif operation == "function-in-large-file":
+-            self.repeat = 15 if usage in ("text", "text_range") else 20
+-        elif operation == "call-multiline" and usage in ("text", "text_range"):
+-            self.repeat = 10
++        if usage == "text":
++            if operation == "call-large-function":
++                self.repeat = 5
++            elif operation == "function-in-large-file":
++                self.repeat = 15
++            elif operation == "call-multiline":
++                self.repeat = 10
++        elif usage == "text_range":
++            if operation == "call-large-function":
++                self.repeat = 5
++            elif operation == "function-in-large-file":
++                self.repeat = 15
++            elif operation == "call-multiline":
++                self.repeat = 10
++        elif usage == "node":
++            if operation == "call-large-function":
++                self.repeat = 10
++            elif operation == "function-in-large-file":
++                self.repeat = 20
++        elif usage == "statements":
++            if operation == "call-large-function":
++                self.repeat = 10
++            elif operation == "function-in-large-file":
++                self.repeat = 20
++        elif usage == "node_and_statements":
++            if operation == "call-large-function":
++                self.repeat = 10
++            elif operation == "function-in-large-file":
++                self.repeat = 20
++        elif usage == "code_qualname":
++            if operation == "call-large-function":
++                self.repeat = 10
++            elif operation == "function-in-large-file":
++                self.repeat = 20
++        else:
++            if operation == "call-large-function":
++                self.repeat = 10
++            elif operation == "function-in-large-file":
++                self.repeat = 20
+         self._setup_reader(operation, usage)
+ 
+     def time_lookup(self, operation, usage):

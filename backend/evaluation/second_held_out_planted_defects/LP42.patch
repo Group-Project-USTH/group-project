@@ -1,0 +1,27 @@
+diff --git a/scripts/generate_schema.py b/scripts/generate_schema.py
+index 8f084f7..f17d8f1 100755
+--- a/scripts/generate_schema.py
++++ b/scripts/generate_schema.py
+@@ -6,11 +6,9 @@
+ import black
+ 
+ 
+-def generate_schema_from_click(
+-    cmd: click.Command,
+-) -> dict[str, Any]:
++def generate_schema_from_click() -> dict[str, Any]:
+     result: dict[str, dict[str, Any]] = {}
+-    for param in cmd.params:
++    for param in black.main.params:
+         if not isinstance(param, click.Option) or param.is_eager:
+             continue
+ 
+@@ -48,7 +46,7 @@ def generate_schema_from_click(
+ @click.option("--schemastore", is_flag=True, help="SchemaStore format")
+ @click.option("--outfile", type=click.File(mode="w"), help="Write to file")
+ def main(schemastore: bool, outfile: IO[str]) -> None:
+-    properties = generate_schema_from_click(black.main)
++    properties = generate_schema_from_click()
+     del properties["line-ranges"]
+     del properties["code"]
+ 

@@ -1,0 +1,48 @@
+diff --git a/docker/api/build.py b/docker/api/build.py
+index 47216a5..4e3db40 100644
+--- a/docker/api/build.py
++++ b/docker/api/build.py
+@@ -162,16 +162,16 @@ class BuildApiMixin:
+             encoding = 'gzip' if gzip else encoding
+ 
+         u = self._url('/build')
+-        params = {
+-            't': tag,
+-            'remote': remote,
+-            'q': quiet,
+-            'nocache': nocache,
+-            'rm': rm,
+-            'forcerm': forcerm,
+-            'pull': pull,
+-            'dockerfile': dockerfile,
+-        }
++        params = _build_params(
++            tag=tag,
++            remote=remote,
++            quiet=quiet,
++            nocache=nocache,
++            rm=rm,
++            forcerm=forcerm,
++            pull=pull,
++            dockerfile=dockerfile,
++        )
+         params.update(container_limits)
+ 
+         if use_config_proxy:
+@@ -380,3 +380,16 @@ def process_dockerfile(dockerfile, path):
+         # see https://github.com/docker/compose/issues/5969
+         dockerfile = os.path.relpath(abs_dockerfile, path)
+     return (dockerfile, None)
++
++
++def _build_params(tag, remote, quiet, nocache, rm, forcerm, pull, dockerfile):
++    return {
++        't': tag,
++        'remote': remote,
++        'q': quiet,
++        'nocache': nocache,
++        'rm': rm,
++        'forcerm': forcerm,
++        'pull': pull,
++        'dockerfile': dockerfile,
++    }

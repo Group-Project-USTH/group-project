@@ -1,0 +1,87 @@
+diff --git a/authlib/oauth2/rfc7636/challenge.py b/authlib/oauth2/rfc7636/challenge.py
+index 3bddc5c..745b8e2 100644
+--- a/authlib/oauth2/rfc7636/challenge.py
++++ b/authlib/oauth2/rfc7636/challenge.py
+@@ -125,44 +125,49 @@ class CodeChallenge:
+         request: OAuth2Request = grant.request
+         verifier = request.form.get("code_verifier")
+ 
+-        if not verifier and self.is_code_challenge_required(request):
+-            raise InvalidRequestError("Missing 'code_verifier'")
++        if not verifier:
++            if self.is_code_challenge_required(request):
++                raise InvalidRequestError("Missing 'code_verifier'")
+ 
+         authorization_code = request.authorization_code
+         challenge = self.get_authorization_code_challenge(authorization_code)
+ 
+         # ignore, it is the normal RFC6749 authorization_code request
+-        if not challenge and not verifier:
+-            return
+-
+-        # RFC 9700 Section 4.8: the authorization server MUST ensure that if
+-        # there was no code_challenge in the authorization request, a request
+-        # to the token endpoint containing a code_verifier is rejected.
+-        if not challenge:
+-            raise InvalidRequestError(
+-                "The authorization request had no 'code_challenge', "
+-                "but a 'code_verifier' was provided."
+-            )
+-
+-        # challenge exists, code_verifier is required
+-        if not verifier:
+-            raise InvalidRequestError("Missing 'code_verifier'")
+-
+-        if not CODE_VERIFIER_PATTERN.match(verifier):
+-            raise InvalidRequestError("Invalid 'code_verifier'")
+-
+-        # 4.6. Server Verifies code_verifier before Returning the Tokens
+-        method = self.get_authorization_code_challenge_method(authorization_code)
+-        method = method or self.DEFAULT_CODE_CHALLENGE_METHOD
+-
+-        func = self.CODE_CHALLENGE_METHODS.get(method)
+-        if not func:
+-            raise RuntimeError(f"No verify method for '{method}'")
+-
+-        # If the values are not equal, an error response indicating
+-        # "invalid_grant" MUST be returned.
+-        if not func(verifier, challenge):
+-            raise InvalidGrantError(description="Code challenge failed.")
++        if challenge or verifier:
++            if not challenge and verifier:
++                # RFC 9700 Section 4.8: the authorization server MUST ensure that if
++                # there was no code_challenge in the authorization request, a request
++                # to the token endpoint containing a code_verifier is rejected.
++                raise InvalidRequestError(
++                    "The authorization request had no 'code_challenge', "
++                    "but a 'code_verifier' was provided."
++                )
++            elif challenge and not verifier:
++                # challenge exists, code_verifier is required
++                raise InvalidRequestError("Missing 'code_verifier'")
++            elif challenge and verifier:
++                if challenge and verifier and not CODE_VERIFIER_PATTERN.match(verifier):
++                    raise InvalidRequestError("Invalid 'code_verifier'")
++                elif challenge and verifier and CODE_VERIFIER_PATTERN.match(verifier):
++                    # 4.6. Server Verifies code_verifier before Returning the Tokens
++                    method = self.get_authorization_code_challenge_method(
++                        authorization_code
++                    )
++                    if method:
++                        func = self.CODE_CHALLENGE_METHODS.get(method)
++                    else:
++                        method = self.DEFAULT_CODE_CHALLENGE_METHOD
++                        func = self.CODE_CHALLENGE_METHODS.get(method)
++
++                    if func and challenge and verifier:
++                        # If the values are not equal, an error response indicating
++                        # "invalid_grant" MUST be returned.
++                        if not func(verifier, challenge):
++                            raise InvalidGrantError(
++                                description="Code challenge failed."
++                            )
++                    elif not func:
++                        raise RuntimeError(f"No verify method for '{method}'")
+ 
+     def is_code_challenge_required(self, request):
+         """Tell whether the client must use PKCE for this request.

@@ -1,0 +1,38 @@
+diff --git a/sqlparse/utils.py b/sqlparse/utils.py
+index a55fd72..f7dafaa 100644
+--- a/sqlparse/utils.py
++++ b/sqlparse/utils.py
+@@ -18,6 +18,8 @@ _STRING_CONTENT = {
+     "'": re.compile(r"(?:[^'\\]|\\.)*"),
+ }
+ 
++_unclosed_before = {'"': 0, "'": 0}
++
+ 
+ def split_unquoted_newlines(stmt):
+     """Split a string on all unquoted newlines.
+@@ -34,20 +36,20 @@ def split_unquoted_newlines(stmt):
+     # can't be closed either, so remember it instead of scanning again.
+     # Otherwise many unclosed quotes take quadratic time
+     # (GHSA-3r5h-5jcg-gmgg).
+-    unclosed_before = {'"': 0, "'": 0}
++    _unclosed_before.update({'"': 0, "'": 0})
+     while pos < length:
+         char = text[pos]
+         if char in '\r\n':
+             lines.append(text[line_start:pos])
+             pos += 2 if text.startswith('\r\n', pos) else 1
+             line_start = pos
+-        elif char in unclosed_before:
+-            if pos >= unclosed_before[char]:
++        elif char in _unclosed_before:
++            if pos >= _unclosed_before[char]:
+                 end = _STRING_CONTENT[char].match(text, pos + 1).end()
+                 if end < length and text[end] == char:
+                     pos = end + 1
+                     continue
+-                unclosed_before[char] = end
++                _unclosed_before[char] = end
+             pos += 1
+         else:
+             pos = _UNQUOTED_TEXT.match(text, pos).end()

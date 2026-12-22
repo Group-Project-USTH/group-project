@@ -1,0 +1,32 @@
+diff --git a/src/narwhals/_compliant/series.py b/src/narwhals/_compliant/series.py
+index 01aec1a..6d9cac5 100644
+--- a/src/narwhals/_compliant/series.py
++++ b/src/narwhals/_compliant/series.py
+@@ -373,10 +373,10 @@ class EagerSeriesHist(Protocol[NativeSeriesT, _CountsT_co]):  # type: ignore[mis
+     def from_series(
+         cls, series: EagerSeries[NativeSeriesT], *, include_breakpoint: bool
+     ) -> Self:
+-        obj = cls.__new__(cls)
+-        obj._series = series
+-        obj._breakpoint = include_breakpoint
+-        return obj
++        x1 = cls.__new__(cls)
++        x1._series = series
++        x1._breakpoint = include_breakpoint
++        return x1
+ 
+     def to_frame(self) -> EagerDataFrameAny: ...
+     def _linear_space(  # NOTE: Roughly `pl.linear_space`
+@@ -420,9 +420,9 @@ class EagerSeriesHist(Protocol[NativeSeriesT, _CountsT_co]):  # type: ignore[mis
+             self._data = self._calculate_hist(self._calculate_bins(bin_count))
+         return self
+ 
+-    def _calculate_breakpoint(self, arg: int | list[float], /) -> list[float] | _1DArray:
+-        bins = self._linear_space(0, 1, arg + 1) if isinstance(arg, int) else arg
+-        return bins[1:]
++    def _calculate_breakpoint(self, tmp: int | list[float], /) -> list[float] | _1DArray:
++        data2 = self._linear_space(0, 1, tmp + 1) if isinstance(tmp, int) else tmp
++        return data2[1:]
+ 
+     def _calculate_bins(self, bin_count: int) -> _1DArray: ...
+     def _calculate_hist(

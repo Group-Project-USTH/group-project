@@ -236,3 +236,25 @@ Each item is its own PR:
    halve the Measure work, but hard-wired dependency was detected 0–11% of the time.
 5. **The stopping rule for originals.** Recommended: until 60 originals carry a Planted
    defect. The alternative is a fixed 12 projects, as before, and accepting a shortfall.
+
+## Deviations
+
+1. **The set's steps before any patch** (2026-12-21, before any patch). The plan fixed the
+   stopping rule and placed the Benign controls from feasibility tables; it did not say when
+   the swaps and the cut-off are computed. Both were computed from the writers' tables before
+   any patch was written, so that no patch was written for an original that would be dropped:
+   the swaps over all drawn originals in id order, then projects in rank order until 60
+   originals hold a feasible Planted defect. A patch that later proves impossible leaves its
+   original without a Planted defect; a project would have been added only if that took the
+   count below 60. Three patches failed, leaving 59, so tornado was added with the kinds the
+   resolution gives its originals, without computing the swaps again; one of its 5 fits.
+2. **Whole projects.** The cut-off keeps every original of the last project, so the set has
+   60 Planted defects on 85 originals.
+3. **Kinds of added originals.** The 30 originals drawn from the 6 added projects got their
+   kinds by dealing over all 95 with the same seed, which leaves the first 65 unchanged; the 12
+   Benign controls stay as dealt over the first 65.
+4. **6 Benign controls, not 12.** No original of the 95 can take a benign long mapping, and only
+   2 a benign flat dispatch.
+
+The set and its shortfalls are in
+[`second-held-out-planted-defect-set.md`](second-held-out-planted-defect-set.md).
