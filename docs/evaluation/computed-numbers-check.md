@@ -114,6 +114,15 @@ wrong ones.
 
 Fixing either can move the calibrated Rating limits, so the calibration has to be run again.
 
+**After both fixes** (#110 and #111, the same day), the calibration was run again
+([`rating-calibration.md`](rating-calibration.md)) and so was check 3. Its result is the same: 41
+of 400 commits with a report, 6 false alarms in 61 functions. The fixes removed no false alarm.
+
+4 of the 6 have one cause, a third flaw, not fixed yet. aiofiles defines the same function twice,
+in an `if`/`else` on the Python version. When a commit adds the new definition above the old one,
+`rate_changes` pairs same-named functions in file order, so it takes the old, unchanged one for a
+new function.
+
 ### What can be said
 
 - **Can:** the plugin gives Claude numbers that come out the same every time, and whose complexity
