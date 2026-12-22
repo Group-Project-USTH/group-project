@@ -90,6 +90,15 @@ second set, so the claim is narrowed to where a difference was seen.
    every file with 3 Runs each (up to 990), and changed it the same day, before any Run.
    All 85 originals are kept for the guard: on 52, one Run each gave an interval 7 pt wide.
 
+### The freeze and the score, 2026-12-22
+
+The user reviewed the patches and merged them (#104). The Runs used the tag
+`second-held-out-freeze`: 214 Runs, none failed. Scored once:
+[`second-held-out-study-results.md`](second-held-out-study-results.md). The claim is supported
+as fixed: detection on the two kinds is +31.8 pt with the plugin, p 0.040, and the guard holds.
+It does not show that the plugin finds more: both Approaches flagged all 22 defects, and Claude
+Code without the plugin cited 9 of them only under other Characteristics.
+
 ## Why
 
 The held-out study ([`held-out-study-results.md`](held-out-study-results.md)) found no
