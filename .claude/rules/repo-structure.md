@@ -103,8 +103,8 @@ cli, mcp_server, edit_hook ──> evaluation ──> measures, ratings ──> 
   `measures/commit_measures.py` (history) and `evaluation/evaluation_set.py` (checkouts of
   the Evaluation set and of planted files); SonarQube (its scanner and MCP server, through
   Docker) in `evaluation/sonarqube_server.py`. Nothing else talks to these systems directly.
-- No settings or `os.environ` in `backend/src/` for now: inputs come as CLI flags or MCP tool
-  arguments. If a setting becomes necessary, add one `config.py` that reads them all.
+- `config.py` is the only module in `backend/src/` that reads settings from `os.environ`; today
+  that is the edit check's switch. Everything else comes as CLI flags or MCP tool arguments.
 
 ## Size and focus
 

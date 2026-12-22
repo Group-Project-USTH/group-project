@@ -418,10 +418,10 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
       <p><b>Lịch sử git</b> chỉ được đọc trong <code>measures/commit_measures.py</code>; checkout
       của Evaluation set chỉ trong <code>evaluation/evaluation_set.py</code>; CLI
       <code>claude</code> chỉ trong <code>evaluation/claude_code_skill.py</code>.</p></div>
-    <div class="card"><h4>Không có setting, không có biến môi trường</h4>
+    <div class="card"><h4>Chỉ một setting</h4>
       <p>Mọi input đều đến dưới dạng flag CLI hoặc tham số của tool MCP. Tùy chọn duy nhất của
-      người dùng là công tắc <code>check_edits</code> của plugin, được truyền cho hook dưới dạng
-      <code>--enabled</code>.</p></div>
+      người dùng là công tắc <code>check_edits</code> của plugin, được Claude Code truyền cho hook
+      qua một biến môi trường và đọc trong <code>config.py</code>.</p></div>
     <div class="card"><h4>Vì sao thư mục gốc của repo chính là plugin</h4>
       <p>Khi cài, Claude Code chỉ sao chép thư mục plugin, và đường dẫn trong plugin không thể trỏ
       ra ngoài nó. Đặt <code>backend/</code> bên trong plugin giúp MCP server chạy từ bản đã cài

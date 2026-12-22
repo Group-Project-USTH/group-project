@@ -7,6 +7,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from maintainability_lens.config import is_edit_check_enabled
 from maintainability_lens.evaluation import (
     RUNNABLE_APPROACHES,
     STATIC_ANALYSIS_CLAIM,
@@ -68,13 +69,10 @@ def _parser() -> argparse.ArgumentParser:
     measure = sub.add_parser("measure", help="Print the project's Measures as JSON.")
     measure.add_argument("--target", type=Path, required=True, help="Project directory to measure.")
     sub.add_parser("mcp", help="Serve the Measures as an MCP server over stdio.")
-    edit_hook = sub.add_parser(
+    sub.add_parser(
         "edit-hook",
         help="Read a Claude Code PostToolUse hook input on stdin and tell Claude about functions "
         "the edit moved into a high or very high risk band.",
-    )
-    edit_hook.add_argument(
-        "--enabled", default="true", help="`false` turns the check off; anything else keeps it on."
     )
     evaluate_set = sub.add_parser(
         "evaluate-set", help="Record one Approach's Findings on every file of the Evaluation set."
@@ -269,7 +267,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "mcp":
         return run_mcp_server()
     if args.command == "edit-hook":
-        return run_edit_hook(args.enabled)
+        return run_edit_hook()
     if args.command == "evaluate-set":
         return run_evaluate_set(args)
     if args.command == "score-evaluation":
@@ -513,8 +511,8 @@ def run_check_planted_defects(args: argparse.Namespace) -> int:
     return 1 if has_problems else 0
 
 
-def run_edit_hook(enabled: str) -> int:
-    if enabled.strip().lower() == "false":
+def run_edit_hook() -> int:
+    if not is_edit_check_enabled():
         return 0
     from maintainability_lens.edit_hook import check_edit
 

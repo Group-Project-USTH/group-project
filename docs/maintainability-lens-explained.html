@@ -406,10 +406,10 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
       <p><b>git history</b> is read only in <code>measures/commit_measures.py</code>; Evaluation
       set checkouts only in <code>evaluation/evaluation_set.py</code>; the <code>claude</code>
       CLI only in <code>evaluation/claude_code_skill.py</code>.</p></div>
-    <div class="card"><h4>No settings, no environment variables</h4>
+    <div class="card"><h4>One setting</h4>
       <p>All inputs arrive as CLI flags or MCP tool arguments. The only user option is the
-      plugin's <code>check_edits</code> toggle, passed to the hook as
-      <code>--enabled</code>.</p></div>
+      plugin's <code>check_edits</code> toggle, which Claude Code passes to the hook as an
+      environment variable, read in <code>config.py</code>.</p></div>
     <div class="card"><h4>Why the repo root is the plugin</h4>
       <p>Claude Code copies only the plugin folder on install, and plugin paths can't point
       outside it. Keeping <code>backend/</code> inside the plugin lets the MCP server run from

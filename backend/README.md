@@ -113,7 +113,7 @@ and size). On youtube-dl, the first call takes about 14 s and later ones about 0
 ## Check each edit (Claude Code hook)
 
 ```bash
-uv run maintainability-lens edit-hook [--enabled true|false] < hook_input.json
+uv run maintainability-lens edit-hook < hook_input.json
 ```
 
 The plugin runs this as a `PostToolUse` hook on `Edit` and `Write` (`plugin/hooks/hooks.json`).
@@ -134,8 +134,9 @@ maintainability-lens measured shop.py after this edit:
 - checkout (lines 1-37): 7 parameters, very high risk for unit interfacing (very high is above 6)
 ```
 
-`--enabled` takes the plugin's `check_edits` option; only `false` turns the check off. Input
-it cannot read exits with 1 and a message on stderr.
+Claude Code passes the plugin's `check_edits` option as the environment variable
+`CLAUDE_PLUGIN_OPTION_CHECK_EDITS`; only `false` turns the check off. Input it cannot read exits
+with 1 and a message on stderr.
 
 ## Record Findings on the Evaluation set
 
@@ -274,6 +275,7 @@ src/maintainability_lens/
   cli.py                `maintainability-lens` entry point
   mcp_server.py         MCP server over stdio: `rate_project`, `profile_file`, `rate_changes`,
                         `measure_project`
+  config.py             the one setting read from the environment: the edit check's switch
   edit_hook.py          Claude Code PostToolUse hook: functions an edit moved into a high band
   measures/             per-function and per-file Measures, no LLM
   ratings/              Risk profiles and Ratings from the Measures, no LLM
