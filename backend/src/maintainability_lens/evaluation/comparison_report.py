@@ -8,6 +8,7 @@ from maintainability_lens.evaluation.paired_comparison import (
 )
 from maintainability_lens.evaluation.planted_defect_rows import (
     PASS_SHARE_GUARD_MARGIN,
+    STATE_AND_DEPENDENCY,
     BetterClaim,
     find_better_claim,
 )
@@ -87,13 +88,15 @@ def describe_better_claim(claim: BetterClaim, compared: str, against: str) -> li
     guard, primary = claim.guard, claim.primary
     margin = format_difference(-PASS_SHARE_GUARD_MARGIN, False)
     verdict_on_compared = "is better" if claim.is_better else "is not shown better"
+    scope = f", on the {STATE_AND_DEPENDENCY} only" if claim.is_narrow else ""
     return [
         f"Guard: pass share on the originals, {compared} minus {against}: "
         f"{format_difference(guard.difference, False)}, interval "
         f"{format_interval(guard.interval, False)}; it holds if the lower end is above {margin}: "
         f"{guard.outcome}.",
-        f"Claim: {compared} is better only if the primary row is a difference in its favour and "
-        f"the guard holds. Primary row: {describe_outcome(primary.outcome, compared, against)}; "
+        f"Claim{scope}: {compared} is better only if the primary row is a difference in its "
+        "favour and the guard holds. Primary row: "
+        f"{describe_outcome(primary.outcome, compared, against)}; "
         f"guard: {guard.outcome}. So {compared} {verdict_on_compared}.",
     ]
 
