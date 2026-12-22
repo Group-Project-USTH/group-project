@@ -430,24 +430,6 @@
     ]
   },
   {
-    "planted_id": "LP76",
-    "file_id": "L76",
-    "kind": "mutable_module_state",
-    "patch": "second_held_out_planted_defects/LP76.patch",
-    "planted_lines": [
-      {
-        "file": "src/docx/image/helpers.py",
-        "line_start": 8,
-        "line_end": 9
-      },
-      {
-        "file": "src/docx/image/helpers.py",
-        "line_start": 83,
-        "line_end": 83
-      }
-    ]
-  },
-  {
     "planted_id": "LP79",
     "file_id": "L79",
     "kind": "mutable_module_state",

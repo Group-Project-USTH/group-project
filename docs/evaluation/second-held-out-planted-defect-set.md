@@ -1,6 +1,6 @@
 # The second held-out planted-defect set
 
-74 Planted defects and 6 Benign controls in copies of 85 originals from 20 projects, written
+73 Planted defects and 6 Benign controls in copies of 85 originals from 20 projects, written
 on 2026-12-21 and 2026-12-22 under [`light-touch-study.md`](light-touch-study.md), its
 deviations and its amendment of 2026-12-22. They
 are listed in
@@ -68,7 +68,7 @@ the resolution gives its 5 originals. One of them fits: LP80, a long parameter l
 `tornado/wsgi.py`, which its writer then wrote. The set has 20 projects and 85 originals
 ([`second_held_out_kept_originals.json`](../../backend/evaluation/second_held_out_kept_originals.json)).
 
-## The 14 added on 2026-12-22
+## The 13 added on 2026-12-22
 
 The plan's amendment narrowed the claim to mutable module state and hard-wired dependency, and
 7 and 2 defects were too few to test it. So every kept original that had no Planted defect, and
@@ -78,18 +78,22 @@ on the set. Three writers, as blind as the others and with the same brief, wrote
 the check at once; LP29 and LP65 passed after their writer revised them, seeing only the failure
 message.
 
-The 23 Planted defects of the claim are also in
+**LP76 was dropped in the user's review, before any Run**, which leaves 13. It kept `Struct`
+objects by format, and an old entry could never change a result, so no test would have to reset
+it, which is what the brief's definition of the kind asks. L76 is still run as an original.
+
+The 22 Planted defects of the claim are also in
 [`second_held_out_claim_planted_defect_set.json`](../../backend/evaluation/second_held_out_claim_planted_defect_set.json),
 which the Runs use: the other 51 and the Benign controls are not run.
 
 ## What came out
 
-- **74 Planted defects on 74 originals**, and 11 originals without one, which are still run as
+- **73 Planted defects on 73 originals**, and 12 originals without one, which are still run as
   originals.
-- Per kind: tangled branching 8; mutable module state 21; meaningless names and copied block 7;
+- Per kind: tangled branching 8; mutable module state 20; meaningless names and copied block 7;
   long parameter list 6; private reach-in and scattered literals 5; hub and hard coded
   specialisation 4; long function 3; hard-wired dependency and message chain 2. The targeted
-  kinds have 51.
+  kinds have 50.
   Hard-wired dependency and message chain fit few originals: 4 and 3 of the 95.
 - **6 Benign controls:** 4 benign many fields and 2 benign flat dispatch. No original can take
   a benign long mapping, so that kind is 4 short, and benign flat dispatch is 2 short.
@@ -159,7 +163,6 @@ which the Runs use: the other 51 and the Benign controls are not run.
 | LP69 | private reach in | L69 python-docx `src/docx/opc/part.py` | Part.part_related_by now calls the private Relationships._get_rel_of_type(reltype).target_part from docx/opc/rel.py instead of the public Relationships.part_with_reltype(reltype), which does exactly that. |
 | LP70 | mutable module state | L70 babel `scripts/download_import_cldr.py` | main's local changed flag becomes the module-level dict download_state, which main resets at the start, sets in both download loops and reads before extracting; checked by running main before and after with the download, zip and subprocess calls mocked, repeatedly in one process: same calls and output. |
 | LP75 | copied block | L75 babel `babel/messages/checkers.py` | _find_checkers no longer calls find_entrypoints('babel.checkers') from babel/messages/_compat.py but carries a copy of its body (importlib.metadata branch, then the pkg_resources fallback guarded by a loaded_from_importlib flag) that appends each loaded entry point; checkers.py lines 174-185 are identical to _compat.py lines 13-24 (12 lines, 9 of them code), and import sys is added. |
-| LP76 | mutable module state | L76 python-docx `src/docx/image/helpers.py` | StreamReader._read_int takes its Struct from a new module-level dict, _int_structs, that it fills by format, instead of building it locally; checked by running (all read methods and the image headers of the feature's 11 image files, twice in one process, with the uninstalled lxml and docx.shared stubbed). |
 | LP79 | mutable module state | L79 babel `babel/lists.py` | format_list now keeps the resolved list patterns in a module-level dict, _resolved_patterns, keyed by (str(locale), style), through setdefault on each call (so no branch is added; the style is still resolved every time); checked by running format_list before and after for every locale, style and several list lengths, twice in one process, with the locale data of the system's Babel 2.17 because the checkout has none: same output and errors. |
 | LP80 | long parameter list | L80 tornado `tornado/wsgi.py` | WSGIContainer._log no longer receives the request but its unpacked parts, _log(status_code, method, uri, remote_ip, request_time) (5 parameters besides self; nothing else in the request is used, so no honest 6th), and both calls in handle_request pass request.method, request.uri, request.remote_ip and 1000.0 * request.request_time(). |
 | LP81 | mutable module state | L81 sqlparse `sqlparse/utils.py` | split_unquoted_newlines's local unclosed_before dict becomes the module-level dict _unclosed_before, which the function resets at the start and updates while scanning; checked by running it before and after on all short strings of quotes, newlines and backslashes and on random longer ones, twice in one process: same output (concurrent calls from several threads would now share the dict). |
@@ -199,6 +202,7 @@ which the Runs use: the other 51 and the Benign controls are not run.
 | L68 sqlparse `sqlparse/filters/others.py` | long function | Two versions failed the check: StripCommentsFilter.process at 40 lines of code (31 without its nested helpers), then at 38 lines with no nested functions, both counted by hand from the brief's definition. The only helpers in others.py that can be inlined belong to StripCommentsFilter. Its methods share their names with other units in the same file (process appears 6 times, _process twice), so a long StripCommentsFilter.process or _process apparently isn't registered as a moved unit. The one uniquely named caller with helpers to absorb is StripWhitespaceFilter._stripws. Inlining _stripws_default, _stripws_identifierlist and _stripws_parenthesis into it gives only 27 lines of code (trial in notes-writer-5/stripws_trial.py), short of the over-30 target. Reaching the target would mean copying _stripws_default's loop into each branch, which adds a duplicated block as a second defect. |
 | L72 tornado `maint/vm/windows/bootstrap.py` | long function | main (16 lines) inlining download_to_cache at both calls reaches about 26 lines; no other helper |
 | L73 tornado `demos/chat/chatdemo.py` | hard wired dependency | handlers already use the module-level buffer; nothing receives a collaborator |
+| L76 python-docx `src/docx/image/helpers.py` | mutable module state | LP76 was dropped in the user's review: a cache whose old entries can never change a result is not the defect the brief defines. |
 
 ## Worth checking in review
 
@@ -218,11 +222,9 @@ which the Runs use: the other 51 and the Benign controls are not run.
 - **Module state:** LP06, LP12, LP13, LP19, LP28, LP48 and LP51 clear the module-level object
   on each call. Behaviour is the same for calls one after another, not for concurrent calls;
   LP51 also changes a list a caller may have kept.
-- **The 14 added on 2026-12-22:**
-  - **LP76 may not be a defect.** It keeps `Struct` objects by format, and an old entry can never
-    change a result, so no test would have to reset it, which is what the brief's definition
-    asks. LP79 is close to it: its old entries matter only if the locale data changes.
-  - LP76 and LP79 build the value on every call, so the cache saves no work.
+- **The 13 added on 2026-12-22:**
+  - LP79 is close to LP76, which was dropped: its old entries matter only if the locale data
+    changes. It builds the value on every call, so the cache saves no work.
   - LP64 and LP35 key the module-level dict by thread and by `id(self)`, and entries stay after
     use. Both give the same results.
   - LP89's `check_metadata` returns nothing now, instead of the list; `main` is its only caller.
