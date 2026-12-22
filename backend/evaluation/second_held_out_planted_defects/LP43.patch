@@ -1,0 +1,13 @@
+diff --git a/src/aiofiles/tempfile/__init__.py b/src/aiofiles/tempfile/__init__.py
+index a690c62..bead5e6 100644
+--- a/src/aiofiles/tempfile/__init__.py
++++ b/src/aiofiles/tempfile/__init__.py
+@@ -384,7 +384,7 @@ class AiofilesContextManagerTempDir(AiofilesContextManager):
+ 
+     async def __aenter__(self):
+         self._obj = await self._coro
+-        return self._obj.name
++        return self._obj._file.name
+ 
+ 
+ @singledispatch

@@ -1,0 +1,59 @@
+diff --git a/docs/_oauth_provider.py b/docs/_oauth_provider.py
+index 78117de..f12d332 100644
+--- a/docs/_oauth_provider.py
++++ b/docs/_oauth_provider.py
+@@ -111,19 +111,19 @@ class _Provider:
+ 
+     def handle(self, method, url, headers, body):
+         """Answer a request with the status, the headers and the body."""
+-        parts = urlsplit(url)
+-        path = parts.path or "/"
+-        if parts.query:
+-            path += "?" + parts.query
++        x1 = urlsplit(url)
++        tmp = x1.path or "/"
++        if x1.query:
++            tmp += "?" + x1.query
+ 
+-        response = self.app.test_client().open(
+-            path,
++        data2 = self.app.test_client().open(
++            tmp,
+             method=method,
+-            base_url=f"{parts.scheme}://{parts.netloc}",
++            base_url=f"{x1.scheme}://{x1.netloc}",
+             headers=dict(headers or {}),
+             data=body or b"",
+         )
+-        return response.status_code, dict(response.headers), response.get_data()
++        return data2.status_code, dict(data2.headers), data2.get_data()
+ 
+     def authorize(self, url):
+         """Give the consent of the user, and return the redirect URI."""
+@@ -549,17 +549,17 @@ def _requests_send(provider):
+     """Return a replacement of HTTPAdapter.send."""
+ 
+     def send(adapter, request, **kwargs):
+-        status, headers, body = provider.handle(
++        a, b, c = provider.handle(
+             request.method, request.url, request.headers, request.body
+         )
+-        response = requests.Response()
+-        response.status_code = status
+-        response.headers = CaseInsensitiveDict(headers)
+-        response._content = body
+-        response.url = request.url
+-        response.request = request
+-        response.encoding = "utf-8"
+-        return response
++        r2 = requests.Response()
++        r2.status_code = a
++        r2.headers = CaseInsensitiveDict(b)
++        r2._content = c
++        r2.url = request.url
++        r2.request = request
++        r2.encoding = "utf-8"
++        return r2
+ 
+     return send
+ 

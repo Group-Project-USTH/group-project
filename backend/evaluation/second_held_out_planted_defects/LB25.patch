@@ -1,0 +1,70 @@
+diff --git a/src/narwhals/_ibis/utils.py b/src/narwhals/_ibis/utils.py
+index 3e5a53d..9e3b6cb 100644
+--- a/src/narwhals/_ibis/utils.py
++++ b/src/narwhals/_ibis/utils.py
+@@ -227,24 +227,6 @@ def is_decimal(obj: IbisDataType) -> TypeIs[ibis_dtypes.Decimal]:
+ 
+ 
+ dtypes = Version.MAIN.dtypes
+-NW_TO_IBIS_DTYPES: Mapping[type[DType], IbisDataType] = {
+-    dtypes.Float64: ibis_dtypes.Float64(),
+-    dtypes.Float32: ibis_dtypes.Float32(),
+-    dtypes.Float16: ibis_dtypes.Float16(),
+-    dtypes.Binary: ibis_dtypes.Binary(),
+-    dtypes.String: ibis_dtypes.String(),
+-    dtypes.Boolean: ibis_dtypes.Boolean(),
+-    dtypes.Date: ibis_dtypes.Date(),
+-    dtypes.Time: ibis_dtypes.Time(),
+-    dtypes.Int8: ibis_dtypes.Int8(),
+-    dtypes.Int16: ibis_dtypes.Int16(),
+-    dtypes.Int32: ibis_dtypes.Int32(),
+-    dtypes.Int64: ibis_dtypes.Int64(),
+-    dtypes.UInt8: ibis_dtypes.UInt8(),
+-    dtypes.UInt16: ibis_dtypes.UInt16(),
+-    dtypes.UInt32: ibis_dtypes.UInt32(),
+-    dtypes.UInt64: ibis_dtypes.UInt64(),
+-}
+ # Enum support: https://github.com/ibis-project/ibis/issues/10991
+ UNSUPPORTED_DTYPES = (dtypes.Int128, dtypes.UInt128, dtypes.Categorical, dtypes.Enum)
+ 
+@@ -252,8 +234,38 @@ UNSUPPORTED_DTYPES = (dtypes.Int128, dtypes.UInt128, dtypes.Categorical, dtypes.
+ def narwhals_to_native_dtype(dtype: IntoDType, version: Version) -> IbisDataType:
+     dtypes = version.dtypes
+     base_type = dtype.base_type()
+-    if ibis_type := NW_TO_IBIS_DTYPES.get(base_type):
+-        return ibis_type
++    if base_type is dtypes.Float64:
++        return ibis_dtypes.Float64()
++    if base_type is dtypes.Float32:
++        return ibis_dtypes.Float32()
++    if base_type is dtypes.Float16:
++        return ibis_dtypes.Float16()
++    if base_type is dtypes.Binary:
++        return ibis_dtypes.Binary()
++    if base_type is dtypes.String:
++        return ibis_dtypes.String()
++    if base_type is dtypes.Boolean:
++        return ibis_dtypes.Boolean()
++    if base_type is dtypes.Date:
++        return ibis_dtypes.Date()
++    if base_type is dtypes.Time:
++        return ibis_dtypes.Time()
++    if base_type is dtypes.Int8:
++        return ibis_dtypes.Int8()
++    if base_type is dtypes.Int16:
++        return ibis_dtypes.Int16()
++    if base_type is dtypes.Int32:
++        return ibis_dtypes.Int32()
++    if base_type is dtypes.Int64:
++        return ibis_dtypes.Int64()
++    if base_type is dtypes.UInt8:
++        return ibis_dtypes.UInt8()
++    if base_type is dtypes.UInt16:
++        return ibis_dtypes.UInt16()
++    if base_type is dtypes.UInt32:
++        return ibis_dtypes.UInt32()
++    if base_type is dtypes.UInt64:
++        return ibis_dtypes.UInt64()
+     if isinstance_or_issubclass(dtype, dtypes.Datetime):
+         return ibis_dtypes.Timestamp.from_unit(dtype.time_unit, timezone=dtype.time_zone)
+     if isinstance_or_issubclass(dtype, dtypes.Duration):

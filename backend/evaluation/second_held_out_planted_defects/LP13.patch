@@ -1,0 +1,50 @@
+diff --git a/src/black/parsing.py b/src/black/parsing.py
+index 5d3dce1..d9ac75a 100644
+--- a/src/black/parsing.py
++++ b/src/black/parsing.py
+@@ -75,6 +75,9 @@ def get_grammars(target_versions: set[TargetVersion]) -> list[Grammar]:
+     return grammars
+ 
+ 
++_parse_errors: dict[tuple[int, int], InvalidInput] = {}
++
++
+ def lib2to3_parse(
+     src_txt: str, target_versions: Collection[TargetVersion] = ()
+ ) -> Node:
+@@ -89,7 +92,7 @@ def lib2to3_parse(
+     else:
+         tv_str = ""
+ 
+-    errors = {}
++    _parse_errors.clear()
+     for grammar in grammars:
+         drv = driver.Driver(grammar)
+         try:
+@@ -112,7 +115,7 @@ def lib2to3_parse(
+                 f"ParseError: {pe.msg}",
+             ))
+             error_msg = f"{context}: {lineno}:{column}{details}"
+-            errors[grammar.version] = InvalidInput(
++            _parse_errors[grammar.version] = InvalidInput(
+                 error_msg, lineno, column, context, details
+             )
+ 
+@@ -131,14 +134,14 @@ def lib2to3_parse(
+                 f"TokenError: {te.args[0]}",
+             ))
+             error_msg = f"{context}: {lineno}:{column}{details}"
+-            errors[grammar.version] = InvalidInput(
++            _parse_errors[grammar.version] = InvalidInput(
+                 error_msg, lineno, column, context, details
+             )
+ 
+     else:
+         # Choose the latest version when raising the actual parsing error.
+-        assert len(errors) >= 1
+-        exc = errors[max(errors)]
++        assert len(_parse_errors) >= 1
++        exc = _parse_errors[max(_parse_errors)]
+         raise exc from None
+ 
+     if isinstance(result, Leaf):

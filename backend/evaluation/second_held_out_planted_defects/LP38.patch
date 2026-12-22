@@ -1,0 +1,48 @@
+diff --git a/docker/api/client.py b/docker/api/client.py
+index 394ceb1..a5d0dea 100644
+--- a/docker/api/client.py
++++ b/docker/api/client.py
+@@ -16,7 +16,6 @@ from ..constants import (
+     DEFAULT_USER_AGENT,
+     IS_WINDOWS_PLATFORM,
+     MINIMUM_DOCKER_API_VERSION,
+-    STREAM_HEADER_SIZE_BYTES,
+ )
+ from ..errors import (
+     DockerException,
+@@ -380,11 +379,11 @@ class APIClient(
+         buf_length = len(buf)
+         walker = 0
+         while True:
+-            if buf_length - walker < STREAM_HEADER_SIZE_BYTES:
++            if buf_length - walker < 8:
+                 break
+-            header = buf[walker:walker + STREAM_HEADER_SIZE_BYTES]
++            header = buf[walker:walker + 8]
+             _, length = struct.unpack_from('>BxxxL', header)
+-            start = walker + STREAM_HEADER_SIZE_BYTES
++            start = walker + 8
+             end = start + length
+             walker = end
+             yield buf[start:end]
+@@ -399,7 +398,7 @@ class APIClient(
+         self._disable_socket_timeout(socket)
+ 
+         while True:
+-            header = response.raw.read(STREAM_HEADER_SIZE_BYTES)
++            header = response.raw.read(8)
+             if not header:
+                 break
+             _, length = struct.unpack('>BxxxL', header)
+diff --git a/docker/constants.py b/docker/constants.py
+index 0e39dc2..fb2df9e 100644
+--- a/docker/constants.py
++++ b/docker/constants.py
+@@ -5,7 +5,6 @@ from .version import __version__
+ DEFAULT_DOCKER_API_VERSION = '1.45'
+ MINIMUM_DOCKER_API_VERSION = '1.24'
+ DEFAULT_TIMEOUT_SECONDS = 60
+-STREAM_HEADER_SIZE_BYTES = 8
+ CONTAINER_LIMITS_KEYS = [
+     'memory', 'memswap', 'cpushares', 'cpusetcpus'
+ ]

@@ -1,0 +1,62 @@
+diff --git a/sqlparse/lexer.py b/sqlparse/lexer.py
+index 5d4a5f9..5920742 100644
+--- a/sqlparse/lexer.py
++++ b/sqlparse/lexer.py
+@@ -96,10 +96,10 @@ class Lexer:
+         If the given value is in one of the KEYWORDS_* dictionary
+         it's considered a keyword. Otherwise, tokens.Name is returned.
+         """
+-        val = value.upper()
+-        for kwdict in self._keywords:
+-            if val in kwdict:
+-                return kwdict[val], value
++        v = value.upper()
++        for d in self._keywords:
++            if v in d:
++                return d[v], value
+         else:
+             return tokens.Name, value
+ 
+@@ -132,8 +132,8 @@ class Lexer:
+         else:
+             raise TypeError(f"Expected text or file-like object, got {type(text)!r}")
+ 
+-        delimited_spans = keywords.find_delimited_spans(text)
+-        span_openers = delimited_spans.openers
++        ds = keywords.find_delimited_spans(text)
++        so = ds.openers
+ 
+         iterable = enumerate(text)
+         for pos, char in iterable:
+@@ -141,22 +141,22 @@ class Lexer:
+             # dollar-quoted literal or a multiline comment; a delimiter
+             # inside a string literal or behind a "--" comment is skipped
+             # along with its surrounding token and never resolved.
+-            if pos in span_openers:
+-                resolved = delimited_spans.resolve(pos)
+-                if resolved is not None:
+-                    end, ttype = resolved
++            if pos in so:
++                r = ds.resolve(pos)
++                if r is not None:
++                    end, ttype = r
+                     yield ttype, text[pos:end]
+                     consume(iterable, end - pos - 1)
+                     continue
+ 
+-            for rexmatch, action in self._SQL_REGEX:
+-                m = rexmatch(text, pos)
++            for fn, a in self._SQL_REGEX:
++                m = fn(text, pos)
+ 
+                 if not m:
+                     continue
+-                elif isinstance(action, tokens._TokenType):
+-                    yield action, m.group()
+-                elif action is keywords.PROCESS_AS_KEYWORD:
++                elif isinstance(a, tokens._TokenType):
++                    yield a, m.group()
++                elif a is keywords.PROCESS_AS_KEYWORD:
+                     yield self.is_keyword(m.group())
+ 
+                 consume(iterable, m.end() - pos - 1)

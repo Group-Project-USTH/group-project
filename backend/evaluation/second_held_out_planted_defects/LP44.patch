@@ -1,0 +1,73 @@
+diff --git a/asn1crypto/ocsp.py b/asn1crypto/ocsp.py
+index 91c7fbf..29437af 100644
+--- a/asn1crypto/ocsp.py
++++ b/asn1crypto/ocsp.py
+@@ -12,7 +12,9 @@ Other type classes are defined that help compose the types listed above.
+ 
+ from __future__ import unicode_literals, division, absolute_import, print_function
+ 
+-from ._errors import unwrap
++import re
++import textwrap
++
+ from .algos import DigestAlgorithm, SignedDigestAlgorithm
+ from .core import (
+     Boolean,
+@@ -331,12 +333,23 @@ class StatusGood(Null):
+         """
+ 
+         if value is not None and value != 'good' and not isinstance(value, Null):
+-            raise ValueError(unwrap(
+-                '''
++            string = '''
+                 value must be one of None, "good", not %s
+-                ''',
+-                repr(value)
+-            ))
++                '''
++            params = (repr(value),)
++            output = textwrap.dedent(string)
++
++            # Unwrap lines, taking into account bulleted lists, ordered lists and
++            # underlines consisting of = signs
++            if output.find('\n') != -1:
++                output = re.sub('(?<=\\S)\n(?=[^ \n\t\\d\\*\\-=])', ' ', output)
++
++            if params:
++                output = output % params
++
++            output = output.strip()
++
++            raise ValueError(output)
+ 
+         self.contents = b''
+ 
+@@ -356,12 +369,23 @@ class StatusUnknown(Null):
+         """
+ 
+         if value is not None and value != 'unknown' and not isinstance(value, Null):
+-            raise ValueError(unwrap(
+-                '''
++            string = '''
+                 value must be one of None, "unknown", not %s
+-                ''',
+-                repr(value)
+-            ))
++                '''
++            params = (repr(value),)
++            output = textwrap.dedent(string)
++
++            # Unwrap lines, taking into account bulleted lists, ordered lists and
++            # underlines consisting of = signs
++            if output.find('\n') != -1:
++                output = re.sub('(?<=\\S)\n(?=[^ \n\t\\d\\*\\-=])', ' ', output)
++
++            if params:
++                output = output % params
++
++            output = output.strip()
++
++            raise ValueError(output)
+ 
+         self.contents = b''
+ 

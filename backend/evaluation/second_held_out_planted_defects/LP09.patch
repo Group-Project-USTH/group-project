@@ -1,0 +1,349 @@
+diff --git a/docker/api/build.py b/docker/api/build.py
+index 47216a5..2b296b0 100644
+--- a/docker/api/build.py
++++ b/docker/api/build.py
+@@ -4,6 +4,7 @@ import os
+ import random
+ 
+ from .. import auth, constants, errors, utils
++from ..transport.unixconn import convert_filters
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -311,7 +312,7 @@ class BuildApiMixin:
+             )
+         params = {}
+         if filters is not None:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         if keep_storage is not None:
+             params['keep-storage'] = keep_storage
+         if all is not None:
+diff --git a/docker/api/config.py b/docker/api/config.py
+index 88c367e..ed31093 100644
+--- a/docker/api/config.py
++++ b/docker/api/config.py
+@@ -1,6 +1,7 @@
+ import base64
+ 
+ from .. import utils
++from ..transport.unixconn import convert_filters
+ 
+ 
+ class ConfigApiMixin:
+@@ -88,5 +89,5 @@ class ConfigApiMixin:
+         url = self._url('/configs')
+         params = {}
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         return self._result(self._get(url, params=params), True)
+diff --git a/docker/api/container.py b/docker/api/container.py
+index d1b870f..3d06f03 100644
+--- a/docker/api/container.py
++++ b/docker/api/container.py
+@@ -2,6 +2,7 @@ from datetime import datetime
+ 
+ from .. import errors, utils
+ from ..constants import DEFAULT_DATA_CHUNK_SIZE
++from ..transport.unixconn import convert_filters
+ from ..types import (
+     CancellableStream,
+     ContainerConfig,
+@@ -207,7 +208,7 @@ class ContainerApiMixin:
+             'before': before
+         }
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         u = self._url("/containers/json")
+         res = self._result(self._get(u, params=params), True)
+ 
+@@ -1009,7 +1010,7 @@ class ContainerApiMixin:
+         """
+         params = {}
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         url = self._url('/containers/prune')
+         return self._result(self._post(url, params=params), True)
+ 
+diff --git a/docker/api/daemon.py b/docker/api/daemon.py
+index a857213..ba1e644 100644
+--- a/docker/api/daemon.py
++++ b/docker/api/daemon.py
+@@ -2,6 +2,7 @@ import os
+ from datetime import datetime
+ 
+ from .. import auth, types, utils
++from ..transport.unixconn import convert_filters
+ 
+ 
+ class DaemonApiMixin:
+@@ -66,7 +67,7 @@ class DaemonApiMixin:
+             until = utils.datetime_to_timestamp(until)
+ 
+         if filters:
+-            filters = utils.convert_filters(filters)
++            filters = convert_filters(filters)
+ 
+         params = {
+             'since': since,
+diff --git a/docker/api/image.py b/docker/api/image.py
+index 8510947..956edd5 100644
+--- a/docker/api/image.py
++++ b/docker/api/image.py
+@@ -3,6 +3,7 @@ import os
+ 
+ from .. import auth, errors, utils
+ from ..constants import DEFAULT_DATA_CHUNK_SIZE
++from ..transport.unixconn import convert_filters
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -92,7 +93,7 @@ class ImageApiMixin:
+                 else:
+                     filters = {'reference': name}
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         res = self._result(self._get(self._url("/images/json"), params=params),
+                            True)
+         if quiet:
+@@ -345,7 +346,7 @@ class ImageApiMixin:
+         url = self._url("/images/prune")
+         params = {}
+         if filters is not None:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         return self._result(self._post(url, params=params), True)
+ 
+     def pull(self, repository, tag=None, stream=False, auth_config=None,
+diff --git a/docker/api/network.py b/docker/api/network.py
+index 2b19257..7a7416c 100644
+--- a/docker/api/network.py
++++ b/docker/api/network.py
+@@ -1,5 +1,5 @@
+-from .. import utils
+ from ..errors import InvalidVersion
++from ..transport.unixconn import convert_filters
+ from ..utils import check_resource, minimum_version, version_lt
+ 
+ 
+@@ -32,7 +32,7 @@ class NetworkApiMixin:
+             filters['name'] = names
+         if ids:
+             filters['id'] = ids
+-        params = {'filters': utils.convert_filters(filters)}
++        params = {'filters': convert_filters(filters)}
+         url = self._url("/networks")
+         res = self._get(url, params=params)
+         return self._result(res, json=True)
+@@ -169,7 +169,7 @@ class NetworkApiMixin:
+         """
+         params = {}
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         url = self._url('/networks/prune')
+         return self._result(self._post(url, params=params), True)
+ 
+diff --git a/docker/api/secret.py b/docker/api/secret.py
+index db1701b..605e612 100644
+--- a/docker/api/secret.py
++++ b/docker/api/secret.py
+@@ -1,6 +1,7 @@
+ import base64
+ 
+ from .. import errors, utils
++from ..transport.unixconn import convert_filters
+ 
+ 
+ class SecretApiMixin:
+@@ -94,5 +95,5 @@ class SecretApiMixin:
+         url = self._url('/secrets')
+         params = {}
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         return self._result(self._get(url, params=params), True)
+diff --git a/docker/api/service.py b/docker/api/service.py
+index 3aed065..2a25fa6 100644
+--- a/docker/api/service.py
++++ b/docker/api/service.py
+@@ -1,4 +1,5 @@
+ from .. import auth, errors, utils
++from ..transport.unixconn import convert_filters
+ from ..types import ServiceMode
+ 
+ 
+@@ -279,7 +280,7 @@ class ServiceApiMixin:
+                 If the server returns an error.
+         """
+         params = {
+-            'filters': utils.convert_filters(filters) if filters else None
++            'filters': convert_filters(filters) if filters else None
+         }
+         if status is not None:
+             if utils.version_lt(self._version, '1.41'):
+@@ -359,7 +360,7 @@ class ServiceApiMixin:
+         """
+ 
+         params = {
+-            'filters': utils.convert_filters(filters) if filters else None
++            'filters': convert_filters(filters) if filters else None
+         }
+         url = self._url('/tasks')
+         return self._result(self._get(url, params=params), True)
+diff --git a/docker/api/swarm.py b/docker/api/swarm.py
+index d60d18b..21fc7f8 100644
+--- a/docker/api/swarm.py
++++ b/docker/api/swarm.py
+@@ -3,6 +3,7 @@ import logging
+ 
+ from .. import errors, types, utils
+ from ..constants import DEFAULT_SWARM_ADDR_POOL, DEFAULT_SWARM_SUBNET_SIZE
++from ..transport.unixconn import convert_filters
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -312,7 +313,7 @@ class SwarmApiMixin:
+         url = self._url('/nodes')
+         params = {}
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+ 
+         return self._result(self._get(url, params=params), True)
+ 
+diff --git a/docker/api/volume.py b/docker/api/volume.py
+index c6c036f..244e4b7 100644
+--- a/docker/api/volume.py
++++ b/docker/api/volume.py
+@@ -1,4 +1,5 @@
+ from .. import errors, utils
++from ..transport.unixconn import convert_filters
+ 
+ 
+ class VolumeApiMixin:
+@@ -30,7 +31,7 @@ class VolumeApiMixin:
+         """
+ 
+         params = {
+-            'filters': utils.convert_filters(filters) if filters else None
++            'filters': convert_filters(filters) if filters else None
+         }
+         url = self._url('/volumes')
+         return self._result(self._get(url, params=params), True)
+@@ -133,7 +134,7 @@ class VolumeApiMixin:
+         """
+         params = {}
+         if filters:
+-            params['filters'] = utils.convert_filters(filters)
++            params['filters'] = convert_filters(filters)
+         url = self._url('/volumes/prune')
+         return self._result(self._post(url, params=params), True)
+ 
+diff --git a/docker/transport/unixconn.py b/docker/transport/unixconn.py
+index d571833..96ff5aa 100644
+--- a/docker/transport/unixconn.py
++++ b/docker/transport/unixconn.py
+@@ -1,3 +1,4 @@
++import json
+ import socket
+ 
+ import requests.adapters
+@@ -84,3 +85,17 @@ class UnixHTTPAdapter(BaseHTTPAdapter):
+         # anyway, we simply return the path URL directly.
+         # See also: https://github.com/docker/docker-py/issues/811
+         return request.path_url
++
++
++def convert_filters(filters):
++    result = {}
++    for k, v in iter(filters.items()):
++        if isinstance(v, bool):
++            v = 'true' if v else 'false'
++        if not isinstance(v, list):
++            v = [v, ]
++        result[k] = [
++            str(item) if not isinstance(item, str) else item
++            for item in v
++        ]
++    return json.dumps(result)
+diff --git a/docker/utils/__init__.py b/docker/utils/__init__.py
+index c086a9f..263164c 100644
+--- a/docker/utils/__init__.py
++++ b/docker/utils/__init__.py
+@@ -1,9 +1,9 @@
+ 
++from ..transport.unixconn import convert_filters
+ from .build import create_archive, exclude_paths, match_tag, mkbuildcontext, tar
+ from .decorators import check_resource, minimum_version, update_headers
+ from .utils import (
+     compare_version,
+-    convert_filters,
+     convert_port_bindings,
+     convert_service_networks,
+     convert_volume_binds,
+diff --git a/docker/utils/utils.py b/docker/utils/utils.py
+index f36a3af..b9a06bb 100644
+--- a/docker/utils/utils.py
++++ b/docker/utils/utils.py
+@@ -388,20 +388,6 @@ def kwargs_from_env(environment=None):
+     return params
+ 
+ 
+-def convert_filters(filters):
+-    result = {}
+-    for k, v in iter(filters.items()):
+-        if isinstance(v, bool):
+-            v = 'true' if v else 'false'
+-        if not isinstance(v, list):
+-            v = [v, ]
+-        result[k] = [
+-            str(item) if not isinstance(item, str) else item
+-            for item in v
+-        ]
+-    return json.dumps(result)
+-
+-
+ def datetime_to_timestamp(dt):
+     """Convert a datetime to a Unix timestamp"""
+     delta = dt.astimezone(timezone.utc) - datetime(1970, 1, 1, tzinfo=timezone.utc)
+diff --git a/tests/unit/api_test.py b/tests/unit/api_test.py
+index 7e3e951..d2cb696 100644
+--- a/tests/unit/api_test.py
++++ b/tests/unit/api_test.py
+@@ -21,6 +21,7 @@ import urllib3
+ import docker
+ from docker.api import APIClient
+ from docker.constants import DEFAULT_DOCKER_API_VERSION
++from docker.transport.unixconn import convert_filters
+ 
+ from . import fake_api
+ 
+@@ -255,7 +256,7 @@ class DockerApiTest(BaseAPIClientTest):
+ 
+         self.client.events(filters=filters)
+ 
+-        expected_filters = docker.utils.convert_filters(filters)
++        expected_filters = convert_filters(filters)
+         fake_request.assert_called_with(
+             'GET',
+             f"{url_prefix}events",
+diff --git a/tests/unit/utils_test.py b/tests/unit/utils_test.py
+index 21da0b5..4cc0e77 100644
+--- a/tests/unit/utils_test.py
++++ b/tests/unit/utils_test.py
+@@ -11,9 +11,9 @@ import pytest
+ from docker.api.client import APIClient
+ from docker.constants import DEFAULT_DOCKER_API_VERSION, IS_WINDOWS_PLATFORM
+ from docker.errors import DockerException
++from docker.transport.unixconn import convert_filters
+ from docker.utils import (
+     compare_version,
+-    convert_filters,
+     convert_volume_binds,
+     decode_json_header,
+     format_environment,

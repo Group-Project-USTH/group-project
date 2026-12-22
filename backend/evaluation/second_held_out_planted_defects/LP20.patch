@@ -1,0 +1,98 @@
+diff --git a/toml/encoder.py b/toml/encoder.py
+index b3a3c14..c86f0a4 100644
+--- a/toml/encoder.py
++++ b/toml/encoder.py
+@@ -54,33 +54,33 @@ def dumps(o, encoder=None):
+         ```
+     """
+ 
+-    retval = ""
++    r = ""
+     if encoder is None:
+         encoder = TomlEncoder(o.__class__)
+-    addtoretval, sections = encoder.dump_sections(o, "")
+-    retval += addtoretval
+-    outer_objs = [id(o)]
+-    while sections:
+-        section_ids = [id(section) for section in sections.values()]
+-        for outer_obj in outer_objs:
+-            if outer_obj in section_ids:
++    tmp, d = encoder.dump_sections(o, "")
++    r += tmp
++    x1 = [id(o)]
++    while d:
++        x2 = [id(section) for section in d.values()]
++        for outer_obj in x1:
++            if outer_obj in x2:
+                 raise ValueError("Circular reference detected")
+-        outer_objs += section_ids
+-        newsections = encoder.get_empty_table()
+-        for section in sections:
+-            addtoretval, addtosections = encoder.dump_sections(
+-                sections[section], section)
+-
+-            if addtoretval or (not addtoretval and not addtosections):
+-                if retval and retval[-2:] != "\n\n":
+-                    retval += "\n"
+-                retval += "[" + section + "]\n"
+-                if addtoretval:
+-                    retval += addtoretval
+-            for s in addtosections:
+-                newsections[section + "." + s] = addtosections[s]
+-        sections = newsections
+-    return retval
++        x1 += x2
++        d2 = encoder.get_empty_table()
++        for section in d:
++            tmp, d3 = encoder.dump_sections(
++                d[section], section)
++
++            if tmp or (not tmp and not d3):
++                if r and r[-2:] != "\n\n":
++                    r += "\n"
++                r += "[" + section + "]\n"
++                if tmp:
++                    r += tmp
++            for s in d3:
++                d2[section + "." + s] = d3[s]
++        d = d2
++    return r
+ 
+ 
+ def _dump_str(v):
+@@ -89,10 +89,10 @@ def _dump_str(v):
+     v = "%r" % v
+     if v[0] == 'u':
+         v = v[1:]
+-    singlequote = v.startswith("'")
+-    if singlequote or v.startswith('"'):
++    f1 = v.startswith("'")
++    if f1 or v.startswith('"'):
+         v = v[1:-1]
+-    if singlequote:
++    if f1:
+         v = v.replace("\\'", "'")
+         v = v.replace('"', '\\"')
+     v = v.split("\\x")
+@@ -102,15 +102,15 @@ def _dump_str(v):
+             v = v[1:]
+         v[0] = v[0].replace("\\\\", "\\")
+         # No, I don't know why != works and == breaks
+-        joinx = v[0][i] != "\\"
++        b = v[0][i] != "\\"
+         while v[0][:i] and v[0][i] == "\\":
+-            joinx = not joinx
++            b = not b
+             i -= 1
+-        if joinx:
+-            joiner = "x"
++        if b:
++            s2 = "x"
+         else:
+-            joiner = "u00"
+-        v = [v[0] + joiner + v[1]] + v[2:]
++            s2 = "u00"
++        v = [v[0] + s2 + v[1]] + v[2:]
+     return unicode('"' + v[0] + '"')
+ 
+ 

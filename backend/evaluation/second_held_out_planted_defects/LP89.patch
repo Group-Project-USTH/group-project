@@ -1,0 +1,91 @@
+diff --git a/maint/scripts/pre_tag_checks.py b/maint/scripts/pre_tag_checks.py
+index cf0d10f..e281f00 100644
+--- a/maint/scripts/pre_tag_checks.py
++++ b/maint/scripts/pre_tag_checks.py
+@@ -34,6 +34,8 @@ from typing import NamedTuple
+ _TAG_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)(?:(a|b|rc)(\d+))?")
+ _PRERELEASE_INFO = {"a": -99, "b": -98, "rc": -97}
+ 
++_errors: list[str] = []
++
+ 
+ class Version(NamedTuple):
+     version: str
+@@ -74,10 +76,10 @@ def git(*args: str) -> str:
+     ).stdout.strip()
+ 
+ 
+-def check_metadata(tag: str) -> list[str]:
+-    errors = []
++def check_metadata(tag: str) -> None:
++    _errors.clear()
+     if git("status", "--porcelain"):
+-        errors.append("the working tree has uncommitted changes")
++        _errors.append("the working tree has uncommitted changes")
+ 
+     expected = expected_version(tag)
+     with open("tornado/__init__.py") as f:
+@@ -85,27 +87,26 @@ def check_metadata(tag: str) -> list[str]:
+     version = re.search(r'^version = "(.*)"$', init, re.M)
+     info = re.search(r"^version_info = (\(.*\))$", init, re.M)
+     if version is None or version[1] != expected.version:
+-        errors.append(
++        _errors.append(
+             f"tornado.version is {version and version[1]!r}, expected "
+             f"{expected.version!r}"
+         )
+     if info is None or info[1] != repr(expected.version_info):
+-        errors.append(
++        _errors.append(
+             f"tornado.version_info is {info and info[1]}, expected "
+             f"{expected.version_info}"
+         )
+ 
+     notes = f"docs/releases/{expected.notes}.rst"
+     if not os.path.exists(notes):
+-        errors.append(f"{notes} does not exist")
++        _errors.append(f"{notes} does not exist")
+     else:
+         with open("docs/releases.rst") as f:
+             if f"releases/{expected.notes}\n" not in f.read():
+-                errors.append(f"{notes} is not listed in docs/releases.rst")
++                _errors.append(f"{notes} is not listed in docs/releases.rst")
+         with open(notes) as f:
+             if expected.version_info[3] == 0 and re.search(r"\bXX\b", f.read()):
+-                errors.append(f"{notes} still has a placeholder (XX) date")
+-    return errors
++                _errors.append(f"{notes} still has a placeholder (XX) date")
+ 
+ 
+ def previous_tag(tag: str) -> str:
+@@ -138,12 +139,12 @@ def main() -> int:
+     )
+     args = parser.parse_args()
+ 
+-    errors = check_metadata(args.tag)
+-    for e in errors:
++    check_metadata(args.tag)
++    for e in _errors:
+         print("error:", e)
+     if not args.quick:
+         if not run(sys.executable, "-m", "tox", "-e", "py3-full,lint,docs,coverage"):
+-            errors.append("tox failed")
++            _errors.append("tox failed")
+         previous = args.previous or previous_tag(args.tag)
+         with tempfile.TemporaryDirectory() as tmp:
+             base = os.path.join(tmp, previous)
+@@ -157,11 +158,11 @@ def main() -> int:
+                     "--head",
+                     ".",
+                 ):
+-                    errors.append(f"benchmarks regressed since {previous}")
++                    _errors.append(f"benchmarks regressed since {previous}")
+             finally:
+                 git("worktree", "remove", "--force", base)
+-    if errors:
+-        print(f"\n{len(errors)} problem(s); do not tag {args.tag} yet.")
++    if _errors:
++        print(f"\n{len(_errors)} problem(s); do not tag {args.tag} yet.")
+         return 1
+     print(f"\nAll checks passed for {args.tag}. See maint/RELEASING.md for the rest.")
+     return 0

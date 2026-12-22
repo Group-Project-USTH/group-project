@@ -1,0 +1,251 @@
+diff --git a/src/rapidfuzz/_common_py.py b/src/rapidfuzz/_common_py.py
+index bb83fae..3d84b3d 100644
+--- a/src/rapidfuzz/_common_py.py
++++ b/src/rapidfuzz/_common_py.py
+@@ -48,16 +48,6 @@ def conv_sequence(s: Sequence[Hashable]) -> Sequence[Hashable]:
+     return [ord(elem) if isinstance(elem, str) and len(elem) == 1 else _hash_elem(elem) for elem in s]
+ 
+ 
+-def conv_sequences(s1: Sequence[Hashable], s2: Sequence[Hashable]) -> tuple[Sequence[Hashable], Sequence[Hashable]]:
+-    if isinstance(s1, str) and isinstance(s2, str):
+-        return s1, s2
+-
+-    if isinstance(s1, bytes) and isinstance(s2, bytes):
+-        return s1, s2
+-
+-    return conv_sequence(s1), conv_sequence(s2)
+-
+-
+ def common_prefix(s1: Sequence[Hashable], s2: Sequence[Hashable]) -> int:
+     prefix_len = 0
+     for ch1, ch2 in zip(s1, s2, strict=False):
+diff --git a/src/rapidfuzz/distance/DamerauLevenshtein_py.py b/src/rapidfuzz/distance/DamerauLevenshtein_py.py
+index 9efb568..791709a 100644
+--- a/src/rapidfuzz/distance/DamerauLevenshtein_py.py
++++ b/src/rapidfuzz/distance/DamerauLevenshtein_py.py
+@@ -6,12 +6,12 @@ import math
+ 
+ from rapidfuzz._common_py import (
+     common_affix,
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance._initialize_py import Editop, Editops
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def _damerau_levenshtein_distance_bitparallel(s1, s2):
+diff --git a/src/rapidfuzz/distance/Hamming_py.py b/src/rapidfuzz/distance/Hamming_py.py
+index a14da22..be6b0bb 100644
+--- a/src/rapidfuzz/distance/Hamming_py.py
++++ b/src/rapidfuzz/distance/Hamming_py.py
+@@ -3,9 +3,10 @@
+ from __future__ import annotations
+ 
+ import math
++from collections.abc import Hashable, Sequence
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
++    conv_sequence,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+@@ -13,6 +14,16 @@ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance._initialize_py import Editop, Editops
+ 
+ 
++def conv_sequences(s1: Sequence[Hashable], s2: Sequence[Hashable]) -> tuple[Sequence[Hashable], Sequence[Hashable]]:
++    if isinstance(s1, str) and isinstance(s2, str):
++        return s1, s2
++
++    if isinstance(s1, bytes) and isinstance(s2, bytes):
++        return s1, s2
++
++    return conv_sequence(s1), conv_sequence(s2)
++
++
+ def distance(
+     s1,
+     s2,
+diff --git a/src/rapidfuzz/distance/Indel_py.py b/src/rapidfuzz/distance/Indel_py.py
+index d27d3bf..aff5454 100644
+--- a/src/rapidfuzz/distance/Indel_py.py
++++ b/src/rapidfuzz/distance/Indel_py.py
+@@ -5,11 +5,11 @@ from __future__ import annotations
+ import math
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ from rapidfuzz.distance.LCSseq_py import (
+     _similarity as lcs_seq_similarity,
+     editops as lcs_seq_editops,
+diff --git a/src/rapidfuzz/distance/JaroWinkler_py.py b/src/rapidfuzz/distance/JaroWinkler_py.py
+index d8a5a32..63ff0cc 100644
+--- a/src/rapidfuzz/distance/JaroWinkler_py.py
++++ b/src/rapidfuzz/distance/JaroWinkler_py.py
+@@ -5,12 +5,12 @@ from __future__ import annotations
+ from sys import float_info
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
+     cutoff_dist_to_sim,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance import Jaro_py as Jaro
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def _cutoff_jaro_winkler_to_jaro(score_cutoff, prefix_sim):
+diff --git a/src/rapidfuzz/distance/Jaro_py.py b/src/rapidfuzz/distance/Jaro_py.py
+index 9773fdb..8bcce63 100644
+--- a/src/rapidfuzz/distance/Jaro_py.py
++++ b/src/rapidfuzz/distance/Jaro_py.py
+@@ -3,11 +3,11 @@
+ from __future__ import annotations
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
+     cutoff_dist_to_sim,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def _jaro_calculate_similarity(pattern_len, text_len, common_chars, transpositions):
+diff --git a/src/rapidfuzz/distance/LCSseq_py.py b/src/rapidfuzz/distance/LCSseq_py.py
+index 2d06668..7745821 100644
+--- a/src/rapidfuzz/distance/LCSseq_py.py
++++ b/src/rapidfuzz/distance/LCSseq_py.py
+@@ -6,12 +6,12 @@ import math
+ 
+ from rapidfuzz._common_py import (
+     common_affix,
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance._initialize_py import Editop, Editops
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def similarity(
+diff --git a/src/rapidfuzz/distance/Levenshtein_py.py b/src/rapidfuzz/distance/Levenshtein_py.py
+index b70f41e..8c8fc35 100644
+--- a/src/rapidfuzz/distance/Levenshtein_py.py
++++ b/src/rapidfuzz/distance/Levenshtein_py.py
+@@ -6,13 +6,13 @@ import math
+ 
+ from rapidfuzz._common_py import (
+     common_affix,
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance import LCSseq_py as LCSseq
+ from rapidfuzz.distance._initialize_py import Editop, Editops
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def _levenshtein_maximum(s1, s2, weights):
+diff --git a/src/rapidfuzz/distance/OSA_py.py b/src/rapidfuzz/distance/OSA_py.py
+index fc31ccb..9f1d2fc 100644
+--- a/src/rapidfuzz/distance/OSA_py.py
++++ b/src/rapidfuzz/distance/OSA_py.py
+@@ -6,12 +6,12 @@ import math
+ 
+ from rapidfuzz._common_py import (
+     common_affix,
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance._initialize_py import Editop, Editops
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def _osa_distance_hyrroe2003(s1, s2):
+diff --git a/src/rapidfuzz/distance/Postfix_py.py b/src/rapidfuzz/distance/Postfix_py.py
+index 9439ffa..ab94add 100644
+--- a/src/rapidfuzz/distance/Postfix_py.py
++++ b/src/rapidfuzz/distance/Postfix_py.py
+@@ -5,11 +5,11 @@ from __future__ import annotations
+ import math
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def distance(
+diff --git a/src/rapidfuzz/distance/Prefix_py.py b/src/rapidfuzz/distance/Prefix_py.py
+index 97323a4..fc5284a 100644
+--- a/src/rapidfuzz/distance/Prefix_py.py
++++ b/src/rapidfuzz/distance/Prefix_py.py
+@@ -5,11 +5,11 @@ from __future__ import annotations
+ import math
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def distance(
+diff --git a/src/rapidfuzz/distance/SmithWaterman_py.py b/src/rapidfuzz/distance/SmithWaterman_py.py
+index 1aeb632..600a2c3 100644
+--- a/src/rapidfuzz/distance/SmithWaterman_py.py
++++ b/src/rapidfuzz/distance/SmithWaterman_py.py
+@@ -5,12 +5,12 @@ import math
+ import operator
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
+     validate_int_score_cutoff,
+     validate_score_cutoff,
+ )
+ from rapidfuzz._utils import is_none, setupPandas
+ from rapidfuzz.distance._initialize_py import ScoreAlignment
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ 
+ 
+ def _check_weights(weights):
+diff --git a/src/rapidfuzz/fuzz_py.py b/src/rapidfuzz/fuzz_py.py
+index 36b2217..dab44d9 100644
+--- a/src/rapidfuzz/fuzz_py.py
++++ b/src/rapidfuzz/fuzz_py.py
+@@ -6,7 +6,6 @@ from enum import Enum, auto
+ from sys import maxunicode
+ 
+ from rapidfuzz._common_py import (
+-    conv_sequences,
+     cutoff_norm_dist_to_dist,
+     cutoff_percent_to_dist,
+     cutoff_percent_to_norm_dist,
+@@ -14,6 +13,7 @@ from rapidfuzz._common_py import (
+ )
+ from rapidfuzz._utils import ScorerFlag, is_none, set_scorer_attrs, setupPandas
+ from rapidfuzz.distance._initialize_py import ScoreAlignment
++from rapidfuzz.distance.Hamming_py import conv_sequences
+ from rapidfuzz.distance.Indel_py import (
+     _distance as indel_distance,
+     _normalized_distance as indel_normalized_distance,

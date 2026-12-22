@@ -1,0 +1,45 @@
+diff --git a/docker/api/service.py b/docker/api/service.py
+index 3aed065..c1404d2 100644
+--- a/docker/api/service.py
++++ b/docker/api/service.py
+@@ -111,6 +111,17 @@ def _merge_task_template(current, override):
+     return merged
+ 
+ 
++def _service_spec(name, labels, task_template, mode, networks, endpoint_spec):
++    return {
++        'Name': name,
++        'Labels': labels,
++        'TaskTemplate': task_template,
++        'Mode': mode,
++        'Networks': networks,
++        'EndpointSpec': endpoint_spec
++    }
++
++
+ class ServiceApiMixin:
+     @utils.minimum_version('1.24')
+     def create_service(
+@@ -169,14 +180,14 @@ class ServiceApiMixin:
+             headers['X-Registry-Auth'] = auth_header
+         if utils.version_lt(self._version, '1.25'):
+             networks = networks or task_template.pop('Networks', None)
+-        data = {
+-            'Name': name,
+-            'Labels': labels,
+-            'TaskTemplate': task_template,
+-            'Mode': mode,
+-            'Networks': utils.convert_service_networks(networks),
+-            'EndpointSpec': endpoint_spec
+-        }
++        data = _service_spec(
++            name=name,
++            labels=labels,
++            task_template=task_template,
++            mode=mode,
++            networks=utils.convert_service_networks(networks),
++            endpoint_spec=endpoint_spec,
++        )
+ 
+         if update_config is not None:
+             data['UpdateConfig'] = update_config

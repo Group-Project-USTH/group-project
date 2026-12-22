@@ -1,0 +1,23 @@
+diff --git a/babel/localtime/_unix.py b/babel/localtime/_unix.py
+index 1b98096..bb56c27 100644
+--- a/babel/localtime/_unix.py
++++ b/babel/localtime/_unix.py
+@@ -9,7 +9,8 @@ from babel.localtime._helpers import (
+ )
+ 
+ 
+-def _tz_from_env(tzenv: str) -> datetime.tzinfo:
++def _tz_from_env() -> datetime.tzinfo:
++    tzenv = os.environ['TZ']
+     if tzenv[0] == ':':
+         tzenv = tzenv[1:]
+ 
+@@ -33,7 +34,7 @@ def _get_localzone(_root: str = '/') -> datetime.tzinfo:
+ 
+     tzenv = os.environ.get('TZ')
+     if tzenv:
+-        return _tz_from_env(tzenv)
++        return _tz_from_env()
+ 
+     # This is actually a pretty reliable way to test for the local time
+     # zone on operating systems like OS X.  On OS X especially this is the

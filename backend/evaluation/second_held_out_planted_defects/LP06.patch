@@ -1,0 +1,40 @@
+diff --git a/docker/api/service.py b/docker/api/service.py
+index 3aed065..e1d2b6f 100644
+--- a/docker/api/service.py
++++ b/docker/api/service.py
+@@ -1,6 +1,8 @@
+ from .. import auth, errors, utils
+ from ..types import ServiceMode
+ 
++_headers = {}
++
+ 
+ def _check_api_features(version, task_template, update_config, endpoint_spec,
+                         rollback_config):
+@@ -154,7 +156,7 @@ class ServiceApiMixin:
+         )
+ 
+         url = self._url('/services/create')
+-        headers = {}
++        _headers.clear()
+         image = task_template.get('ContainerSpec', {}).get('Image', None)
+         if image is None:
+             raise errors.DockerException(
+@@ -166,7 +168,7 @@ class ServiceApiMixin:
+         registry, repo_name = auth.resolve_repository_name(image)
+         auth_header = auth.get_config_header(self, registry)
+         if auth_header:
+-            headers['X-Registry-Auth'] = auth_header
++            _headers['X-Registry-Auth'] = auth_header
+         if utils.version_lt(self._version, '1.25'):
+             networks = networks or task_template.pop('Networks', None)
+         data = {
+@@ -185,7 +187,7 @@ class ServiceApiMixin:
+             data['RollbackConfig'] = rollback_config
+ 
+         return self._result(
+-            self._post_json(url, data=data, headers=headers), True
++            self._post_json(url, data=data, headers=_headers), True
+         )
+ 
+     @utils.minimum_version('1.24')

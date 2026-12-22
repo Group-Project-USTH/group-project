@@ -1,0 +1,13 @@
+diff --git a/property_tests.py b/property_tests.py
+index d7e4cee..fa00735 100644
+--- a/property_tests.py
++++ b/property_tests.py
+@@ -200,7 +200,7 @@ patches = docs_with_patches().map(lambda case: case[1])
+ def fails(doc, operation):
+     """ Whether applying operation to doc fails """
+     try:
+-        jsonpatch.apply_patch(doc, [operation])
++        jsonpatch.JsonPatch([operation])._ops[0].apply(copy.deepcopy(doc))
+     except (jsonpatch.JsonPatchException, JsonPointerException):
+         return True
+     return False

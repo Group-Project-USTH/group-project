@@ -1,0 +1,39 @@
+diff --git a/traitlets/config/configurable.py b/traitlets/config/configurable.py
+index 41efc1f..a77c848 100644
+--- a/traitlets/config/configurable.py
++++ b/traitlets/config/configurable.py
+@@ -170,7 +170,6 @@ class Configurable(HasTraits):
+         self,
+         cfg: Config,
+         section_names: list[str] | None = None,
+-        traits: dict[str, TraitType[t.Any, t.Any]] | None = None,
+     ) -> None:
+         """load traits from a Config object"""
+ 
+@@ -181,8 +180,8 @@ class Configurable(HasTraits):
+             # many leaf Configurables that carry no matching config.
+             return
+ 
+-        if traits is None:
+-            traits = self.traits(config=True)
++        # Get all traits with a config metadata entry that is True
++        traits = self.traits(config=True)
+ 
+         # hold trait notifications until after all config has been loaded
+         with self.hold_trait_notifications():
+@@ -231,14 +230,11 @@ class Configurable(HasTraits):
+         ``True``, we update the trait with the value of the corresponding
+         config entry.
+         """
+-        # Get all traits with a config metadata entry that is True
+-        traits = self.traits(config=True)
+-
+         # We auto-load config section for this class as well as any parent
+         # classes that are Configurable subclasses.  This starts with Configurable
+         # and works down the mro loading the config for each section.
+         section_names = self.section_names()
+-        self._load_config(change.new, traits=traits, section_names=section_names)
++        self._load_config(change.new, section_names=section_names)
+ 
+     def update_config(self, config: Config) -> None:
+         """Update config and load the new values"""

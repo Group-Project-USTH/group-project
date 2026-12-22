@@ -1,0 +1,37 @@
+diff --git a/src/rapidfuzz/distance/SmithWaterman_py.py b/src/rapidfuzz/distance/SmithWaterman_py.py
+index 1aeb632..d6822fd 100644
+--- a/src/rapidfuzz/distance/SmithWaterman_py.py
++++ b/src/rapidfuzz/distance/SmithWaterman_py.py
+@@ -87,9 +87,9 @@ def distance(
+ 
+ 
+ def _distance(s1, s2, *, weights=(1, -1, -1), score_cutoff=None):
+-    match, _, _ = _check_weights(weights)
++    match, mismatch, gap = _check_weights(weights)
+     maximum = _smith_waterman_maximum(len(s1), len(s2), match)
+-    sim = _similarity(s1, s2, weights=weights)
++    sim = _similarity(s1, s2, match=match, mismatch=mismatch, gap=gap)
+     dist = maximum - sim
+ 
+     return dist if (score_cutoff is None or dist <= score_cutoff) else score_cutoff + 1
+@@ -160,17 +160,16 @@ def similarity(
+     23
+     """
+     score_cutoff = validate_int_score_cutoff(score_cutoff, 0, math.inf)
+-    _check_weights(weights)  # validate before processing
++    match, mismatch, gap = _check_weights(weights)  # validate before processing
+     if processor is not None:
+         s1 = processor(s1)
+         s2 = processor(s2)
+ 
+     s1, s2 = conv_sequences(s1, s2)
+-    return _similarity(s1, s2, weights=weights, score_cutoff=score_cutoff)
++    return _similarity(s1, s2, match=match, mismatch=mismatch, gap=gap, score_cutoff=score_cutoff)
+ 
+ 
+-def _similarity(s1, s2, *, weights=(1, -1, -1), score_cutoff=None):
+-    match, mismatch, gap = _check_weights(weights)
++def _similarity(s1, s2, *, match=1, mismatch=-1, gap=-1, score_cutoff=None):
+     # best score of an alignment that ends at the current character of s2 and each character of s1
+     cache = [0] * len(s1)
+     sim = 0
