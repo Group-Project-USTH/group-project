@@ -1,6 +1,7 @@
 from maintainability_lens.measures.commit_measures import (
     find_changed_python_files,
     find_fork_commit,
+    find_renamed_python_files,
     measure_commit,
     measure_working_tree,
 )
@@ -16,6 +17,7 @@ __all__ = [
     "ProjectMeasureCache",
     "find_changed_python_files",
     "find_fork_commit",
+    "find_renamed_python_files",
     "is_test_file",
     "measure_commit",
     "measure_project",

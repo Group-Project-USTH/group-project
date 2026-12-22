@@ -617,7 +617,7 @@ def process_order(order):
       cảnh. Không có Rating riêng: một file có quá ít hàm để chấm Rating.</td><td>skill evaluate (một file)</td></tr>
     <tr><td><code>rate_changes</code></td><td><code>target</code>, <code>base</code> (mặc định <code>HEAD</code>)</td>
       <td>Rating trước và sau; % trùng lặp trước và sau; các file Python đã thay đổi;
-      <code>worsened_units</code> và <code>improved_units</code> (các hàm đã đổi band);
+      <code>renamed_files</code>; <code>worsened_units</code> và <code>improved_units</code> (các hàm đã đổi band);
       <code>removed_units</code> (đã bị xóa, đổi tên hoặc di chuyển); <code>worsened_fan_in_files</code>.</td><td>skill review</td></tr>
     <tr><td><code>measure_project</code></td><td><code>target</code>, <code>function_limit</code>=20, <code>file</code>?</td>
       <td>Mọi Measure của <i>n</i> hàm có cyclomatic complexity cao nhất, số hàm đã đo,
@@ -671,7 +671,8 @@ def process_order(order):
     <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>So sánh</b><span>Rating, band của từng hàm, band fan-in, các hàm bị xóa</span></div>
   </div>
   <p>Cả hai phía đều chứa cùng một kiểu danh sách file, nên một file chỉ có trong venv của bạn
-  hoặc bị git ignore sẽ không xuất hiện như "code mới".</p>
+  hoặc bị git ignore sẽ không xuất hiện như "code mới". Các hàm trong một file mà git nhận ra là
+  đã đổi tên được so sánh với các hàm của file cũ.</p>
 
   <h3>Sau đó skill review…</h3>
   <ul>

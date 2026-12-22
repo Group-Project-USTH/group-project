@@ -138,12 +138,32 @@ project, just older than the first 20.
 - **On the new commits check 3 fails.** The fix changes nothing there: every report is the same
   with and without it.
 - 188 of the 192 are in files the commit renamed: 181 in one playwright commit that moved a whole
-  package, 7 in one aiofiles commit. `rate_changes` does not follow renamed files, so every function
-  in one counts as new. This is a fourth flaw, not fixed yet.
+  package, 7 in one aiofiles commit. `rate_changes` did not follow renamed files, so every function
+  in one counted as new. This is a fourth flaw.
 - In files that were not renamed it is 4 of 322, 1.2%. That split was made after the result, and
   262 of the 322 come from two playwright commits that added generated or ported code.
 - One of aiofiles' 4 false alarms is left on the first 400: the old definition was also
   reformatted, so its lines of code changed.
+
+**After the fourth fix**, a function in a file that git detects as renamed is compared with the one
+in the old file. The flaw was found on the second 400 commits, so check 3 was run on a third 400,
+again the next 20 of each project. No report there is in a renamed file, so 30 older commits were
+added, all that rename a production file: up to 20 per project, older than the first 60.
+
+| Commits | Commits with a report, after | False alarms before the fix | After it |
+|---|---|---|---|
+| The first 400 | 41 | 3 of 60, 5.0% | 3 of 60, 5.0% |
+| The second 400 | 39 | 192 of 513, 37.4% | 4 of 322, 1.2% |
+| The third 400, not used before | 40 | 4 of 102, 3.9% | 4 of 102, 3.9% |
+| 30 that rename files, not used before | 10 | 39 of 54, 72.2% | 8 of 21, 38.1% |
+
+- **On the third 400 check 3 holds**, with or without the fix.
+- The 30 commits were picked for their renames, so their share says nothing about commits in
+  general. All 8 false alarms left are functions moved into another file, as when a file is split.
+  `rate_changes` still counts those as new.
+- A file moved without telling git (`mv`, not yet added) is not detected as renamed either.
+- For both, `removed_units` lists the old function, and the review skill tells Claude to compare
+  the two before reporting a problem. How well Claude does that was not checked.
 
 ### What can be said
 
@@ -152,8 +172,9 @@ project, just older than the first 20.
   out, which was settled after the result. Claude alone almost never states complexity or parameter
   counts.
 - **Can:** its change reports are infrequent, about one commit in ten.
-- **Cannot:** that those reports are rarely false alarms. That held on the first 400 commits and
-  failed on the next 400, because of renamed files.
+- **Can:** on ordinary commits, few of those reports are false alarms: 4 of 102 on commits not used
+  to find or fix a flaw.
+- **Cannot:** the same for commits that move functions between files.
 - **Cannot:** that Claude alone gets lengths wrong, or anything the plan already ruled out.
 
 ### Reproduce
@@ -164,6 +185,7 @@ From `backend/`, with each project cloned at its pinned commit and about 400 com
 uv run python ../scripts/check_measure_repeatability.py <projects...>                   # check 1, 1 minute
 uv run python ../scripts/compare_measures_with_other_tools.py <output.json> <projects...>  # check 2, 1 minute
 uv run python ../scripts/replay_commit_changes.py <output.json> <projects...>           # check 3, 30 seconds
-uv run python ../scripts/replay_commit_changes.py <output.json> <projects...> --skip-newest-commits 20  # the next 400
+uv run python ../scripts/replay_commit_changes.py <output.json> <projects...> --skip-newest-commits 20  # the second 400; 40 for the third
+uv run python ../scripts/replay_commit_changes.py <output.json> <projects...> --skip-newest-commits 60 --only-renaming-commits  # the 30
 uv run python ../scripts/compare_stated_function_lengths.py <settings.json>             # check 4
 ```

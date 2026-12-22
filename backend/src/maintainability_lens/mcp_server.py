@@ -10,6 +10,7 @@ from maintainability_lens.measures import (
     ProjectMeasureCache,
     find_changed_python_files,
     find_fork_commit,
+    find_renamed_python_files,
     measure_commit,
     measure_working_tree,
     scope_to_file,
@@ -136,9 +137,11 @@ def profile_target(target: str, file: RequiredFileArgument) -> FileProfile:
         "repository, as it is now (uncommitted and untracked files included, files git "
         "ignores left out) with how it was at `base`. Returns each Characteristic's and System "
         "property's Rating before and after, the duplicated percentage before and after, the "
-        "changed Python files, every production function whose risk band for unit size, unit "
+        "changed Python files, those git detects as renamed (their functions are compared with "
+        "those of the old file), every production function whose risk band for unit size, unit "
         "complexity or unit interfacing got worse or better (with both values and bands), the "
-        "functions outside the low band at `base` that are gone (removed, renamed or moved), "
+        "functions outside the low band at `base` that are gone (removed, renamed or moved to "
+        "another file), "
         "and the files whose fan-in moved to a worse band. Test code is left out."
     ),
 )
@@ -148,10 +151,16 @@ def rate_changes_target(target: str, base: BaseArgument = "HEAD") -> RatingChang
         current_measures = working_tree_cache.measure(project)
         base_commit = find_fork_commit(project, base)
         changed_files = find_changed_python_files(project, base_commit)
+        renamed_files = find_renamed_python_files(project, base_commit)
         base_measures = measure_commit_once(project.resolve(), base_commit)
     except ValueError as error:
         raise ToolError(str(error)) from error
-    change_scope = ChangeScope(base=base, base_commit=base_commit, changed_files=changed_files)
+    change_scope = ChangeScope(
+        base=base,
+        base_commit=base_commit,
+        changed_files=changed_files,
+        renamed_files=renamed_files,
+    )
     return compare_ratings(base_measures, current_measures, change_scope)
 
 

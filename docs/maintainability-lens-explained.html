@@ -603,7 +603,7 @@ def process_order(order):
       context. No Rating of its own: one file has too few functions to rate.</td><td>evaluate skill (one file)</td></tr>
     <tr><td><code>rate_changes</code></td><td><code>target</code>, <code>base</code> (default <code>HEAD</code>)</td>
       <td>Ratings before and after; duplicated % before and after; changed Python files;
-      <code>worsened_units</code> and <code>improved_units</code> (functions whose band moved);
+      <code>renamed_files</code>; <code>worsened_units</code> and <code>improved_units</code> (functions whose band moved);
       <code>removed_units</code> (gone, renamed or moved); <code>worsened_fan_in_files</code>.</td><td>review skill</td></tr>
     <tr><td><code>measure_project</code></td><td><code>target</code>, <code>function_limit</code>=20, <code>file</code>?</td>
       <td>Every Measure of the <i>n</i> functions with the highest cyclomatic complexity, the
@@ -653,7 +653,8 @@ def process_order(order):
     <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>Compare</b><span>Ratings, bands per function, fan-in bands, removed functions</span></div>
   </div>
   <p>Both sides hold the same kind of file list, so a file that exists only in your venv or
-  is git-ignored doesn't show up as "new code".</p>
+  is git-ignored doesn't show up as "new code". Functions in a file git detects as renamed are
+  compared with those of the old file.</p>
 
   <h3>The review skill then…</h3>
   <ul>

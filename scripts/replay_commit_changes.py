@@ -4,9 +4,10 @@ import json
 import subprocess
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 from pathlib import Path
 
-from maintainability_lens.measures import is_test_file, measure_source
+from maintainability_lens.measures import find_renamed_python_files, is_test_file, measure_source
 from maintainability_lens.ratings import compare_ratings
 from maintainability_lens.schemas import ChangeScope, ProjectMeasures, RatingChanges, RiskBand
 
@@ -29,15 +30,28 @@ def list_changed_production_files(project: Path, commit: str) -> list[str]:
     return [file for file in changed if file.endswith(".py") and not is_test_file(file)]
 
 
-def find_commits(project: Path, skipped_count: int) -> list[Commit]:
+def renames_production_file(project: Path, commit: str) -> bool:
+    return any(
+        not is_test_file(renamed.base_file) and not is_test_file(renamed.file)
+        for renamed in find_renamed_python_files(project, f"{commit}^..{commit}")
+    )
+
+
+def find_commits(project: Path, skipped_count: int, is_only_renaming_commits: bool) -> list[Commit]:
     commits: list[Commit] = []
+    passed_count = 0
     for line in run_git(project, "rev-list", "--no-merges", "--parents", "HEAD").splitlines():
         commit, *parents = line.split()
-        if parents and list_changed_production_files(project, commit):
+        if not parents or not list_changed_production_files(project, commit):
+            continue
+        passed_count += 1
+        if passed_count <= skipped_count:
+            continue
+        if not is_only_renaming_commits or renames_production_file(project, commit):
             commits.append((project, commit))
-        if len(commits) == skipped_count + COMMITS_PER_PROJECT:
+        if len(commits) == COMMITS_PER_PROJECT:
             break
-    return commits[skipped_count:]
+    return commits
 
 
 def read_file_at(project: Path, commit: str, file: str) -> str:
@@ -97,7 +111,12 @@ def replay_commit(commit_place: Commit) -> dict[str, object]:
     changes = compare_ratings(
         measure_files_at(project, base_commit, changed_files),
         measure_files_at(project, commit, changed_files),
-        ChangeScope(base="parent", base_commit=base_commit, changed_files=changed_files),
+        ChangeScope(
+            base="parent",
+            base_commit=base_commit,
+            changed_files=changed_files,
+            renamed_files=find_renamed_python_files(project, f"{base_commit}..{commit}"),
+        ),
     )
     reported = [unit for unit in changes.worsened_units if unit.band in REPORTED_BANDS]
     unchanged = find_unchanged_functions(project, commit, changes) if reported else set()
@@ -126,11 +145,16 @@ def main() -> None:
     parser.add_argument("output_file", type=Path)
     parser.add_argument("projects", type=Path, nargs="+")
     parser.add_argument("--skip-newest-commits", type=int, default=0)
+    parser.add_argument("--only-renaming-commits", action="store_true")
     arguments = parser.parse_args()
     projects = [folder.resolve() for folder in arguments.projects]
-    skipped_counts = [arguments.skip_newest_commits] * len(projects)
     with ProcessPoolExecutor(WORKER_COUNT) as executor:
-        found_commits = executor.map(find_commits, projects, skipped_counts)
+        found_commits = executor.map(
+            find_commits,
+            projects,
+            repeat(arguments.skip_newest_commits),
+            repeat(arguments.only_renaming_commits),
+        )
         commits = [commit for found in found_commits for commit in found]
         replays = list(executor.map(replay_commit, commits, chunksize=5))
     arguments.output_file.write_text(json.dumps(replays, indent=1))
