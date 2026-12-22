@@ -59,20 +59,21 @@ second set, so the claim is narrowed to where a difference was seen.
 - The module state Measure counts what these patches plant. The study tests whether serving
   that Measure changes Claude's Verdicts, not how often such defects occur in real code.
 
-### Open decisions
+### Decisions, settled by the user on 2026-12-22: both recommended options
 
 1. **More mutable module state defects.** The set in PR #104 has 7, and 2 hard-wired
    dependencies. The sign-flip test cannot reach p < 0.05 with fewer than 6 originals that
    differ, all in the plugin's favour. If the plugin catches 75% of module state, as in the
    pilot, and no hard-wired dependency, 7 defects reach 6 only 44% of the time.
-   Recommended: plant one in each of the 14 kept originals that have no Planted defect and that
+   Decided: plant one in each of the 14 kept originals that have no Planted defect and that
    the blind writers' tables, filled before any patch, say can take it: L05, L29, L35, L45,
    L64, L65, L70, L76, L79, L81, L83, L88, L89 and L91. All 14 are used, so nothing is picked.
    With 21, the chance is above 99% at 75% caught, and 99% at 50%. The patches are written
-   blind, checked and reviewed like the others.
-2. **The Runs.** Recommended: every file, so that losses on the other kinds stay visible. Two
-   Approaches, 3 Runs each: 906 Runs on the set as it is, 990 with the 14. Running only what is
-   judged (the 85 originals and the claim's 23 Planted defects) would take 648.
+   blind, checked and reviewed like the others. A patch that proves impossible is left out and
+   not replaced.
+2. **The Runs.** Decided: every file, so that losses on the other kinds stay visible. Two
+   Approaches, 3 Runs each, on the 85 originals, the 74 Planted defects if all 14 fit, and the 6
+   Benign controls: up to 990 Runs. Running only what is judged would have taken 648.
 
 ## Why
 
