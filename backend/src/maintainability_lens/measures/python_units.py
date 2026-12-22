@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
+OVERLOAD_DECORATOR = "overload"
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,8 @@ def walk_units(
 ) -> Iterator[PythonUnit]:
     for statement in statements:
         if isinstance(statement, FunctionNode):
+            if is_overload_stub(statement):
+                continue
             qualified_name = prefix + statement.name
             yield to_unit(statement, qualified_name, is_class_body, enclosing_functions)
             yield from walk_units(
@@ -61,6 +64,16 @@ def nested_statements(statement: ast.stmt) -> list[ast.stmt]:
 def has_decorator(node: FunctionNode, decorator_name: str) -> bool:
     return any(
         isinstance(decorator, ast.Name) and decorator.id == decorator_name
+        for decorator in node.decorator_list
+    )
+
+
+# Why: typing.overload is never called with arguments, unlike decorators of the same name that
+# register real code, such as numba's.
+def is_overload_stub(node: FunctionNode) -> bool:
+    return any(
+        (isinstance(decorator, ast.Name) and decorator.id == OVERLOAD_DECORATOR)
+        or (isinstance(decorator, ast.Attribute) and decorator.attr == OVERLOAD_DECORATOR)
         for decorator in node.decorator_list
     )
 

@@ -245,6 +245,50 @@ def test_functions_defined_inside_if_and_try_blocks_are_measured(tmp_path: Path)
     } == {("home", 3), ("home", 6), ("loads", 11)}
 
 
+OVERLOADED_FUNCTIONS = (
+    "import typing as t\n"
+    "from typing import overload\n"
+    "\n"
+    "@overload\n"
+    "def parse(text: str, a: int, b: int, c: int, d: int) -> str: ...\n"
+    "@overload\n"
+    "def parse(text: bytes, a: int, b: int, c: int, d: int) -> bytes: ...\n"
+    "def parse(text, *options):\n"
+    "    return text\n"
+    "\n"
+    "class Reader:\n"
+    "    @t.overload\n"
+    "    async def read(self, size: int) -> str: ...\n"
+    "    async def read(self, size=None):\n"
+    "        return size\n"
+)
+
+
+def test_overload_stubs_are_not_measured_as_functions(tmp_path: Path) -> None:
+    write_module(tmp_path, "parser.py", OVERLOADED_FUNCTIONS)
+
+    assert {
+        (measure.function, measure.line_start)
+        for measure in measure_project(tmp_path).measures
+        if measure.function is not None
+    } == {("parse", 8), ("Reader.read", 14)}
+
+
+OVERLOAD_DECORATOR_OF_ANOTHER_LIBRARY = (
+    "from numba.extending import overload\n"
+    "\n"
+    "@overload(len)\n"
+    "def length_of(value):\n"
+    "    return lambda value: 1\n"
+)
+
+
+def test_a_function_registered_by_an_overload_call_is_measured(tmp_path: Path) -> None:
+    write_module(tmp_path, "kernels.py", OVERLOAD_DECORATOR_OF_ANOTHER_LIBRARY)
+
+    assert measure_values(tmp_path, MeasureName.PARAMETER_COUNT) == {"length_of": 1}
+
+
 PARAMETER_SHAPES = (
     "class Cart:\n"
     "    def add(self, item, qty=1):\n"
