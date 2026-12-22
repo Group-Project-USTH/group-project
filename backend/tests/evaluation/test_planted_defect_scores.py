@@ -5,6 +5,7 @@ import pytest
 from maintainability_lens.evaluation import (
     Approach,
     ComparisonOutcome,
+    JudgedRows,
     PlantedDefect,
     PlantedDefectKind,
     PlantedDefectRuns,
@@ -92,7 +93,7 @@ def score(
     without_plugin: PlantedDefectRuns,
     planted_defects: list[PlantedDefect] = PLANTED_DEFECTS,
     repetitions: RunRepetitions = FIRST_AND_FRESH_SET_REPETITIONS,
-    has_targeted_kinds_and_guard: bool = False,
+    judged_rows: JudgedRows = JudgedRows.EARLIER_STUDIES,
 ) -> dict:
     rows = score_planted_defects(
         planted_defects,
@@ -100,7 +101,7 @@ def score(
         without_plugin,
         resamples=1000,
         repetitions=repetitions,
-        has_targeted_kinds_and_guard=has_targeted_kinds_and_guard,
+        judged_rows=judged_rows,
     )
     return {row.name: row for row in rows}
 
@@ -309,7 +310,7 @@ def test_the_targeted_kinds_row_counts_the_kinds_a_measure_covers_and_no_other()
         runs_failing_every_characteristic_on(long_functions_and_hard_wired_dependencies),
         runs_failing_every_characteristic_on(set()),
         TARGETED_AND_NOT,
-        has_targeted_kinds_and_guard=True,
+        judged_rows=JudgedRows.TARGETED_KINDS_AND_GUARD,
     )
 
     assert (rows[TARGETED].compared, rows[TARGETED].against) == (1, 0)
@@ -321,7 +322,9 @@ def test_the_targeted_kinds_row_counts_the_kinds_a_measure_covers_and_no_other()
 
 def test_the_targeted_row_joins_the_holm_family_of_the_secondary_rows() -> None:
     earlier = score(runs(["fail"] * 5), runs(["pass"] * 5))
-    with_targeted = score(runs(["fail"] * 5), runs(["pass"] * 5), has_targeted_kinds_and_guard=True)
+    with_targeted = score(
+        runs(["fail"] * 5), runs(["pass"] * 5), judged_rows=JudgedRows.TARGETED_KINDS_AND_GUARD
+    )
 
     p_value = earlier[POINTING].p_value
     assert p_value is not None and p_value < 0.25
@@ -337,7 +340,7 @@ def test_without_the_flag_the_rows_are_the_earlier_studies_rows_unchanged() -> N
     with_new_rows = score(
         runs(["fail"] * 5, some_fails_on_the_originals),
         runs(["pass"] * 5),
-        has_targeted_kinds_and_guard=True,
+        judged_rows=JudgedRows.TARGETED_KINDS_AND_GUARD,
     )
 
     new_names = (TARGETED, GOOD_WITHOUT_PLUGIN, GUARD)
@@ -359,7 +362,7 @@ def test_the_guard_holds_when_the_pass_share_on_the_originals_is_8_pt_lower() ->
     rows = score(
         runs(["fail"] * 5, two_fails_in_25_verdicts),
         runs(["pass"] * 5),
-        has_targeted_kinds_and_guard=True,
+        judged_rows=JudgedRows.TARGETED_KINDS_AND_GUARD,
     )
 
     guard = rows[GUARD]
@@ -375,7 +378,7 @@ def test_the_guard_does_not_hold_when_the_pass_share_on_the_originals_is_12_pt_l
     rows = score(
         runs(["fail"] * 5, three_fails_in_25_verdicts),
         runs(["pass"] * 5),
-        has_targeted_kinds_and_guard=True,
+        judged_rows=JudgedRows.TARGETED_KINDS_AND_GUARD,
     )
 
     guard = rows[GUARD]
@@ -409,7 +412,7 @@ def test_the_kinds_claude_code_was_good_at_are_reported_but_not_judged() -> None
         runs_failing_every_characteristic_on(meaningless_names_and_two_hubs, GOOD_AND_NOT),
         runs_failing_every_characteristic_on(set(), GOOD_AND_NOT),
         GOOD_AND_NOT,
-        has_targeted_kinds_and_guard=True,
+        judged_rows=JudgedRows.TARGETED_KINDS_AND_GUARD,
     )
 
     good = rows[GOOD_WITHOUT_PLUGIN]
@@ -419,3 +422,67 @@ def test_the_kinds_claude_code_was_good_at_are_reported_but_not_judged() -> None
     assert good.outcome is ComparisonOutcome.NOT_JUDGED
     assert rows[TARGETED].compared == 0.25
     assert rows[DETECTION].compared == 0.5
+
+
+STATE_AND_DEPENDENCY = (
+    "detection, module state and hard-wired dependency kinds: fail share on the primary "
+    "Characteristic, planted minus baseline"
+)
+STATE_DEPENDENCY_AND_BRANCHING = [
+    PlantedDefect(
+        planted_id=f"P{number:02d}",
+        file_id=f"F{number:02d}",
+        kind=kind,
+        patch=Path(f"P{number:02d}.patch"),
+        planted_lines=[PlantedLines(file="app.py", line_start=10, line_end=50)],
+    )
+    for number, kind in enumerate(
+        [PlantedDefectKind.MUTABLE_MODULE_STATE] * 6
+        + [PlantedDefectKind.HARD_WIRED_DEPENDENCY] * 2
+        + [PlantedDefectKind.TANGLED_BRANCHING] * 4,
+        start=1,
+    )
+]
+
+
+def score_the_state_and_dependency_claim(failing_planted_ids: set[str]) -> dict:
+    return score(
+        runs_failing_every_characteristic_on(failing_planted_ids, STATE_DEPENDENCY_AND_BRANCHING),
+        runs_failing_every_characteristic_on(set(), STATE_DEPENDENCY_AND_BRANCHING),
+        STATE_DEPENDENCY_AND_BRANCHING,
+        judged_rows=JudgedRows.STATE_AND_DEPENDENCY_CLAIM,
+    )
+
+
+def test_the_narrow_claim_leaves_out_the_other_testability_kind() -> None:
+    module_state_kinds = {f"P{number:02d}" for number in range(1, 7)}
+
+    rows = score_the_state_and_dependency_claim(module_state_kinds)
+
+    assert (rows[STATE_AND_DEPENDENCY].compared, rows[STATE_AND_DEPENDENCY].against) == (0.75, 0)
+    assert rows[DETECTION].compared == 0.5
+
+
+def test_the_narrow_claim_judges_only_its_own_row_and_the_guard() -> None:
+    every_planted_id = {f"P{number:02d}" for number in range(1, 13)}
+
+    rows = score_the_state_and_dependency_claim(every_planted_id)
+
+    judged = {name for name, row in rows.items() if row.outcome is not ComparisonOutcome.NOT_JUDGED}
+    assert judged == {STATE_AND_DEPENDENCY, GUARD}
+    primary = rows[STATE_AND_DEPENDENCY]
+    assert primary.outcome is ComparisonOutcome.COMPARED_BETTER
+    assert primary.adjusted_p_value == primary.p_value
+    assert {DETECTION, POINTING, TARGETED, GOOD_WITHOUT_PLUGIN} <= set(rows)
+    assert rows[DETECTION].adjusted_p_value is None
+
+
+def test_the_narrow_claim_needs_a_difference_on_at_least_six_originals() -> None:
+    five_of_eight = {f"P{number:02d}" for number in range(1, 6)}
+    six_of_eight = five_of_eight | {"P06"}
+
+    on_five = score_the_state_and_dependency_claim(five_of_eight)[STATE_AND_DEPENDENCY]
+    on_six = score_the_state_and_dependency_claim(six_of_eight)[STATE_AND_DEPENDENCY]
+
+    assert on_five.outcome is ComparisonOutcome.NO_DIFFERENCE
+    assert on_six.outcome is ComparisonOutcome.COMPARED_BETTER

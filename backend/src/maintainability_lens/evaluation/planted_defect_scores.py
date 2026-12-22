@@ -17,8 +17,11 @@ from maintainability_lens.evaluation.planted_defect_rows import (
     GOOD_WITHOUT_PLUGIN_KINDS,
     MEASURED,
     NOT_MEASURED,
+    STATE_AND_DEPENDENCY,
+    STATE_AND_DEPENDENCY_KINDS,
     TARGETED,
     TARGETED_KINDS,
+    JudgedRows,
     list_original_rows,
     list_planted_rows,
 )
@@ -52,6 +55,9 @@ def scopes_of(planted_defect: PlantedDefect) -> list[str]:
         return [BENIGN, f"kind {planted_defect.kind}"]
     group = NOT_MEASURED if planted_defect.spec.measured_as is None else MEASURED
     targeted = [TARGETED] if planted_defect.kind in TARGETED_KINDS else []
+    state_and_dependency = (
+        [STATE_AND_DEPENDENCY] if planted_defect.kind in STATE_AND_DEPENDENCY_KINDS else []
+    )
     good_without_plugin = (
         [GOOD_WITHOUT_PLUGIN] if planted_defect.kind in GOOD_WITHOUT_PLUGIN_KINDS else []
     )
@@ -59,6 +65,7 @@ def scopes_of(planted_defect: PlantedDefect) -> list[str]:
         ALL,
         group,
         *targeted,
+        *state_and_dependency,
         *good_without_plugin,
         f"characteristic {planted_defect.spec.primary}",
         f"kind {planted_defect.kind}",
@@ -177,19 +184,19 @@ def score_planted_defects(
     against: PlantedDefectRuns,
     resamples: int = RESAMPLES,
     repetitions: RunRepetitions = RunRepetitions(),
-    has_targeted_kinds_and_guard: bool = False,
+    judged_rows: JudgedRows = JudgedRows.EARLIER_STUDIES,
 ) -> list[ComparedRow]:
     original_ids = sorted({entry.file_id for entry in compared.originals + against.originals})
     return [
         *compare_counts(
-            list_planted_rows(has_targeted_kinds_and_guard),
+            list_planted_rows(judged_rows),
             count_originals(planted_defects, compared, repetitions),
             count_originals(planted_defects, against, repetitions),
             resamples,
             DecisionRule.SIGN_FLIP_HOLM,
         ),
         *compare_counts(
-            list_original_rows(has_targeted_kinds_and_guard),
+            list_original_rows(judged_rows),
             count_verdicts_per_original(original_ids, compared),
             count_verdicts_per_original(original_ids, against),
             resamples,

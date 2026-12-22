@@ -38,6 +38,7 @@ from maintainability_lens.evaluation.paired_comparison import (
     DecisionRule,
 )
 from maintainability_lens.evaluation.planted_defect_checks import check_planted_defect
+from maintainability_lens.evaluation.planted_defect_rows import JudgedRows
 from maintainability_lens.evaluation.planted_defect_scores import (
     PlantedDefectRuns,
     RunRepetitions,
@@ -87,6 +88,7 @@ __all__ = [
     "EvaluationScores",
     "FileFindings",
     "FramingFlips",
+    "JudgedRows",
     "PatchError",
     "PlantedDefect",
     "PlantedDefectKind",
