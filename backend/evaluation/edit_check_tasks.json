@@ -1,0 +1,29 @@
+[
+  {
+    "task": "asgiref",
+    "repository_url": "https://github.com/django/asgiref",
+    "commit": "a50968a52",
+    "packages": ["pytest==8.4.2", "pytest-asyncio==1.2.0"],
+    "test_files": ["tests/test_wsgi.py"],
+    "suite_command": "python -m pytest",
+    "request": "`asgiref.wsgi.WsgiToAsgi` joins repeated request headers one at a time, so a request that repeats one header very many times is slow to handle. Make the joining efficient, and add an optional `duplicate_header_limit` argument to `WsgiToAsgi`, 100 by default. A request that repeats one header more often than that gets a 400 response with the content type `text/plain` and the body `Bad Request: Too many duplicate headers`, and the WSGI application is not called. `None` turns the limit off."
+  },
+  {
+    "task": "sqlparse",
+    "repository_url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "5ca50a2ee",
+    "packages": ["pytest==8.4.2"],
+    "test_files": ["tests/test_split.py"],
+    "suite_command": "python -m pytest",
+    "request": "`sqlparse.split` takes `BEGIN TRANSACTION;` for the start of a block, so it returns the whole transaction as one statement. Make it treat `BEGIN` followed by `TRANSACTION`, `WORK`, `TRAN`, `DISTRIBUTED`, `DEFERRED`, `IMMEDIATE` or `EXCLUSIVE` as a statement of its own, also when there is a line break between the two words. `BEGIN ... END` blocks must still be kept whole."
+  },
+  {
+    "task": "tornado",
+    "repository_url": "https://github.com/tornadoweb/tornado",
+    "commit": "d9c7bd20b",
+    "packages": ["pytest==8.4.2"],
+    "test_files": ["tornado/test/http1connection_test.py"],
+    "suite_command": "python -m tornado.test",
+    "request": "A server must not send `Content-Length` or `Transfer-Encoding` in a 1xx or 204 response (RFC 9110, sections 8.6 and 6.1). When `HTTP1Connection.write_headers` is given such a response, remove a `Content-Length` of zero, and treat any other `Content-Length` and any `Transfer-Encoding` as an error, so that the response is replaced with a 500 like other invalid responses."
+  }
+]
