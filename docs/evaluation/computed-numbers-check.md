@@ -1,6 +1,8 @@
 # What the plugin adds: a check of its computed numbers
 
-Written on 2026-12-22, before any check below was run. No check uses Claude.
+Planned on 2026-12-22, before any check below was run, and run the same day. No check uses
+Claude. The results are [at the end](#results-2026-12-22); everything above them is the plan as
+it was fixed.
 
 ## Why
 
@@ -61,3 +63,73 @@ one report, and the reports per commit.
    studies and this check found, including what did not hold.
 2. A possible next step, with its own plan and go-ahead because it uses Claude: whether the edit
    check leaves fewer high-risk functions after coding tasks, with all tests still passing.
+
+## Results, 2026-12-22
+
+| | Check | Result | Outcome |
+|---|---|---|---|
+| 1 | Repeatable | identical output for 20 of 20 projects | holds |
+| 2 | Right: cyclomatic complexity, against radon 6.0.1 | 140 of 145 high or very high on both sides, 96.6% | holds |
+| 2 | Right: parameters, against ruff | 779 of 784, 99.4% | holds |
+| 2 | Right: lines of code, against the tokenizer | 837 of 2,005, 41.7% | **fails as written** |
+| 3 | Not noisy | 6 false alarms in 61 reported functions, 9.8% | holds, barely |
+| 4 | Lengths Claude states, without the plugin | 89 lengths, median error 1.2%, all within 10% | not judged |
+| 4 | Lengths Claude states, with the plugin | 415 lengths, all exactly the Measure | not judged |
+
+Everything below was worked out after the results were seen.
+
+**Check 2, lines of code.** Our Measure leaves out docstrings and the plan did not say so, so the
+tokenizer count included them. Without docstrings the two agree on 837 of 915, 91.5%, which would
+hold. All 78 left are functions with a function inside: we count the inner function's body only
+for the inner function. The per-function rule was not written down; `backend/README.md` now has it.
+
+**Check 2, exactly equal values.**
+
+| | Functions compared | Equal | Why the rest differ |
+|---|---|---|---|
+| Complexity | 18,795 | 96.1% | in 526 of 727, radon's extra count is exactly the number of `assert`s |
+| Parameters | 18,774 | 96.6% | all 638 are `@overload` stubs, which ruff skips |
+| Lines of code, without docstrings | 18,867 | 95.8% | 767 of 784 have a function inside |
+
+**Check 3.** 41 of the 400 commits (10.3%) had a report, with 1 to 8 functions each.
+
+- With 61 functions the share is uncertain, and the outcome hangs on one of them. babel's
+  `_tokenize` was renamed with small edits, so the rule for "unchanged" does not catch it. Counting
+  it gives 7 of 61, 11.5%, over the limit.
+- One of the 6 false alarms was only reformatted: it went from 30 to 32 lines with the same syntax
+  tree. The other 5 were moved or renamed.
+- Of the rest, 39 functions grew into a worse band and 16, `_tokenize` among them, were new. Some
+  crossed a limit by a line or two, such as 30 to 31 lines. Whether a reviewer would want those
+  reports was not checked.
+
+**Check 4 does not favour the plugin.** Claude alone states lengths less often (89 against 415, in
+391 Runs each), but when it does, they are right. The plugin's numbers are not a correction of
+wrong ones.
+
+**Two flaws found in our code**, each for its own PR:
+
+- A `tests.py` at a project's root counts as production code (jsonpatch).
+- `@overload` stubs count as functions, though they are only type signatures. 5 of the 638 are in
+  the high band for unit interfacing.
+
+Fixing either can move the calibrated Rating limits, so the calibration has to be run again.
+
+### What can be said
+
+- **Can:** the plugin gives Claude numbers that come out the same every time, and whose complexity
+  and parameter counts other tools confirm. Lines of code are confirmed only with docstrings left
+  out, which was settled after the result. Claude alone almost never states complexity or parameter
+  counts.
+- **Can, weakly:** its change reports are infrequent and about one in ten is a false alarm.
+- **Cannot:** that Claude alone gets lengths wrong, or anything the plan already ruled out.
+
+### Reproduce
+
+From `backend/`, with each project cloned at its pinned commit and about 400 commits of history:
+
+```bash
+uv run python ../scripts/check_measure_repeatability.py <projects...>                   # check 1, 1 minute
+uv run python ../scripts/compare_measures_with_other_tools.py <output.json> <projects...>  # check 2, 1 minute
+uv run python ../scripts/replay_commit_changes.py <output.json> <projects...>           # check 3, 12 minutes
+uv run python ../scripts/compare_stated_function_lengths.py <settings.json>             # check 4
+```

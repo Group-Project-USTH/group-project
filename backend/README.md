@@ -36,8 +36,9 @@ It prints the project's Measures as JSON, plus any `unparsed_files`. It needs no
 
 - **Per function** (with its file, line range and qualified name such as `Cart.add` or
   `outer.inner`): cyclomatic complexity (lizard's definition), cognitive complexity
-  (complexipy), lines of code, and parameter count without `self`/`cls`. The units come from
-  Python's `ast`, so both tools' numbers land on the same unit.
+  (complexipy), lines of code, and parameter count without `self`/`cls`. Lines of code skip
+  docstrings, comments, blank lines and the bodies of nested functions, which are units of their
+  own. The units come from Python's `ast`, so both tools' numbers land on the same unit.
 - **Per file** (`function` is `null`, lines 1 to the last): lines of code, skipping
   docstrings, comments and blank lines; and duplicated lines, the lines in any block of 6 or
   more lines that appears again anywhere in the project, ignoring indentation (SIG's
