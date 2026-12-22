@@ -47,8 +47,9 @@ It prints the project's Measures as JSON, plus any `unparsed_files`. It needs no
   the way Python does: a file's name is the chain of package folders (with `__init__.py`)
   above it plus its stem, so src layouts, scripts and a target that is itself a package
   all work.
-- **Every Measure** has `is_test_code`: true for `test_*.py`, `*_test.py`, `conftest.py` and
-  anything under a `test/` or `tests/` folder.
+- **Every Measure** has `is_test_code`: true for `test_*.py`, `*_test.py`, `conftest.py`,
+  anything under a `test/` or `tests/` folder, and a `test.py` or `tests.py` at the target's root
+  (inside a package that name can be production code, such as `jinja2/tests.py`).
 
 ## Lint, type-check, test
 
