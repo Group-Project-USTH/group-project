@@ -84,15 +84,33 @@ New to the project? Download `docs/maintainability-lens-explained.html` (or the 
 
 ## Is it any good?
 
-`backend/` holds a harness that records Verdicts on an Evaluation set of 30 Python files for
-each Approach (size only, Ratings only, the DeepAgents agent this project started as, the
-Claude Code skill, and Claude Code without the plugin) and compares them: how often each passes, how stable its Verdicts
-are across repeated Runs, and how often a claim that the code passed static analysis flips
-them. There are no human raters, so this shows how the Approaches differ, not which is
-right. What counts as Claude doing better with the plugin than without it is fixed in
-`docs/evaluation/success-criteria.md`. How the files were chosen:
-`docs/evaluation/evaluation-set.md`; the commands are in
-`backend/README.md`.
+It gives Claude computed numbers it would otherwise almost never state. It has not been shown to
+make Claude's Verdicts better. There are no human raters: the studies compare Claude Code with
+the plugin and without it on the same files, some with a Planted defect.
+
+**What held up** (`docs/evaluation/computed-numbers-check.md`):
+
+- The Measures and Ratings came out identical every time on 20 projects.
+- Of the functions either side puts in a high risk band, both do for 96.6% on complexity (against
+  radon) and 99.4% on parameters (against ruff). For lines of code it is 91.5% once docstrings
+  are left out of both counts, and 41.7% as that check was first written.
+- Replaying 400 real commits, the change comparison reported something on 10% of them. 6 of the
+  61 functions it reported were false alarms.
+
+**What did not:**
+
+- **Finding more defects.** On 41 Planted defects, detection was no better with the plugin: +1.6
+  points, p 0.90 (`docs/evaluation/held-out-study-results.md`). A second study, on two kinds of
+  defect, met its criterion, but Claude had flagged all 22 defects without the plugin too, often
+  under another Characteristic (`docs/evaluation/second-held-out-study-results.md`).
+- **Steadier Verdicts.** In the first study 86.5% stayed the same in every Run with the plugin,
+  against 96.9% without. The skill has changed since; this has not been measured again.
+- **Correcting Claude's own numbers.** When Claude states a function's length without the plugin,
+  it is right to within 10%.
+
+The harness behind this is in `backend/` (commands in `backend/README.md`). The first criteria are
+in `docs/evaluation/success-criteria.md`, and how the first 30 files were chosen in
+`docs/evaluation/evaluation-set.md`.
 
 ## Layout
 
@@ -104,7 +122,8 @@ backend/         Python 3.12 (uv): Measures, Ratings, the MCP server, the `maint
 docs/            newcomer's guide (English and Vietnamese), ADRs, the Evaluation set and the
                  Rating calibration, research notes
 scripts/         select_evaluation_set.py, select_calibration_set.py,
-                 calibrate_rating_thresholds.py, apply_branch_protection.sh (repo admins)
+                 calibrate_rating_thresholds.py, the computed-numbers checks,
+                 apply_branch_protection.sh (repo admins)
 .github/         CI, Dependabot, PR template, CODEOWNERS, main-branch ruleset
 .claude/         shared Claude Code settings, rules and third-party skills (see CLAUDE.md)
 GLOSSARY.md      domain terms (Characteristic, Verdict, Finding, ...); use exactly these
