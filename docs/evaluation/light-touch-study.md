@@ -4,6 +4,76 @@ Drafted on 2026-12-21, after the held-out study was scored and before any change
 is made. The decisions at the end were settled by the user on 2026-12-21, before any of it was
 built.
 
+## Amended on 2026-12-22, before any Run on the second set
+
+The user narrowed the study's claim after the pilots on H, which is development data. Nothing
+has been run on the second held-out set. Where this section and the rest of the plan
+disagree, this section holds; the rest is kept as first settled.
+
+### What the pilots found
+
+One Run on each of H's 52 originals and 44 changed copies, against the first of the held-out
+study's Runs without the plugin. The light-touch skill is the one this plan describes. The
+decide-first skill has Claude decide from the code before it calls the tools, and lets a
+Measure change a `pass` only by showing a fact Claude missed.
+
+| | Light-touch | Decide-first | Without the plugin |
+|---|---|---|---|
+| Pass share on the originals | 73.1% | 84.2% | 88.8% |
+| Guard | −15.8 pt (−21.3 to −10.5), does not hold | −4.6 pt (−8.1 to −1.3), holds | |
+| Detection overall | 34.1% | 29.3% | 31.7% |
+| Detection, targeted kinds | 50.0% | 29.2% | 20.8% |
+| Mutable module state caught | 4 of 4 | 3 of 4 | 0 of 4 |
+| Hard-wired dependency caught | 0 of 3 | 0 of 3 | 0 of 3 |
+| Pass share on the originals, testability | 84.6% | 92.3% | 100.0% |
+
+The decide-first skill holds the guard, but detects no more than Claude Code without the
+plugin except on mutable module state. Detection overall is not expected to differ on the
+second set, so the claim is narrowed to where a difference was seen.
+
+### What changes
+
+- **The skill** is the decide-first skill.
+- **Primary, judged at p < 0.05:** detection on two kinds together, **mutable module state and
+  hard-wired dependency**, the plugin against without the plugin. These are the kinds the two
+  new Measures cover. Tangled branching also has testability as its primary Characteristic and
+  is not in the claim, so the claim is not about testability as a whole.
+- **Guard, judged:** unchanged. The plugin is called better, on these two kinds, only if the
+  primary row is a difference in its favour **and** the guard holds.
+- **Reported, not judged:** every other row, including detection overall and the targeted
+  kinds. No Holm adjustment is needed, because only one row is tested.
+- **Approaches:** the plugin and without the plugin. The Measures alone are not run on the
+  second set, so the study cannot say whether the skill adds to the Measures.
+- **Scored with** `score-planted-defects --planted-repetitions 3 --baseline-repetitions 0 1 2
+  --state-and-dependency-claim`, once.
+
+### What the claim can and cannot say
+
+- It would say that the plugin helps Claude catch these two kinds, not that it makes Claude
+  better at maintainability.
+- It would not say "without extra false alarms". The guard allows a pass share up to 10 pt
+  lower, and in the pilot it was lower. The testability pass share on the originals is always
+  reported beside the claim: in the pilot the plugin failed 4 of 52 originals on testability
+  that Claude Code without the plugin passed in all 3 Runs. Nobody has labelled those files, so
+  whether the 4 are wrong is unknown.
+- The module state Measure counts what these patches plant. The study tests whether serving
+  that Measure changes Claude's Verdicts, not how often such defects occur in real code.
+
+### Open decisions
+
+1. **More mutable module state defects.** The set in PR #104 has 7, and 2 hard-wired
+   dependencies. The sign-flip test cannot reach p < 0.05 with fewer than 6 originals that
+   differ, all in the plugin's favour. If the plugin catches 75% of module state, as in the
+   pilot, and no hard-wired dependency, 7 defects reach 6 only 44% of the time.
+   Recommended: plant one in each of the 14 kept originals that have no Planted defect and that
+   the blind writers' tables, filled before any patch, say can take it: L05, L29, L35, L45,
+   L64, L65, L70, L76, L79, L81, L83, L88, L89 and L91. All 14 are used, so nothing is picked.
+   With 21, the chance is above 99% at 75% caught, and 99% at 50%. The patches are written
+   blind, checked and reviewed like the others.
+2. **The Runs.** Recommended: every file, so that losses on the other kinds stay visible. Two
+   Approaches, 3 Runs each: 906 Runs on the set as it is, 990 with the 14. Running only what is
+   judged (the 85 originals and the claim's 23 Planted defects) would take 648.
+
 ## Why
 
 The held-out study ([`held-out-study-results.md`](held-out-study-results.md)) found no

@@ -643,3 +643,13 @@ def test_score_planted_defects_adds_the_targeted_kinds_and_the_guard_only_when_a
     assert "| detection, targeted kinds: fail share on the primary Characteristic" in output
     assert "| guard: pass share on the originals" in output
     assert output.splitlines()[-1].endswith("So with the Measures alone is not shown better.")
+
+    code = cli.main([*arguments, "--state-and-dependency-claim"])
+    narrow_claim = capsys.readouterr().out.splitlines()[-1]
+
+    assert code == 0
+    assert narrow_claim.startswith(
+        "Claim, on the module state and hard-wired dependency kinds only: "
+    )
+    with pytest.raises(SystemExit):
+        cli.main([*arguments, "--state-and-dependency-claim", "--targeted-kinds-and-guard"])

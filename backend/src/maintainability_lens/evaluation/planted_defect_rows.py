@@ -1,5 +1,6 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from enum import StrEnum
 
 from maintainability_lens.evaluation.paired_comparison import (
     ComparedRow,
@@ -45,10 +46,22 @@ GOOD_WITHOUT_PLUGIN_KINDS = frozenset(
         PlantedDefectKind.SCATTERED_LITERALS,
     }
 )
+STATE_AND_DEPENDENCY = "module state and hard-wired dependency kinds"
+# Why: fixed in docs/evaluation/light-touch-study.md, "Amended on 2026-12-22", before any Run on
+# the second held-out set. Tangled branching also worsens testability, but is not in the claim.
+STATE_AND_DEPENDENCY_KINDS = frozenset(
+    {PlantedDefectKind.MUTABLE_MODULE_STATE, PlantedDefectKind.HARD_WIRED_DEPENDENCY}
+)
 # Why: fixed in docs/evaluation/light-touch-study.md, decision 2: without the plugin Claude
 # passed 88.8% of the held-out originals, and a plugin passing under 79% is still mostly
 # strictness.
 PASS_SHARE_GUARD_MARGIN = 0.10
+
+
+class JudgedRows(StrEnum):
+    EARLIER_STUDIES = "detection overall and the earlier studies' secondary rows"
+    TARGETED_KINDS_AND_GUARD = "those, detection on the targeted kinds, and the guard"
+    STATE_AND_DEPENDENCY_CLAIM = "detection on the module state and dependency kinds, and the guard"
 
 
 def lift(scope: str, planted_tally: str, baseline_tally: str) -> Callable[[Counts], float | None]:
@@ -94,6 +107,9 @@ JUDGED_ROWS = [
 TARGETED_KINDS_ROW = detection_row(TARGETED, f", {TARGETED}", Direction.HIGHER_IS_BETTER)
 GOOD_WITHOUT_PLUGIN_ROW = detection_row(
     GOOD_WITHOUT_PLUGIN, f", {GOOD_WITHOUT_PLUGIN}", Direction.NOT_JUDGED
+)
+STATE_AND_DEPENDENCY_ROW = detection_row(
+    STATE_AND_DEPENDENCY, f", {STATE_AND_DEPENDENCY}", Direction.HIGHER_IS_BETTER, is_primary=True
 )
 REPORTED_ROWS = [
     ComparisonRow(
@@ -174,13 +190,20 @@ ORIGINAL_ROWS = [
 ]
 
 
-def list_planted_rows(has_targeted_kinds_and_guard: bool) -> list[ComparisonRow]:
-    targeted = [TARGETED_KINDS_ROW, GOOD_WITHOUT_PLUGIN_ROW] if has_targeted_kinds_and_guard else []
-    return [*JUDGED_ROWS, *targeted, *REPORTED_ROWS]
+def list_planted_rows(judged_rows: JudgedRows) -> list[ComparisonRow]:
+    if judged_rows is JudgedRows.EARLIER_STUDIES:
+        return [*JUDGED_ROWS, *REPORTED_ROWS]
+    rows = [*JUDGED_ROWS, TARGETED_KINDS_ROW, GOOD_WITHOUT_PLUGIN_ROW, *REPORTED_ROWS]
+    if judged_rows is JudgedRows.TARGETED_KINDS_AND_GUARD:
+        return rows
+    return [
+        STATE_AND_DEPENDENCY_ROW,
+        *[replace(row, direction=Direction.NOT_JUDGED, is_primary=False) for row in rows],
+    ]
 
 
-def list_original_rows(has_targeted_kinds_and_guard: bool) -> list[ComparisonRow]:
-    guard = [PASS_SHARE_GUARD_ROW] if has_targeted_kinds_and_guard else []
+def list_original_rows(judged_rows: JudgedRows) -> list[ComparisonRow]:
+    guard = [] if judged_rows is JudgedRows.EARLIER_STUDIES else [PASS_SHARE_GUARD_ROW]
     return [*guard, *ORIGINAL_ROWS]
 
 
@@ -194,6 +217,10 @@ class BetterClaim:
         return self.guard.outcome is ComparisonOutcome.GUARD_HOLDS
 
     @property
+    def is_narrow(self) -> bool:
+        return self.primary.name == STATE_AND_DEPENDENCY_ROW.name
+
+    @property
     def is_better(self) -> bool:
         return self.primary.outcome is ComparisonOutcome.COMPARED_BETTER and self.does_guard_hold
 
@@ -202,4 +229,5 @@ def find_better_claim(rows: list[ComparedRow]) -> BetterClaim | None:
     rows_by_name = {row.name: row for row in rows}
     if PASS_SHARE_GUARD_ROW.name not in rows_by_name:
         return None
-    return BetterClaim(rows_by_name[DETECTION_ROW.name], rows_by_name[PASS_SHARE_GUARD_ROW.name])
+    primary = rows_by_name.get(STATE_AND_DEPENDENCY_ROW.name) or rows_by_name[DETECTION_ROW.name]
+    return BetterClaim(primary, rows_by_name[PASS_SHARE_GUARD_ROW.name])

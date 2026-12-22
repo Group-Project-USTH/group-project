@@ -14,6 +14,7 @@ from maintainability_lens.evaluation import (
     ApproachRuns,
     ClaudeCodeOptions,
     EvaluationFile,
+    JudgedRows,
     PatchError,
     PlantedDefectRuns,
     RunRepetitions,
@@ -217,13 +218,26 @@ def _parser() -> argparse.ArgumentParser:
         default=list(RunRepetitions().baseline),
         help="The repetitions of the Runs on each original that form its baseline.",
     )
-    score_planted.add_argument(
+    judged_rows = score_planted.add_mutually_exclusive_group()
+    judged_rows.add_argument(
         "--targeted-kinds-and-guard",
-        action="store_true",
+        dest="judged_rows",
+        action="store_const",
+        const=JudgedRows.TARGETED_KINDS_AND_GUARD,
+        default=JudgedRows.EARLIER_STUDIES,
         help="Also score detection on the targeted kinds, Holm-adjusted with the other "
         "secondary rows, and the pass-share guard, and report detection on the kinds Claude "
         "Code was good at without the plugin, as docs/evaluation/light-touch-study.md fixes. "
         "Leave it off to re-score the earlier studies as they were scored.",
+    )
+    judged_rows.add_argument(
+        "--state-and-dependency-claim",
+        dest="judged_rows",
+        action="store_const",
+        const=JudgedRows.STATE_AND_DEPENDENCY_CLAIM,
+        help="Judge only detection on the module state and hard-wired dependency kinds, and the "
+        "pass-share guard, as docs/evaluation/light-touch-study.md was amended on 2026-12-22. "
+        "Every other row is reported but not judged.",
     )
     score_planted.add_argument("--json-output", type=Path, help="Also write the rows as JSON.")
     compare = sub.add_parser(
@@ -453,7 +467,7 @@ def run_score_planted_defects(args: argparse.Namespace) -> int:
         repetitions=RunRepetitions(
             planted=args.planted_repetitions, baseline=tuple(args.baseline_repetitions)
         ),
-        has_targeted_kinds_and_guard=args.targeted_kinds_and_guard,
+        judged_rows=args.judged_rows,
     )
     if args.json_output is not None:
         args.json_output.write_text(
