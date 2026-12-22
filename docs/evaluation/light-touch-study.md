@@ -81,10 +81,12 @@ second set, so the claim is narrowed to where a difference was seen.
    Decided: plant one in each of the 14 kept originals that have no Planted defect and that
    the blind writers' tables, filled before any patch, say can take it: L05, L29, L35, L45,
    L64, L65, L70, L76, L79, L81, L83, L88, L89 and L91. All 14 are used, so nothing is picked.
-   The patches are written blind, checked and reviewed like the others. A patch that proves impossible is left out and
-   not replaced.
-2. **The Runs.** Decided: only what settles the claim, to save usage: up to 216 Runs, which is
-   85 originals and 23 Planted defects under two Approaches, 1 Run each. The user first chose
+   The patches are written blind, checked and reviewed like the others. A patch that proves
+   impossible is left out and not replaced. In review, before any Run, the user dropped the one
+   on L76, because it is not the defect the brief defines. That leaves 20 module state defects,
+   so the chances are slightly lower than in the last column.
+2. **The Runs.** Decided: only what settles the claim, to save usage: up to 214 Runs, which is
+   85 originals and 22 Planted defects under two Approaches, 1 Run each. The user first chose
    every file with 3 Runs each (up to 990), and changed it the same day, before any Run.
    All 85 originals are kept for the guard: on 52, one Run each gave an interval 7 pt wide.
 
