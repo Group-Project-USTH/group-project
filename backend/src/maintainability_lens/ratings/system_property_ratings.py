@@ -12,7 +12,7 @@ from maintainability_lens.schemas import (
 )
 
 HEITLAGER_2007 = "Heitlager, Kuipers and Visser 2007"
-CALIBRATION = "maintainability-lens calibration on 100 Python projects (2026-11)"
+CALIBRATION = "maintainability-lens calibration on 99 Python projects (2026-12)"
 
 BandShares = tuple[Fraction, Fraction, Fraction]
 
@@ -36,7 +36,7 @@ DUPLICATION_RATING_LIMITS: tuple[tuple[Rating, Fraction], ...] = (
 )
 # docs/evaluation/rating-calibration.md: the most LOC (%) in the moderate-or-worse,
 # high-or-worse and very high bands (cumulative) for each Rating, calibrated so that the
-# 100 projects of the Calibration set fall 5/30/30/30/5 % into ++ ... --.
+# 99 projects of the Calibration set fall 5/30/30/30/5 % into ++ ... --.
 CALIBRATED_RATING_LIMITS: dict[SystemProperty, tuple[tuple[Rating, BandShares], ...]] = {
     system_property: tuple(
         (rating, (Fraction(moderate), Fraction(high), Fraction(very_high)))
@@ -46,21 +46,21 @@ CALIBRATED_RATING_LIMITS: dict[SystemProperty, tuple[tuple[Rating, BandShares], 
     )
     for system_property, limits in {
         SystemProperty.UNIT_SIZE: (
-            ("31.1", "9.3", "0.0"),
-            ("54.8", "27.8", "9.3"),
-            ("66.4", "43.5", "21.3"),
+            ("31.4", "9.3", "0.0"),
+            ("56.1", "32.2", "10.5"),
+            ("66.6", "44.4", "21.4"),
             ("78.7", "63.2", "37.8"),
         ),
         SystemProperty.UNIT_INTERFACING: (
             ("16.4", "2.1", "0.0"),
-            ("32.1", "12.7", "6.4"),
-            ("40.9", "22.7", "11.9"),
+            ("31.7", "12.5", "6.4"),
+            ("40.9", "22.3", "11.9"),
             ("62.1", "38.5", "30.7"),
         ),
         SystemProperty.MODULE_COUPLING: (
             ("0.0", "0.0", "0.0"),
-            ("23.7", "16.5", "3.5"),
-            ("39.0", "30.3", "15.0"),
+            ("23.9", "17.3", "3.7"),
+            ("40.1", "31.5", "15.0"),
             ("62.1", "52.1", "29.7"),
         ),
     }.items()

@@ -161,19 +161,19 @@
     "duplicated_lines": 567,
     "risk_profiles": {
       "unit_size": {
-        "low": 2518,
+        "low": 2510,
         "moderate": 1755,
         "high": 1859,
         "very_high": 912
       },
       "unit_complexity": {
-        "low": 5388,
+        "low": 5380,
         "moderate": 1085,
         "high": 571,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 4228,
+        "low": 4220,
         "moderate": 1131,
         "high": 301,
         "very_high": 1384
@@ -540,19 +540,19 @@
     "duplicated_lines": 2395,
     "risk_profiles": {
       "unit_size": {
-        "low": 13831,
+        "low": 13830,
         "moderate": 7654,
         "high": 4932,
         "very_high": 3089
       },
       "unit_complexity": {
-        "low": 22697,
+        "low": 22696,
         "moderate": 3906,
         "high": 1757,
         "very_high": 1146
       },
       "unit_interfacing": {
-        "low": 20740,
+        "low": 20739,
         "moderate": 6158,
         "high": 1665,
         "very_high": 943
@@ -592,22 +592,22 @@
     "duplicated_lines": 8944,
     "risk_profiles": {
       "unit_size": {
-        "low": 4824,
+        "low": 4796,
         "moderate": 4544,
         "high": 2761,
         "very_high": 1785
       },
       "unit_complexity": {
-        "low": 10379,
+        "low": 10351,
         "moderate": 2198,
         "high": 1165,
         "very_high": 172
       },
       "unit_interfacing": {
-        "low": 8355,
+        "low": 8340,
         "moderate": 2405,
         "high": 980,
-        "very_high": 2174
+        "very_high": 2161
       },
       "module_coupling": {
         "low": 14269,
@@ -834,20 +834,20 @@
     "duplicated_lines": 3082,
     "risk_profiles": {
       "unit_size": {
-        "low": 12698,
+        "low": 12674,
         "moderate": 11606,
         "high": 7858,
         "very_high": 2794
       },
       "unit_complexity": {
-        "low": 30861,
+        "low": 30837,
         "moderate": 3418,
         "high": 677,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 28780,
-        "moderate": 3978,
+        "low": 28765,
+        "moderate": 3969,
         "high": 1602,
         "very_high": 596
       },
@@ -892,19 +892,19 @@
     "duplicated_lines": 48,
     "risk_profiles": {
       "unit_size": {
-        "low": 530,
+        "low": 514,
         "moderate": 320,
         "high": 261,
         "very_high": 61
       },
       "unit_complexity": {
-        "low": 989,
+        "low": 973,
         "moderate": 183,
         "high": 0,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 1021,
+        "low": 1005,
         "moderate": 78,
         "high": 73,
         "very_high": 0
@@ -1137,21 +1137,21 @@
     "duplicated_lines": 15129,
     "risk_profiles": {
       "unit_size": {
-        "low": 37625,
+        "low": 37609,
         "moderate": 27346,
         "high": 26914,
         "very_high": 20692
       },
       "unit_complexity": {
-        "low": 75549,
+        "low": 75533,
         "moderate": 21658,
         "high": 13784,
         "very_high": 1586
       },
       "unit_interfacing": {
-        "low": 58601,
+        "low": 58596,
         "moderate": 27034,
-        "high": 13029,
+        "high": 13018,
         "very_high": 13913
       },
       "module_coupling": {
@@ -1303,22 +1303,22 @@
     "duplicated_lines": 7256,
     "risk_profiles": {
       "unit_size": {
-        "low": 10588,
-        "moderate": 5539,
+        "low": 10575,
+        "moderate": 5522,
         "high": 3385,
         "very_high": 1594
       },
       "unit_complexity": {
-        "low": 18509,
+        "low": 18479,
         "moderate": 2264,
         "high": 333,
         "very_high": 0
       },
       "unit_interfacing": {
         "low": 14505,
-        "moderate": 3611,
+        "moderate": 3598,
         "high": 1089,
-        "very_high": 1901
+        "very_high": 1884
       },
       "module_coupling": {
         "low": 34917,
@@ -1489,20 +1489,20 @@
     "duplicated_lines": 4522,
     "risk_profiles": {
       "unit_size": {
-        "low": 3903,
+        "low": 3837,
         "moderate": 607,
         "high": 633,
         "very_high": 510
       },
       "unit_complexity": {
-        "low": 4702,
+        "low": 4636,
         "moderate": 497,
         "high": 454,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 1501,
-        "moderate": 3821,
+        "low": 1489,
+        "moderate": 3767,
         "high": 331,
         "very_high": 0
       },
@@ -1947,22 +1947,22 @@
     "duplicated_lines": 19244,
     "risk_profiles": {
       "unit_size": {
-        "low": 22828,
-        "moderate": 15055,
+        "low": 22747,
+        "moderate": 15011,
         "high": 12315,
         "very_high": 7013
       },
       "unit_complexity": {
-        "low": 44464,
+        "low": 44339,
         "moderate": 8428,
         "high": 4319,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 38305,
+        "low": 38279,
         "moderate": 10272,
         "high": 3433,
-        "very_high": 5201
+        "very_high": 5102
       },
       "module_coupling": {
         "low": 78635,
@@ -2109,19 +2109,19 @@
     "duplicated_lines": 320,
     "risk_profiles": {
       "unit_size": {
-        "low": 1106,
+        "low": 1101,
         "moderate": 1177,
         "high": 809,
         "very_high": 801
       },
       "unit_complexity": {
-        "low": 2131,
+        "low": 2126,
         "moderate": 1227,
         "high": 535,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 1668,
+        "low": 1663,
         "moderate": 825,
         "high": 352,
         "very_high": 1048
@@ -2223,29 +2223,29 @@
   },
   {
     "project": "lxml",
-    "production_lines_of_code": 9798,
+    "production_lines_of_code": 9359,
     "duplicated_lines": 188,
     "risk_profiles": {
       "unit_size": {
-        "low": 3648,
-        "moderate": 2132,
+        "low": 3513,
+        "moderate": 2009,
         "high": 1364,
-        "very_high": 670
+        "very_high": 535
       },
       "unit_complexity": {
-        "low": 5725,
+        "low": 5467,
         "moderate": 1410,
-        "high": 679,
+        "high": 544,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 4995,
-        "moderate": 1973,
-        "high": 512,
+        "low": 4724,
+        "moderate": 1860,
+        "high": 503,
         "very_high": 334
       },
       "module_coupling": {
-        "low": 8231,
+        "low": 7792,
         "moderate": 462,
         "high": 1094,
         "very_high": 11
@@ -2253,7 +2253,7 @@
     },
     "lines_of_code_per_file_fan_in": {
       "0": 4119,
-      "1": 3448,
+      "1": 3009,
       "2": 468,
       "3": 196,
       "4": 462,
@@ -2305,19 +2305,19 @@
     "duplicated_lines": 0,
     "risk_profiles": {
       "unit_size": {
-        "low": 683,
+        "low": 682,
         "moderate": 33,
         "high": 0,
         "very_high": 0
       },
       "unit_complexity": {
-        "low": 716,
+        "low": 715,
         "moderate": 0,
         "high": 0,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 692,
+        "low": 691,
         "moderate": 24,
         "high": 0,
         "very_high": 0
@@ -2342,22 +2342,22 @@
     "duplicated_lines": 17825,
     "risk_profiles": {
       "unit_size": {
-        "low": 44901,
-        "moderate": 22398,
+        "low": 44766,
+        "moderate": 22373,
         "high": 17833,
         "very_high": 19752
       },
       "unit_complexity": {
-        "low": 79712,
+        "low": 79552,
         "moderate": 13602,
         "high": 10534,
         "very_high": 1036
       },
       "unit_interfacing": {
-        "low": 59497,
-        "moderate": 21978,
+        "low": 59461,
+        "moderate": 21954,
         "high": 10195,
-        "very_high": 13214
+        "very_high": 13114
       },
       "module_coupling": {
         "low": 44351,
@@ -2646,22 +2646,22 @@
     "duplicated_lines": 98583,
     "risk_profiles": {
       "unit_size": {
-        "low": 17902,
-        "moderate": 22216,
-        "high": 22024,
-        "very_high": 17153
+        "low": 17336,
+        "moderate": 21193,
+        "high": 21022,
+        "very_high": 16163
       },
       "unit_complexity": {
-        "low": 64661,
+        "low": 61080,
         "moderate": 5798,
         "high": 5851,
         "very_high": 2985
       },
       "unit_interfacing": {
-        "low": 31806,
+        "low": 31798,
         "moderate": 6330,
-        "high": 11908,
-        "very_high": 29251
+        "high": 11888,
+        "very_high": 25698
       },
       "module_coupling": {
         "low": 133137,
@@ -2799,21 +2799,21 @@
     "duplicated_lines": 150,
     "risk_profiles": {
       "unit_size": {
-        "low": 831,
+        "low": 807,
         "moderate": 937,
         "high": 827,
         "very_high": 355
       },
       "unit_complexity": {
-        "low": 1653,
+        "low": 1629,
         "moderate": 701,
         "high": 596,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 1759,
+        "low": 1753,
         "moderate": 668,
-        "high": 239,
+        "high": 221,
         "very_high": 284
       },
       "module_coupling": {
@@ -2837,19 +2837,19 @@
     "duplicated_lines": 223,
     "risk_profiles": {
       "unit_size": {
-        "low": 3790,
+        "low": 3786,
         "moderate": 2217,
         "high": 1857,
         "very_high": 1402
       },
       "unit_complexity": {
-        "low": 6756,
+        "low": 6752,
         "moderate": 1577,
         "high": 933,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 7271,
+        "low": 7267,
         "moderate": 1557,
         "high": 198,
         "very_high": 240
@@ -3006,12 +3006,12 @@
     "risk_profiles": {
       "unit_size": {
         "low": 10138,
-        "moderate": 5391,
+        "moderate": 5343,
         "high": 4128,
-        "very_high": 1803
+        "very_high": 1720
       },
       "unit_complexity": {
-        "low": 17198,
+        "low": 17067,
         "moderate": 3299,
         "high": 963,
         "very_high": 0
@@ -3020,7 +3020,7 @@
         "low": 14584,
         "moderate": 4151,
         "high": 1288,
-        "very_high": 1437
+        "very_high": 1306
       },
       "module_coupling": {
         "low": 25105,
@@ -3426,44 +3426,6 @@
     }
   },
   {
-    "project": "defusedxml",
-    "production_lines_of_code": 1299,
-    "duplicated_lines": 186,
-    "risk_profiles": {
-      "unit_size": {
-        "low": 638,
-        "moderate": 274,
-        "high": 0,
-        "very_high": 0
-      },
-      "unit_complexity": {
-        "low": 912,
-        "moderate": 0,
-        "high": 0,
-        "very_high": 0
-      },
-      "unit_interfacing": {
-        "low": 583,
-        "moderate": 88,
-        "high": 225,
-        "very_high": 16
-      },
-      "module_coupling": {
-        "low": 1248,
-        "moderate": 0,
-        "high": 51,
-        "very_high": 0
-      }
-    },
-    "lines_of_code_per_file_fan_in": {
-      "0": 619,
-      "1": 94,
-      "2": 292,
-      "3": 243,
-      "6": 51
-    }
-  },
-  {
     "project": "networkx",
     "production_lines_of_code": 45194,
     "duplicated_lines": 3911,
@@ -3513,19 +3475,19 @@
     "duplicated_lines": 15993,
     "risk_profiles": {
       "unit_size": {
-        "low": 17009,
+        "low": 16991,
         "moderate": 10706,
         "high": 8734,
         "very_high": 6566
       },
       "unit_complexity": {
-        "low": 32627,
+        "low": 32609,
         "moderate": 6147,
         "high": 3288,
         "very_high": 953
       },
       "unit_interfacing": {
-        "low": 26504,
+        "low": 26486,
         "moderate": 8635,
         "high": 2667,
         "very_high": 5209
@@ -3754,19 +3716,19 @@
     "duplicated_lines": 2995,
     "risk_profiles": {
       "unit_size": {
-        "low": 10378,
+        "low": 10370,
         "moderate": 4699,
         "high": 2947,
         "very_high": 2638
       },
       "unit_complexity": {
-        "low": 18710,
+        "low": 18702,
         "moderate": 1031,
         "high": 921,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 15545,
+        "low": 15537,
         "moderate": 2189,
         "high": 1088,
         "very_high": 1840
@@ -4043,12 +4005,12 @@
     "risk_profiles": {
       "unit_size": {
         "low": 13405,
-        "moderate": 11443,
-        "high": 27791,
+        "moderate": 11275,
+        "high": 27575,
         "very_high": 6072
       },
       "unit_complexity": {
-        "low": 52911,
+        "low": 52527,
         "moderate": 4076,
         "high": 1724,
         "very_high": 0
@@ -4057,7 +4019,7 @@
         "low": 20645,
         "moderate": 3102,
         "high": 6700,
-        "very_high": 28264
+        "very_high": 27880
       },
       "module_coupling": {
         "low": 104547,
@@ -4145,19 +4107,19 @@
     "duplicated_lines": 234,
     "risk_profiles": {
       "unit_size": {
-        "low": 1445,
+        "low": 1405,
         "moderate": 518,
         "high": 235,
         "very_high": 0
       },
       "unit_complexity": {
-        "low": 2161,
+        "low": 2121,
         "moderate": 37,
         "high": 0,
         "very_high": 0
       },
       "unit_interfacing": {
-        "low": 1953,
+        "low": 1913,
         "moderate": 213,
         "high": 32,
         "very_high": 0
@@ -4312,22 +4274,22 @@
     "duplicated_lines": 4581,
     "risk_profiles": {
       "unit_size": {
-        "low": 32158,
+        "low": 32088,
         "moderate": 17381,
         "high": 13386,
         "very_high": 10181
       },
       "unit_complexity": {
-        "low": 56735,
+        "low": 56665,
         "moderate": 9494,
         "high": 6237,
         "very_high": 640
       },
       "unit_interfacing": {
-        "low": 45480,
+        "low": 45472,
         "moderate": 11501,
-        "high": 5601,
-        "very_high": 10524
+        "high": 5581,
+        "very_high": 10482
       },
       "module_coupling": {
         "low": 66820,

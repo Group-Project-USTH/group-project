@@ -256,7 +256,7 @@ aside a.lang::before{content:none}
     <dd>30 file Python, mỗi file ở một commit cố định, được mọi Approach đánh giá để có thể so
       sánh các Approach với nhau.</dd>
     <dt>Calibration set<small>tập hiệu chỉnh</small></dt>
-    <dd>100 dự án Python mà Risk profile của chúng đặt ra các ngưỡng Rating cho những System
+    <dd>99 dự án Python mà Risk profile của chúng đặt ra các ngưỡng Rating cho những System
       property không có bảng đã công bố. Không dự án nào nằm trong cả hai tập.</dd>
     <dt>Approach<small>cách tiếp cận</small></dt>
     <dd>Một cách tạo ra Verdict trên Evaluation set: chỉ dựa vào kích thước (size only), chỉ dựa
@@ -305,7 +305,7 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     {"file": "app.py", "line_start": 6, "line_end": 25, "snippet": "def process_order(order):"}
   ],
   "rationale": "Analysability is rated o: duplication ++ (Heitlager 2007) and unit size --
-                (calibrated on 100 Python projects), since 90% of the code is in process_order,
+                (calibrated on 99 Python projects), since 90% of the code is in process_order,
                 19 lines that mix validation, pricing, persistence and output; ..."
 }</code></pre>
   <p>Rationale nói: Analysability được chấm <code>o</code> vì duplication <code>++</code> nhưng
@@ -508,11 +508,11 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
   </div>
 
   <table>
-    <tr><th colspan="4">Hiệu chỉnh trên 100 dự án Python (% LOC tối đa, <b>cộng dồn</b>: moderate trở lên / high trở lên / very high)</th></tr>
+    <tr><th colspan="4">Hiệu chỉnh trên 99 dự án Python (% LOC tối đa, <b>cộng dồn</b>: moderate trở lên / high trở lên / very high)</th></tr>
     <tr><th>Rating</th><th>Unit size</th><th>Unit interfacing</th><th>Module coupling</th></tr>
-    <tr><td><span class="rating r-pp">++</span></td><td>31,1 / 9,3 / 0,0</td><td>16,4 / 2,1 / 0,0</td><td>0,0 / 0,0 / 0,0</td></tr>
-    <tr><td><span class="rating">+</span></td><td>54,8 / 27,8 / 9,3</td><td>32,1 / 12,7 / 6,4</td><td>23,7 / 16,5 / 3,5</td></tr>
-    <tr><td><span class="rating">o</span></td><td>66,4 / 43,5 / 21,3</td><td>40,9 / 22,7 / 11,9</td><td>39,0 / 30,3 / 15,0</td></tr>
+    <tr><td><span class="rating r-pp">++</span></td><td>31,4 / 9,3 / 0,0</td><td>16,4 / 2,1 / 0,0</td><td>0,0 / 0,0 / 0,0</td></tr>
+    <tr><td><span class="rating">+</span></td><td>56,1 / 32,2 / 10,5</td><td>31,7 / 12,5 / 6,4</td><td>23,9 / 17,3 / 3,7</td></tr>
+    <tr><td><span class="rating">o</span></td><td>66,6 / 44,4 / 21,4</td><td>40,9 / 22,3 / 11,9</td><td>40,1 / 31,5 / 15,0</td></tr>
     <tr><td><span class="rating">-</span></td><td>78,7 / 63,2 / 37,8</td><td>62,1 / 38,5 / 30,7</td><td>62,1 / 52,1 / 29,7</td></tr>
   </table>
   <p>Mỗi ngưỡng là một hằng số có tên trong <code>ratings/</code>, kèm comment trích nguồn và số
@@ -749,9 +749,9 @@ def process_order(order):
   interfacing</b> và <b>module coupling</b> chúng tôi chỉ có các band rủi ro, nên phải tự xây
   bảng:</p>
   <div class="seq">
-    <div class="n">1</div><div class="t"><p><b>Calibration set:</b> duyệt các package PyPI hàng đầu theo lượt tải (ảnh chụp ngày 2026-11-01). Giữ những package có repo GitHub chủ yếu là Python, không bị archive, không phải fork, ≤ 1 GB, không nằm trong Evaluation set, và có ≥ 1.000 LOC production. Kết quả là 100 dự án (từ 1.043 đến 171.131 LOC mỗi dự án, tổng cộng 2,45 triệu). Script: <code>scripts/select_calibration_set.py</code>.</p></div>
+    <div class="n">1</div><div class="t"><p><b>Calibration set:</b> duyệt các package PyPI hàng đầu theo lượt tải (ảnh chụp ngày 2026-11-01). Giữ những package có repo GitHub chủ yếu là Python, không bị archive, không phải fork, ≤ 1 GB, không nằm trong Evaluation set, và có ≥ 1.000 LOC production. Kết quả là 99 dự án (từ 1.043 đến 171.131 LOC mỗi dự án, tổng cộng 2,45 triệu). Script: <code>scripts/select_calibration_set.py</code>.</p></div>
     <div class="n">2</div><div class="t"><p>Đo từng dự án và lưu Risk profile của chúng vào <code>backend/evaluation/calibration_risk_profiles.json</code>.</p></div>
-    <div class="n">3</div><div class="t"><p>Chọn các giới hạn sao cho 100 dự án rơi vào <code>++ + o - --</code> theo tỷ lệ <b>5 / 30 / 30 / 30 / 5%</b>, đúng cách chia mà SIG/TÜV NORD V18.0 dùng cho benchmark của họ. Script: <code>scripts/calibrate_rating_thresholds.py</code>.</p></div>
+    <div class="n">3</div><div class="t"><p>Chọn các giới hạn sao cho 99 dự án rơi vào <code>++ + o - --</code> theo tỷ lệ <b>5 / 30 / 30 / 30 / 5%</b>, đúng cách chia mà SIG/TÜV NORD V18.0 dùng cho benchmark của họ. Script: <code>scripts/calibrate_rating_thresholds.py</code>.</p></div>
     <div class="n">4</div><div class="t"><p>Với module coupling, fan-in của chúng tôi đếm <i>số file import</i>, chứ không đếm số lần gọi như SIG. Vì vậy bản thân các band (3/5/10) cũng lấy từ Calibration set, theo Alves, Ypma &amp; Visser (2010): các mốc mà tại đó 70/80/90% lượng code nằm bên dưới.</p></div>
   </div>
   <p>Volume không được chấm Rating (V18 đã bỏ nó, và không có hệ số "man-years" (người-năm) cho
@@ -892,7 +892,7 @@ claude plugin validate .</code></pre>
       kiến trúc, nên modularity và testability chỉ có Rating partial.</li>
     <li><b>Không chấm Rating được cho một file đơn lẻ.</b> Nó có quá ít hàm; <code>profile_file</code>
       chỉ đưa ra band, không đưa ra Rating.</li>
-    <li><b>Bảng hiệu chỉnh là của chúng tôi.</b> Chúng lấy từ 100 dự án PyPI phổ biến, không phải
+    <li><b>Bảng hiệu chỉnh là của chúng tôi.</b> Chúng lấy từ 99 dự án PyPI phổ biến, không phải
       từ benchmark của SIG. Rating không bao giờ tự nhận là chứng nhận của SIG hay TÜV NORD.</li>
     <li><b>Hook dựa vào một trường không có trong tài liệu chính thức</b> (<code>originalFile</code>).
       Nếu thiếu, nó quay về cách dựng lại file cũ, hoặc im lặng.</li>
