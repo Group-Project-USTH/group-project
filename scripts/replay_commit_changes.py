@@ -1,13 +1,12 @@
+import argparse
 import ast
 import json
 import subprocess
-import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from functools import lru_cache
 from pathlib import Path
 
-from maintainability_lens.measures import is_test_file, measure_commit
+from maintainability_lens.measures import is_test_file, measure_source
 from maintainability_lens.ratings import compare_ratings
 from maintainability_lens.schemas import ChangeScope, ProjectMeasures, RatingChanges, RiskBand
 
@@ -23,27 +22,22 @@ def run_git(project: Path, *arguments: str) -> str:
     ).stdout.decode(errors="replace")
 
 
-def list_changed_files(project: Path, commit: str) -> list[str]:
+def list_changed_production_files(project: Path, commit: str) -> list[str]:
     changed = run_git(
         project, "diff", "--name-only", "--no-renames", "-z", f"{commit}^", commit
     ).split("\0")
-    return [file for file in changed if file.endswith(".py")]
+    return [file for file in changed if file.endswith(".py") and not is_test_file(file)]
 
 
-def find_commits(project: Path) -> list[Commit]:
+def find_commits(project: Path, skipped_count: int) -> list[Commit]:
     commits: list[Commit] = []
     for line in run_git(project, "rev-list", "--no-merges", "--parents", "HEAD").splitlines():
         commit, *parents = line.split()
-        if parents and any(not is_test_file(f) for f in list_changed_files(project, commit)):
+        if parents and list_changed_production_files(project, commit):
             commits.append((project, commit))
-        if len(commits) == COMMITS_PER_PROJECT:
+        if len(commits) == skipped_count + COMMITS_PER_PROJECT:
             break
-    return commits
-
-
-@lru_cache(maxsize=2)
-def measure_commit_once(project: Path, commit: str) -> ProjectMeasures:
-    return measure_commit(project, commit)
+    return commits[skipped_count:]
 
 
 def read_file_at(project: Path, commit: str, file: str) -> str:
@@ -51,6 +45,16 @@ def read_file_at(project: Path, commit: str, file: str) -> str:
         ["git", "-C", str(project), "show", f"{commit}:{file}"], capture_output=True, check=False
     )
     return completed.stdout.decode(errors="replace") if completed.returncode == 0 else ""
+
+
+def measure_files_at(project: Path, commit: str, files: list[str]) -> ProjectMeasures:
+    return ProjectMeasures(
+        measures=[
+            measure
+            for file in files
+            for measure in measure_source(read_file_at(project, commit, file), file) or []
+        ]
+    )
 
 
 def dump_functions(source: str) -> dict[int, str]:
@@ -89,10 +93,10 @@ def find_unchanged_functions(
 def replay_commit(commit_place: Commit) -> dict[str, object]:
     project, commit = commit_place
     base_commit = run_git(project, "rev-parse", f"{commit}^").strip()
-    changed_files = list_changed_files(project, commit)
+    changed_files = list_changed_production_files(project, commit)
     changes = compare_ratings(
-        measure_commit_once(project, base_commit),
-        measure_commit_once(project, commit),
+        measure_files_at(project, base_commit, changed_files),
+        measure_files_at(project, commit, changed_files),
         ChangeScope(base="parent", base_commit=base_commit, changed_files=changed_files),
     )
     reported = [unit for unit in changes.worsened_units if unit.band in REPORTED_BANDS]
@@ -114,22 +118,22 @@ def replay_commit(commit_place: Commit) -> dict[str, object]:
         "project": project.name,
         "commit": commit,
         "functions": functions,
-        "worse_ratings": [
-            [change.system_property, change.base_rating, change.rating]
-            for change in changes.system_property_changes
-            if change.base_rating != change.rating
-        ],
-        "worsened_fan_in_files": len(changes.worsened_fan_in_files),
     }
 
 
 def main() -> None:
-    output_file, *project_folders = sys.argv[1:]
-    projects = [Path(folder).resolve() for folder in project_folders]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output_file", type=Path)
+    parser.add_argument("projects", type=Path, nargs="+")
+    parser.add_argument("--skip-newest-commits", type=int, default=0)
+    arguments = parser.parse_args()
+    projects = [folder.resolve() for folder in arguments.projects]
+    skipped_counts = [arguments.skip_newest_commits] * len(projects)
     with ProcessPoolExecutor(WORKER_COUNT) as executor:
-        commits = [commit for found in executor.map(find_commits, projects) for commit in found]
+        found_commits = executor.map(find_commits, projects, skipped_counts)
+        commits = [commit for found in found_commits for commit in found]
         replays = list(executor.map(replay_commit, commits, chunksize=5))
-    Path(output_file).write_text(json.dumps(replays, indent=1))
+    arguments.output_file.write_text(json.dumps(replays, indent=1))
     functions = [entry for replay in replays for entry in replay["functions"].values()]
     moved_count = sum(entry["is_only_moved"] for entry in functions)
     reporting_count = sum(bool(replay["functions"]) for replay in replays)

@@ -1,5 +1,6 @@
-from collections import Counter
+from collections import defaultdict
 from collections.abc import Iterator
+from itertools import zip_longest
 
 from maintainability_lens.ratings.file_profile import BAND_SEVERITY, UNIT_RISK_PROFILE_RULES
 from maintainability_lens.ratings.project_ratings import rate_project
@@ -20,8 +21,10 @@ from maintainability_lens.schemas import (
     UnitBandChange,
 )
 
-UnitKey = tuple[str, str, SystemProperty, int]
-BandedMeasure = tuple[Measure, RiskBand]
+UnitName = tuple[str, str]
+UnitMeasures = dict[SystemProperty, tuple[Measure, RiskBand]]
+UnitPair = tuple[UnitMeasures, UnitMeasures]
+NO_UNIT: UnitMeasures = {}
 
 
 def production_measures(project_measures: ProjectMeasures, name: MeasureName) -> list[Measure]:
@@ -35,18 +38,47 @@ def production_measures(project_measures: ProjectMeasures, name: MeasureName) ->
     )
 
 
-def band_production_units(project_measures: ProjectMeasures) -> dict[UnitKey, BandedMeasure]:
-    banded_units: dict[UnitKey, BandedMeasure] = {}
+def band_production_units(project_measures: ProjectMeasures) -> dict[UnitName, list[UnitMeasures]]:
+    units: dict[UnitName, dict[int, UnitMeasures]] = defaultdict(lambda: defaultdict(dict))
     for rule in UNIT_RISK_PROFILE_RULES:
-        occurrences: Counter[tuple[str, str]] = Counter()
         for measure in production_measures(project_measures, rule.banded_by):
             if measure.function is None:
                 continue
-            name = (measure.file, measure.function)
-            key = (measure.file, measure.function, rule.system_property, occurrences[name])
-            occurrences[name] += 1
-            banded_units[key] = (measure, band_of(measure.value, rule.band_limits))
-    return banded_units
+            unit = units[(measure.file, measure.function)][measure.line_start]
+            unit[rule.system_property] = (measure, band_of(measure.value, rule.band_limits))
+    return {
+        name: [units_by_line[line] for line in sorted(units_by_line)]
+        for name, units_by_line in units.items()
+    }
+
+
+def values_of(unit: UnitMeasures) -> dict[SystemProperty, int]:
+    return {system_property: measure.value for system_property, (measure, _) in unit.items()}
+
+
+def pair_changed_units(
+    base_units: list[UnitMeasures], current_units: list[UnitMeasures]
+) -> Iterator[UnitPair]:
+    unmatched_base_units = list(base_units)
+    changed_units = []
+    for unit in current_units:
+        for index, base_unit in enumerate(unmatched_base_units):
+            if values_of(base_unit) == values_of(unit):
+                del unmatched_base_units[index]
+                break
+        else:
+            changed_units.append(unit)
+    yield from zip_longest(unmatched_base_units, changed_units, fillvalue=NO_UNIT)
+
+
+def find_changed_units(
+    base_measures: ProjectMeasures, current_measures: ProjectMeasures
+) -> Iterator[tuple[str, UnitPair]]:
+    base_units = band_production_units(base_measures)
+    current_units = band_production_units(current_measures)
+    for name in base_units | current_units:
+        for pair in pair_changed_units(base_units.get(name, []), current_units.get(name, [])):
+            yield name[1], pair
 
 
 def severity_of(band: RiskBand | None) -> int:
@@ -56,40 +88,40 @@ def severity_of(band: RiskBand | None) -> int:
 def compare_units(
     base_measures: ProjectMeasures, current_measures: ProjectMeasures
 ) -> Iterator[UnitBandChange]:
-    base_units = band_production_units(base_measures)
-    for key, (measure, band) in band_production_units(current_measures).items():
-        base_measure, base_band = base_units.get(key, (None, None))
-        if severity_of(base_band) == BAND_SEVERITY[band]:
-            continue
-        yield UnitBandChange(
-            file=measure.file,
-            function=key[1],
-            line_start=measure.line_start,
-            line_end=measure.line_end,
-            system_property=key[2],
-            base_value=None if base_measure is None else base_measure.value,
-            base_band=base_band,
-            value=measure.value,
-            band=band,
-        )
+    for function, (base_unit, unit) in find_changed_units(base_measures, current_measures):
+        for system_property, (measure, band) in unit.items():
+            base_measure, base_band = base_unit.get(system_property, (None, None))
+            if severity_of(base_band) == BAND_SEVERITY[band]:
+                continue
+            yield UnitBandChange(
+                file=measure.file,
+                function=function,
+                line_start=measure.line_start,
+                line_end=measure.line_end,
+                system_property=system_property,
+                base_value=None if base_measure is None else base_measure.value,
+                base_band=base_band,
+                value=measure.value,
+                band=band,
+            )
 
 
 def find_removed_units(
     base_measures: ProjectMeasures, current_measures: ProjectMeasures
 ) -> list[RemovedUnit]:
-    current_units = band_production_units(current_measures)
     removed_units = [
         RemovedUnit(
             file=base_measure.file,
-            function=key[1],
+            function=function,
             line_start=base_measure.line_start,
             line_end=base_measure.line_end,
-            system_property=key[2],
+            system_property=system_property,
             base_value=base_measure.value,
             base_band=base_band,
         )
-        for key, (base_measure, base_band) in band_production_units(base_measures).items()
-        if key not in current_units and base_band is not RiskBand.LOW
+        for function, (base_unit, unit) in find_changed_units(base_measures, current_measures)
+        for system_property, (base_measure, base_band) in base_unit.items()
+        if system_property not in unit and base_band is not RiskBand.LOW
     ]
     return sorted(
         removed_units, key=lambda unit: (-BAND_SEVERITY[unit.base_band], -unit.base_value)
