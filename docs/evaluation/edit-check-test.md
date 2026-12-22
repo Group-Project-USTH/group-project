@@ -1,0 +1,83 @@
+# Does the edit check leave less high-risk code? A small test
+
+Planned on 2026-12-22. Nothing has been run with Claude yet. It needs a go-ahead, because it uses
+Claude.
+
+## Why
+
+When Claude edits a Python file, the plugin measures it and tells Claude about each function the
+edit moved into a high or very high risk band. Claude alone gets no such message. We have not
+tested whether it changes the code Claude leaves behind.
+
+The studies so far asked about judging existing code, and found no better detection
+([`held-out-study-results.md`](held-out-study-results.md),
+[`second-held-out-study-results.md`](second-held-out-study-results.md)). This one is about writing
+code. It is too small to prove anything: it decides whether a larger test is worth its cost.
+
+## The tasks
+
+Three real commits, taken from the commits replayed in
+[`computed-numbers-check.md`](computed-numbers-check.md). Each adds tests, and in each the author's
+own change moved one function into the high band, so there is something for the check to catch.
+
+| Project, commit | Task | The author's change |
+|---|---|---|
+| asgiref `a50968a52` | Limit how many times a request header may repeat | `run_wsgi_app`: 21 to 37 lines |
+| sqlparse `5ca50a2ee` | Split `BEGIN TRANSACTION` statements correctly | `_change_splitlevel`: complexity 20 to 24 |
+| tornado `d9c7bd20b` | Refuse body headers in responses that have no body | `_validate_headers`: 18 to 33 lines |
+
+Checked without Claude: on Python 3.12 each commit's tests fail on the code before it and pass
+after it. They were picked because the check has a chance to act, so the result says nothing
+about how often it would help on ordinary tasks.
+
+## The Runs
+
+- Each Run starts from the code before the commit, with the commit's tests already added. The
+  folder has no git history and no copy of the author's change, and Claude gets no web tools.
+- The request says what the change must do and which tests must pass. It is the same for both
+  Approaches and does not mention maintainability, size or complexity.
+- **With the plugin** and **without the plugin**: Claude Code with `claude-opus-5-6`, the same
+  version, tools and settings, 2 Runs per task each.
+- **Step 1, 6 Runs:** without the plugin. If fewer than 2 of them leave a new high-risk function,
+  stop: plain Claude leaves too little to improve.
+- **Step 2, 6 Runs:** with the plugin.
+- At most 12 Runs, each limited to 15 minutes and $3 of usage at API prices. A Run that fails for a
+  technical reason, such as a usage limit, is repeated. One that reaches its own limit counts as it is.
+
+## What is compared
+
+Before scoring, the test files are put back as they were.
+
+1. **New high-risk functions:** production functions that `rate_changes` reports as moved into the
+   high or very high band, compared with the starting code.
+2. **Tests:** the commit's test file passes, and the project's whole suite has no failure that the
+   starting code did not have.
+
+Also reported, not judged: how often the edit check spoke and whether Claude then changed that
+function, lines and functions added, cost and time per Run, and every final diff.
+
+## What decides
+
+A larger test is worth planning only if both hold:
+
+- With the plugin, the 6 Runs leave at most half as many new high-risk functions as without.
+- With the plugin, the tests pass in at least as many Runs as without.
+
+Otherwise we stop and write that in the README.
+
+## What it can and cannot show
+
+- **Can:** a first sign that Claude acts on the message and still finishes the task.
+- **Cannot:** that the code is better to maintain. The check reports the same limits we count, so
+  Claude could meet them by splitting a function badly. That is why the diffs are kept to be read.
+- **Cannot:** which part of the plugin did it, unless Claude used only the edit check. Any other use
+  of the plugin is reported.
+- Claude may know these projects, and perhaps the sqlparse and asgiref changes themselves. That is
+  the same for both Approaches.
+
+## Before any Run
+
+1. This plan is merged.
+2. A script that prepares the folders, runs Claude and scores the result gets its own PR, with the
+   three requests in it, and is tried on the authors' own changes, which costs nothing.
+3. The user gives the go-ahead for step 1, and again for step 2.
