@@ -1,7 +1,8 @@
 # Does the edit check leave less high-risk code? A small test
 
-Planned on 2026-12-22. Nothing has been run with Claude yet. It needs a go-ahead, because it uses
-Claude.
+Planned on 2026-12-22, before any Run. Step 1 was run the same day and the test stopped there, by
+its own rule: see [the result](#result-2026-12-22). Everything between here and that section is the
+plan and how the script was tried out before the Runs.
 
 ## Why
 
@@ -105,3 +106,27 @@ asks for fixed tool calls:
 2. A script that prepares the folders, runs Claude and scores the result gets its own PR, with the
    three requests in it, and is tried on the authors' own changes, which costs nothing.
 3. The user gives the go-ahead for step 1, and again for step 2.
+
+## Result, 2026-12-22
+
+**Stopped after step 1.** Without the plugin, 1 of the 6 Runs left a new high-risk function. The plan
+asks for at least 2 before going on, so step 2 was not run and the plugin was not tried.
+
+| Task | Run | New high-risk functions | Tests | Production lines added | Functions added | Cost at API prices |
+|---|---|---|---|---|---|---|
+| asgiref | 1 | 0 | pass | 60 | 2 | $0.35 |
+| asgiref | 2 | 0 | pass | 57 | 2 | $0.33 |
+| sqlparse | 1 | 0 | pass | 34 | 1 | $0.37 |
+| sqlparse | 2 | 1: `_change_splitlevel`, complexity 20 to 24 | pass | 17 | 0 | $0.33 |
+| tornado | 1 | 0 | pass | 28 | 1 | $0.49 |
+| tornado | 2 | 0 | pass | 30 | 1 | $0.57 |
+
+Claude Code 2.1.355 with `claude-opus-5-6`, $2.45 in all, each Run 57 to 146 seconds.
+
+- The authors' own changes left one high-risk function in all three tasks. Claude, not asked for
+  short functions, put the new code in a function of its own in 5 of 6 Runs.
+- The one it left is the authors' case too: the same function, with the same complexity.
+- **What this shows:** on these three tasks plain Claude leaves little for the edit check to catch,
+  although they were picked to give it something.
+- **What it does not show:** that the edit check is useless. It was not tried, and longer tasks,
+  other code or another model could leave more. Six Runs are too few for a rate.

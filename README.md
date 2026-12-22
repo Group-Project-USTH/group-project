@@ -106,6 +106,9 @@ the plugin and without it on the same files, some with a Planted defect.
   points, p 0.90 (`docs/evaluation/held-out-study-results.md`). A second study, on two kinds of
   defect, met its criterion, but Claude had flagged all 22 defects without the plugin too, often
   under another Characteristic (`docs/evaluation/second-held-out-study-results.md`).
+- **Cleaner code while Claude writes it.** Not shown. In three tasks where the authors' own change
+  made a function high-risk, Claude without the plugin did so in only 1 of 6 Runs, too few to test
+  whether the edit check helps (`docs/evaluation/edit-check-test.md`).
 - **Steadier Verdicts.** In the first study 86.5% stayed the same in every Run with the plugin,
   against 96.9% without. The skill has changed since; this has not been measured again.
 - **Correcting Claude's own numbers.** When Claude states a function's length without the plugin,
