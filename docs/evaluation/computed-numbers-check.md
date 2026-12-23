@@ -165,6 +165,21 @@ added, all that rename a production file: up to 20 per project, older than the f
 - For both, `removed_units` lists the old function, and the review skill tells Claude to compare
   the two before reporting a problem. How well Claude does that was not checked.
 
+**With lizard 1.26.2** (2026-12-23), checks 1 and 2 and two of the check 3 replays were run again
+on the same projects:
+
+| Check | Result |
+|---|---|
+| 1, repeatable | identical output for 20 of 20 projects |
+| 2, complexity against radon | 140 of 145, 96.6% |
+| 2, parameters against ruff | 779 of 779, 100%, since `@overload` stubs are no longer units |
+| 2, lines of code without docstrings | 830 of 905, 91.7%; 830 of 1,994, 41.6%, with them |
+| 3, the first 400 commits | 3 false alarms in 60 |
+| 3, the third 400 commits | 4 false alarms in 102 |
+
+Version 1.26.1 gave no numbers for 487 of the 18,659 production functions, 458 of them in narwhals;
+1.26.2 gives them for all.
+
 ### What can be said
 
 - **Can:** the plugin gives Claude numbers that come out the same every time, and whose complexity

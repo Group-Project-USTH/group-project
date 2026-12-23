@@ -92,8 +92,8 @@ the plugin and without it on the same files, some with a Planted defect.
 
 - The Measures and Ratings came out identical every time on 20 projects.
 - Of the functions either side puts in a high risk band, both do for 96.6% on complexity (against
-  radon) and 99.4% on parameters (against ruff). For lines of code it is 91.5% once docstrings
-  are left out of both counts, and 41.7% as that check was first written.
+  radon) and 100% on parameters (against ruff). For lines of code it is 91.7% once docstrings
+  are left out of both counts, and 41.6% as that check was first written.
 - Replaying 1,200 real commits, the change comparison reported something on 10% of them. On the
   400 commits used only as a last test, 4 of the 102 functions reported were false alarms.
 

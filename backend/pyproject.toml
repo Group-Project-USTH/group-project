@@ -7,7 +7,9 @@ license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "complexipy>=8.3.0,<10",
-    "lizard>=1.26.0,<2",
+    # Why: the Rating limits are calibrated on this version's numbers, so another one can change a
+    # Rating of unchanged code. Recalibrate when changing it (docs/evaluation/rating-calibration.md).
+    "lizard==1.26.2",
     "mcp>=2.3.0,<3",
     "pydantic>=2.14.3,<3",
 ]
