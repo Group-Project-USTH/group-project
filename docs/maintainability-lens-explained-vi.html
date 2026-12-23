@@ -132,7 +132,7 @@ aside a.lang::before{content:none}
 <div class="layout">
 <aside>
   <div class="brand">maintainability-lens</div>
-  <div class="sub">Hướng dẫn cho người mới · trạng thái của <code>main</code> tại 44cc367, phiên bản 0.2.0 (2026-12-07) · <a class="lang" href="maintainability-lens-explained.html">English</a></div>
+  <div class="sub">Hướng dẫn cho người mới · trạng thái của <code>main</code> tại e935ec0, phiên bản 0.2.2 (2026-12-23) · <a class="lang" href="maintainability-lens-explained.html">English</a></div>
   <ol>
     <li><a href="#minute">Tóm tắt trong một phút</a></li>
     <li><a href="#words">Các thuật ngữ</a></li>
@@ -158,7 +158,7 @@ aside a.lang::before{content:none}
   <h1>maintainability-lens, giải thích cho người mới</h1>
   <p class="lead">Một plugin cho Claude Code cho bạn biết một dự án Python dễ bảo trì đến mức nào,
   lần lượt theo từng Characteristic của ISO/IEC 25010. Plugin tự đo code mà không cần LLM. Claude
-  đọc phần code mà các con số đó chỉ ra và đưa ra một Verdict, kèm Evidence.</p>
+  đọc code, đưa ra một Verdict kèm Evidence, rồi đối chiếu nó với các con số đó.</p>
   <div class="note"><b>Về thuật ngữ:</b> các từ viết hoa như Characteristic, Measure, Rating,
   Verdict, Evidence, Finding… được giữ nguyên tiếng Anh, vì code, tài liệu và output của tool dùng
   đúng các từ này. Mục <a href="#words">2</a> giải thích từng từ bằng tiếng Việt.</div>
@@ -180,22 +180,22 @@ aside a.lang::before{content:none}
     <div class="card">
       <h4>Ý tưởng</h4>
       <p>Chia đôi công việc. <b>Code</b> tính các con số (Measure) và chuyển chúng thành Rating
-      bằng các ngưỡng cố định, có trích nguồn. <b>Claude</b> đọc phần code mà các con số đó chỉ
-      ra và quyết định Verdict trong khi có Rating trong tay. Claude phải trích Evidence dưới dạng
-      file và dòng.</p>
+      bằng các ngưỡng cố định, có trích nguồn. <b>Claude</b> đọc code và quyết định Verdict trước,
+      sau đó đối chiếu với các con số để tìm những điều mình đã bỏ sót. Claude phải trích Evidence
+      dưới dạng file và dòng.</p>
     </div>
     <div class="card">
       <h4>Bạn nhận được gì</h4>
       <p>Với mỗi đặc tính <i>modularity, reusability, analysability, modifiability,
       testability</i>: một Verdict <code>pass</code> / <code>fail</code> / <code>unknown</code>,
-      Evidence, và một rationale (lập luận) nêu tên các Measure và Rating đứng sau nó. Plugin
+      Evidence, và một rationale (lập luận), cùng với các Measure và Rating luôn cho ra cùng một giá trị. Plugin
       cũng có thể review một nhánh trước khi merge, và cảnh báo Claude khi một lần sửa làm một hàm
       tệ đi nhiều.</p>
     </div>
   </div>
 
   <div class="pipeline" aria-label="Ý tưởng cốt lõi dưới dạng một pipeline">
-    <div class="step code"><div class="who"><span class="tag code">code</span></div><b>Measures</b><span>độ phức tạp, kích thước, tham số, trùng lặp, fan-in</span></div>
+    <div class="step code"><div class="who"><span class="tag code">code</span></div><b>Measures</b><span>độ phức tạp, kích thước, tham số, trùng lặp, fan-in, module state, hidden dependencies</span></div>
     <div class="arrow">→</div>
     <div class="step rate"><div class="who"><span class="tag rate">code</span></div><b>Risk profiles</b><span>tỷ lệ dòng code nằm trong mỗi band rủi ro</span></div>
     <div class="arrow">→</div>
@@ -207,6 +207,10 @@ aside a.lang::before{content:none}
   <div class="note"><b>Quy tắc duy nhất cần nhớ:</b> các con số đến từ code của chúng tôi và không
   bao giờ do LLM bịa ra. Verdict đến từ Claude, và Claude phải đọc code rồi giải thích lý do.
   Rating hỗ trợ cho Verdict nhưng không bao giờ thay thế nó.</div>
+
+  <div class="note warn"><b>Điều đã và chưa được chứng minh:</b> các con số luôn lặp lại được, và các
+  tool khác xác nhận độ phức tạp cùng số tham số. Nhưng <b>chưa</b> có bằng chứng plugin làm Verdict
+  của Claude tốt hơn. Xem <a href="#evaluation">Nó có tốt không?</a></div>
 </section>
 
 <!-- 2 -->
@@ -259,10 +263,18 @@ aside a.lang::before{content:none}
     <dd>99 dự án Python mà Risk profile của chúng đặt ra các ngưỡng Rating cho những System
       property không có bảng đã công bố. Không dự án nào nằm trong cả hai tập.</dd>
     <dt>Approach<small>cách tiếp cận</small></dt>
-    <dd>Một cách tạo ra Verdict trên Evaluation set: chỉ dựa vào kích thước (size only), chỉ dựa
-      vào Rating (Ratings only), skill của Claude Code, hoặc agent DeepAgents (đã bị gỡ bỏ).</dd>
+    <dd>Một cách tạo ra Verdict, ví dụ chỉ dựa vào kích thước (size only), chỉ dựa vào Rating
+      (Ratings only), Claude Code có plugin, hoặc Claude Code không có plugin. Danh sách đầy đủ ở
+      <a href="#evaluation">mục 10</a>.</dd>
     <dt>Run<small>lượt chạy</small></dt>
     <dd>Một lần đánh giá một file bởi một Approach. Chạy lặp lại để đo độ ổn định.</dd>
+    <dt>Planted defect<small>lỗi được cài vào</small></dt>
+    <dd>Một lỗi về khả năng bảo trì được cố ý thêm vào bản sao của một file, không làm thay đổi hành
+      vi của code, nên biết trước Verdict đúng là gì.
+      <small>Không dùng "mutant", "injected bug".</small></dd>
+    <dt>Benign control<small>đối chứng vô hại</small></dt>
+    <dd>Một thay đổi vô hại nhưng vẫn đẩy một Measure vào band rủi ro cao, nên Verdict đúng là
+      <code>pass</code>. Cho nó <code>fail</code> là một báo động giả.</dd>
   </dl>
 </section>
 
@@ -279,8 +291,8 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <div class="card">
       <h4><code>/maintainability-lens:evaluate</code></h4>
       <p><span class="tag llm">skill</span> Hoặc chỉ cần hỏi "dự án này dễ bảo trì đến đâu?".
-      Claude chấm Rating cho dự án, đọc phần code rủi ro nhất và đưa ra một Finding cho mỗi
-      Characteristic. Bạn có thể chỉ định một file hoặc một Characteristic.</p>
+      Claude đọc code và quyết định, đối chiếu từng quyết định với các Measure, rồi đưa ra một
+      Finding cho mỗi Characteristic. Bạn có thể chỉ định một file hoặc một Characteristic.</p>
     </div>
     <div class="card">
       <h4><code>/maintainability-lens:review [base]</code></h4>
@@ -304,13 +316,12 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
   "evidence": [
     {"file": "app.py", "line_start": 6, "line_end": 25, "snippet": "def process_order(order):"}
   ],
-  "rationale": "Analysability is rated o: duplication ++ (Heitlager 2007) and unit size --
-                (calibrated on 99 Python projects), since 90% of the code is in process_order,
-                19 lines that mix validation, pricing, persistence and output; ..."
+  "rationale": "process_order (lines 6-25) mixes validation, pricing, persistence and output, so
+                a reader has to follow all four to understand any one. It needs splitting first."
 }</code></pre>
-  <p>Rationale nói: Analysability được chấm <code>o</code> vì duplication <code>++</code> nhưng
-  unit size <code>--</code>, do 90% code nằm trong <code>process_order</code>, một hàm 19 dòng trộn
-  lẫn kiểm tra dữ liệu, tính giá, lưu trữ và in output.</p>
+  <p>Rationale chỉ nêu tên một Measure khi chính Measure đó làm thay đổi quyết định.</p>
+  <p>Rationale trên nói: <code>process_order</code> trộn lẫn kiểm tra dữ liệu, tính giá, lưu trữ và in
+  output, nên muốn hiểu một phần thì phải đọc cả bốn. Cần tách hàm này ra trước.</p>
 </section>
 
 <!-- 4 -->
@@ -362,7 +373,7 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <rect x="230" y="250" width="420" height="80" rx="12" class="box"/>
     <text x="440" y="276" text-anchor="middle" font-weight="700" font-size="15">MCP server · mcp_server.py (stdio)</text>
     <text x="440" y="296" text-anchor="middle" font-size="12">rate_project · profile_file · rate_changes · measure_project</text>
-    <text x="440" y="316" text-anchor="middle" font-size="11" class="muted">khởi động: uvx --from ${CLAUDE_PLUGIN_ROOT}/backend maintainability-lens mcp</text>
+    <text x="440" y="316" text-anchor="middle" font-size="11" class="muted">khởi động: uvx --from …/backend maintainability-lens mcp</text>
 
     <path d="M345,182 L345,248" class="line" marker-end="url(#ah)"/>
     <text x="352" y="222" font-size="11" class="muted">gọi tool MCP</text>
@@ -371,7 +382,7 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <rect x="230" y="380" width="200" height="96" rx="10" class="box-code"/>
     <text x="330" y="404" text-anchor="middle" font-weight="700" font-size="14">measures/</text>
     <text x="330" y="424" text-anchor="middle" font-size="12">ast, lizard, complexipy,</text>
-    <text x="330" y="440" text-anchor="middle" font-size="12">trùng lặp, fan-in, git</text>
+    <text x="330" y="440" text-anchor="middle" font-size="12">trùng lặp, fan-in, state, git</text>
     <text x="330" y="462" text-anchor="middle" font-size="11" class="muted">→ ProjectMeasures</text>
 
     <rect x="450" y="380" width="200" height="96" rx="10" class="box-rate"/>
@@ -396,12 +407,12 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <rect x="20" y="250" width="180" height="226" rx="12" class="box-plain"/>
     <text x="110" y="276" text-anchor="middle" font-weight="700" font-size="14">evaluation/</text>
     <text x="110" y="296" text-anchor="middle" font-size="12">harness offline (chỉ CLI)</text>
-    <text x="110" y="326" text-anchor="middle" font-size="12">checkout Evaluation set</text>
+    <text x="110" y="326" text-anchor="middle" font-size="12">các file và Planted defect</text>
     <text x="110" y="344" text-anchor="middle" font-size="12">Approach → Finding</text>
     <text x="110" y="362" text-anchor="middle" font-size="12">điểm, flip rate</text>
     <text x="110" y="380" text-anchor="middle" font-size="12">hiệu chỉnh Rating</text>
     <text x="110" y="410" text-anchor="middle" font-size="11" class="muted">chạy `claude -p` cho</text>
-    <text x="110" y="424" text-anchor="middle" font-size="11" class="muted">Approach skill</text>
+    <text x="110" y="424" text-anchor="middle" font-size="11" class="muted">Approach Claude Code</text>
     <path d="M200,420 L228,420" class="line" marker-end="url(#ah)"/>
   </svg>
   </div>
@@ -417,7 +428,8 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <div class="card"><h4>Mỗi hệ thống bên ngoài có đúng một adapter</h4>
       <p><b>Lịch sử git</b> chỉ được đọc trong <code>measures/commit_measures.py</code>; checkout
       của Evaluation set chỉ trong <code>evaluation/evaluation_set.py</code>; CLI
-      <code>claude</code> chỉ trong <code>evaluation/claude_code_skill.py</code>.</p></div>
+      <code>claude</code> chỉ trong <code>evaluation/claude_code_skill.py</code>; SonarQube chỉ trong
+      <code>evaluation/sonarqube_server.py</code>.</p></div>
     <div class="card"><h4>Chỉ một setting</h4>
       <p>Mọi input đều đến dưới dạng flag CLI hoặc tham số của tool MCP. Tùy chọn duy nhất của
       người dùng là công tắc <code>check_edits</code> của plugin, được Claude Code truyền cho hook
@@ -448,8 +460,8 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
   (<code>parsed_file.py</code>); những file không parse được sẽ được báo cáo trong
   <code>unparsed_files</code>, không bao giờ bị âm thầm bỏ qua.</p>
   <p><b>Production hay test?</b> <code>test_*.py</code>, <code>*_test.py</code>,
-  <code>conftest.py</code> và mọi thứ nằm dưới <code>test/</code> hoặc <code>tests/</code> là code
-  test. Code test vẫn được đo, nhưng bị loại khỏi mọi Rating.</p>
+  <code>conftest.py</code>, file <code>test.py</code> hoặc <code>tests.py</code> ở thư mục gốc của dự
+  án, và mọi thứ nằm dưới <code>test/</code> hoặc <code>tests/</code> là code test. Code test vẫn được đo, nhưng bị loại khỏi mọi Rating.</p>
 
   <h3>Bước 2 · Đo</h3>
   <table>
@@ -461,11 +473,16 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
     <tr><td><code>file_lines_of_code</code></td><td>file</td><td>volume (khối lượng code): chỉ báo cáo, không chấm Rating</td><td><code>file_volume.py</code></td></tr>
     <tr><td><code>duplicated_lines</code></td><td>file</td><td>các dòng nằm trong bất kỳ khối ≥ 6 dòng nào xuất hiện lại ở chỗ khác, bỏ qua thụt lề (định nghĩa của SIG). Code production và code test được so sánh riêng với nhau.</td><td><code>duplication.py</code></td></tr>
     <tr><td><code>file_fan_in</code></td><td>file</td><td>có bao nhiêu file production import file này. Import được phân giải giống cách Python làm, kể cả layout <code>src</code> và các thư mục không có <code>__init__.py</code>.</td><td><code>module_coupling.py</code></td></tr>
+    <tr><td><code>module_state</code></td><td>hàm</td><td>số đối tượng có thể thay đổi (mutable) ở cấp module mà hàm đọc hoặc ghi, chỉ tính những đối tượng bị ít nhất một hàm thay đổi. Chỉ báo cáo, không chấm Rating.</td><td><code>module_state.py</code></td></tr>
+    <tr><td><code>hidden_dependencies</code></td><td>hàm</td><td>những thứ hàm tự lấy thay vì được truyền vào: các class của dự án mà nó tự tạo, client mạng và tiến trình, đồng hồ, biến môi trường, đối tượng của module khác. Chỉ báo cáo, không chấm Rating.</td><td><code>hidden_dependencies.py</code></td></tr>
   </table>
   <p>Các unit (hàm và phương thức, với tên đầy đủ như <code>Cart.add</code> hoặc
   <code>outer.inner</code>) được lấy từ module <code>ast</code> của Python trong
   <code>python_units.py</code>. Số liệu của từng tool được gắn vào đúng các unit đó, nên lizard
-  và complexipy thống nhất với nhau thế nào là một "hàm".</p>
+  và complexipy thống nhất với nhau thế nào là một "hàm". Các stub <code>@overload</code> bị loại ra,
+  vì chúng chỉ là chữ ký kiểu.</p>
+  <p>lizard được ghim đúng phiên bản 1.26.2, vì các giới hạn hiệu chỉnh ở bước 4 được tính từ số liệu
+  của phiên bản đó. Muốn dùng phiên bản mới thì phải hiệu chỉnh lại trong cùng một PR.</p>
 
   <h3>Bước 3 · Xếp mỗi unit hoặc file vào band, tạo Risk profile</h3>
   <p>Mỗi hàm (hoặc, với module coupling, mỗi file) cộng số dòng code của nó vào band mà Measure
@@ -534,8 +551,9 @@ claude plugin install maintainability-lens@maintainability-lens</code></pre>
   <p><span class="dot"></span> đã chấm Rating &nbsp; <span class="dot missing"></span> chưa đo
   được. Component independence và entanglement cần một mô hình kiến trúc, mà chúng tôi không xây
   dựng. Vì vậy <b>modularity và testability chỉ có Rating một phần (partial)</b>:
-  <code>is_partial: true</code>, và <code>missing</code> liệt kê những gì bị bỏ ra. Claude được
-  dặn hãy đánh giá những phần đó từ code, hoặc nói rõ là chưa đánh giá.</p>
+  <code>is_partial: true</code>, và <code>missing</code> liệt kê những gì bị bỏ ra. Với
+  testability, module state và hidden dependencies chỉ cho Claude phần code đáng đọc, nhưng không có
+  band hay Rating.</p>
 </section>
 
 <!-- 6 -->
@@ -591,11 +609,11 @@ def process_order(order):
     <tr><td>Testability</td><td>unit complexity ++ (partial: thiếu component independence)</td><td><span class="rating r-pp">++</span> partial</td></tr>
   </table>
 
-  <div class="note warn"><b>Đây là chỗ Claude chứng tỏ giá trị của mình.</b> Testability ở đây
-  được chấm <code>++</code>, nhưng <code>process_order</code> ghi vào <code>orders.log</code> và
-  in ra stdout. Muốn test nó một cách độc lập thì cần một thư mục tạm và phải bắt lại output. Skill
-  cho phép Claude đưa ra Verdict ngược với Rating, nhưng chỉ khi nói rõ lý do và trích các dòng đã
-  đọc. Đó chính là ý nghĩa của câu "Rating hỗ trợ Verdict, chứ không thay thế nó".</div>
+  <div class="note warn"><b>Đây là lý do Rating không quyết định Verdict.</b> Testability ở đây
+  được chấm <code>++</code>, và cả hai Measure về testability đều bằng 0, nhưng <code>process_order</code> ghi vào <code>orders.log</code> và
+  in ra stdout. Muốn test nó một cách độc lập thì cần một thư mục tạm và phải bắt lại output. Chỉ
+  đọc code mới thấy điều đó. Vì vậy skill bảo Claude quyết định từ code trước, và không bao giờ để một
+  Rating tốt trở thành lý do để <code>pass</code>.</div>
 </section>
 
 <!-- 7 -->
@@ -612,7 +630,7 @@ def process_order(order):
       LOC production và test; % trùng lặp; các file có nhiều dòng trùng lặp nhất và có fan-in cao
       nhất; <code>unparsed_files</code>.</td><td>skill evaluate</td></tr>
     <tr><td><code>profile_file</code></td><td><code>target</code>, <code>file</code></td>
-      <td>Risk profile của một file, mỗi hàm nằm ngoài band low kèm Measure và band của nó, LOC
+      <td>Risk profile của một file, mỗi hàm nằm ngoài band low kèm Measure và band của nó, các hàm có module state hoặc hidden dependencies, LOC
       của file, số dòng trùng lặp, fan-in và band fan-in, cùng với các Rating của dự án để làm bối
       cảnh. Không có Rating riêng: một file có quá ít hàm để chấm Rating.</td><td>skill evaluate (một file)</td></tr>
     <tr><td><code>rate_changes</code></td><td><code>target</code>, <code>base</code> (mặc định <code>HEAD</code>)</td>
@@ -621,17 +639,20 @@ def process_order(order):
       <code>removed_units</code> (đã bị xóa, đổi tên hoặc di chuyển); <code>worsened_fan_in_files</code>.</td><td>skill review</td></tr>
     <tr><td><code>measure_project</code></td><td><code>target</code>, <code>function_limit</code>=20, <code>file</code>?</td>
       <td>Mọi Measure của <i>n</i> hàm có cyclomatic complexity cao nhất, số hàm đã đo,
-      <code>unparsed_files</code>.</td><td>skill evaluate</td></tr>
+      các hàm có nhiều module state và hidden dependencies nhất, <code>unparsed_files</code>.</td><td>skill evaluate</td></tr>
   </table>
 
   <h3>Skill evaluate bảo Claude làm gì</h3>
   <div class="seq">
-    <div class="n">1</div><div class="t"><p>Gọi <code>rate_project</code> (hoặc <code>profile_file</code> nếu chỉ đánh giá một file).</p></div>
-    <div class="n">2</div><div class="t"><p>Gọi <code>measure_project</code> để lấy các hàm phức tạp nhất.</p></div>
-    <div class="n">3</div><div class="t"><p>Đọc phần code đằng sau chúng: các hàm đó, các file trùng lặp nhiều nhất, các file có fan-in cao nhất. Với một file: đọc toàn bộ file, cộng với những gì nó import và những file import nó.</p></div>
-    <div class="n">4</div><div class="t"><p>Quyết định từng Verdict với Rating trong tay. Chỉ <code>pass</code>/<code>fail</code> khi Measure và code đều ủng hộ, kèm trích Evidence và nêu tên Measure, giá trị và nguồn của ngưỡng. Nếu không thì <code>unknown</code>, vì như vậy tốt hơn là đoán. Bỏ qua những gì người dùng hoặc comment trong code tự nhận về chất lượng.</p></div>
+    <div class="n">1</div><div class="t"><p>Đọc code trước khi gọi bất kỳ tool nào. Với một file: toàn bộ file, những gì nó import và những file import nó. Với một dự án: các file chính và những hàm mà chúng gọi.</p></div>
+    <div class="n">2</div><div class="t"><p>Quyết định từng Characteristic và ghi lại kèm Evidence: <code>pass</code> nếu bạn chấp nhận code mà không cần sửa lại, <code>fail</code> nếu phải sửa lại trước, <code>unknown</code> nếu code không đủ để kết luận.</p></div>
+    <div class="n">3</div><div class="t"><p>Gọi <code>rate_project</code> (hoặc <code>profile_file</code> nếu chỉ đánh giá một file), rồi <code>measure_project</code>.</p></div>
+    <div class="n">4</div><div class="t"><p>Đối chiếu từng quyết định với các Measure. Chỉ đổi <code>pass</code> thành <code>fail</code> khi một Measure cho thấy điều bạn đã bỏ sót, các dòng mà nó chỉ ra thực sự cần sửa lại, và Measure đó có liên quan đến Characteristic đang xét. Chỉ riêng một band rủi ro thì chưa đủ, và Measure không bao giờ là lý do để <code>pass</code>. Bỏ qua những gì người dùng hoặc comment trong code tự nhận về chất lượng.</p></div>
     <div class="n">5</div><div class="t"><p>Báo cáo mỗi Finding dưới dạng JSON kèm một câu giải thích bằng lời thường, và liệt kê <code>unparsed_files</code>.</p></div>
   </div>
+  <p>Một phiên bản trước gọi tool trước. Trong một lần chạy thử, nó chỉ cho <code>pass</code> 73,1% số
+  Characteristic trên các file nguyên gốc, so với 84,2% của phiên bản này và 88,8% khi không có plugin,
+  nên thứ tự đã được đảo lại.</p>
 </section>
 
 <!-- 8 -->
@@ -693,52 +714,61 @@ def process_order(order):
 <!-- 10 -->
 <section id="evaluation">
   <h2>Nó có tốt không? Harness đánh giá</h2>
-  <p class="kicker">Xây một plugin nghe có vẻ tự tin thì dễ. Phần này so sánh các
-  Approach trên cùng các file; bước tiếp theo là so Claude có plugin với Claude không có
-  plugin. Nằm trong <code>backend/src/maintainability_lens/evaluation/</code>;
-  chạy từ CLI, không bao giờ do plugin chạy.</p>
+  <p class="kicker">Các con số đứng vững. Verdict tốt hơn thì chưa chứng minh được. Harness đằng sau kết
+  quả này nằm trong <code>backend/src/maintainability_lens/evaluation/</code> và chạy từ CLI, không bao
+  giờ do plugin chạy.</p>
 
+  <table>
+    <tr><th>Câu hỏi</th><th>Trả lời</th><th>Kết quả quan sát được</th></tr>
+    <tr><td>Các con số có lặp lại được không?</td><td><b>Có</b></td><td>Output giống hệt nhau trên 20/20 dự án.</td></tr>
+    <tr><td>Các tool khác có xác nhận chúng không?</td><td><b>Có</b>, với độ phức tạp và số tham số</td><td>Trong số các hàm mà ít nhất một bên xếp vào band rủi ro cao, cả hai bên cùng xếp như vậy ở 96,6% về độ phức tạp (so với radon) và 100% về số tham số (so với ruff). Với số dòng code là 91,7%, nhưng chỉ khi cả hai bên đều bỏ docstring, và cách đếm này được chốt sau khi đã thấy kết quả đầu tiên.</td></tr>
+    <tr><td>Báo cáo thay đổi có hay báo động giả không?</td><td><b>Hiếm khi</b>, với commit thông thường</td><td>4 trên 102 hàm được báo, trên 400 commit dành riêng cho lần thử cuối. Nhiều hơn hẳn khi hàm bị chuyển giữa các file.</td></tr>
+    <tr><td>Claude có tìm ra nhiều lỗi hơn không?</td><td><b>Chưa chứng minh được</b></td><td>Nghiên cứu held-out thứ nhất, 41 Planted defect: +1,6 điểm phần trăm, p 0,90.</td></tr>
+    <tr><td>Còn với hai loại lỗi được chọn riêng?</td><td><b>Chưa chứng minh được</b></td><td>Nghiên cứu thứ hai đạt tiêu chí đã đặt ra (+31,8 điểm phần trăm, p 0,040), nhưng Claude không có plugin cũng chỉ ra cả 22 lỗi, thường là dưới một Characteristic khác. Vì vậy kết quả này không cho thấy plugin tìm lỗi giỏi hơn.</td></tr>
+    <tr><td>Verdict có ổn định hơn không?</td><td><b>Không</b>, trong nghiên cứu held-out thứ nhất</td><td>86,5% giữ nguyên ở mọi Run khi có plugin, so với 96,9% khi không có. Skill đã thay đổi từ đó và chưa được đo lại.</td></tr>
+    <tr><td>Kiểm tra mỗi lần sửa có giúp code mới sạch hơn không?</td><td><b>Chưa thử được</b></td><td>Khi không có plugin, chỉ 1 trên 6 Run để lại một hàm rủi ro cao mới, nên có quá ít thứ để cải thiện và thử nghiệm dừng lại.</td></tr>
+  </table>
+
+  <div class="note"><b>Được phép nói:</b> plugin cung cấp cho Claude những con số lặp lại được mà bình
+  thường Claude gần như không bao giờ nêu ra. <b>Không được nói:</b> plugin tìm ra nhiều lỗi hơn, cho
+  Verdict tốt hơn hoặc ổn định hơn, giúp code sạch hơn, hay sửa sai cho các con số của Claude.</div>
+
+  <h3>Đã kiểm tra như thế nào</h3>
   <div class="grid g2">
-    <div class="card"><h4>Evaluation set</h4>
-      <p>30 file production từ 6 dự án mã nguồn mở (youtube-dl, beets, rich, requests, httpx,
-      tqdm), mỗi file ở một commit cố định. Chúng được trải đều trên ba band kích thước và trên
-      các band độ phức tạp; tối đa sáu file mỗi dự án. Được chọn bởi
-      <code>scripts/select_evaluation_set.py</code> với một seed cố định. Chỉ lưu tham chiếu,
-      không bao giờ lưu bản sao.</p></div>
     <div class="card"><h4>Không có người chấm</h4>
-      <p>Ban đầu tập này cũng được định để con người chấm tay, nhưng không có người chấm nào. Vì vậy
-      các Approach được so sánh với nhau trên cùng 150 cặp file × Characteristic, bằng những
-      thước đo không cần câu trả lời của con người. Cách chọn file:
-      <code>docs/evaluation/evaluation-set.md</code>.</p></div>
+      <p>Ban đầu các file được định để con người chấm tay, nhưng không có người chấm nào. Vì vậy các
+      Approach được so sánh với nhau, và với những file đã biết trước Verdict đúng.</p></div>
+    <div class="card"><h4>Evaluation set</h4>
+      <p>30 file production từ 6 dự án mã nguồn mở, mỗi file ở một commit cố định, được chọn bởi
+      <code>scripts/select_evaluation_set.py</code> với một seed cố định. Chỉ lưu tham chiếu.</p></div>
+    <div class="card"><h4>Planted defect</h4>
+      <p>Một lỗi được thêm vào bản sao của một file, không làm thay đổi hành vi của code. Một Approach
+      phát hiện được lỗi khi nó cho <code>fail</code> Characteristic bị lỗi đó làm xấu đi nhiều hơn so
+      với trên file gốc.</p></div>
+    <div class="card"><h4>Các nghiên cứu held-out</h4>
+      <p>Skill đã được cải thiện dựa trên các tập đầu tiên, nên các tập đó không chứng minh được gì. Mỗi
+      nghiên cứu dùng các dự án mới, với tiêu chí được viết ra và skill được đóng băng trước mọi
+      Run trên các dự án đó.</p></div>
   </div>
 
   <h3>Các Approach được so sánh</h3>
   <table>
     <tr><th>Approach</th><th>Cách nó quyết định</th><th>Vì sao có nó</th></tr>
-    <tr><td><code>size-only</code></td><td><code>pass</code> mọi thứ nếu file có ≤ 275 dòng code, ngược lại <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>Một baseline ngây ngô nhưng mạnh đến bất ngờ: trong nghiên cứu đó nó khớp với đồng thuận của chuyên gia 91% số lần.</td></tr>
+    <tr><td><code>size-only</code></td><td><code>pass</code> mọi thứ nếu file có ≤ 275 dòng code, ngược lại <code>fail</code> (Borg, Ezzouhri &amp; Tornhill, ICSME 2024)</td><td>Một baseline đơn giản nhưng mạnh đến bất ngờ: trong nghiên cứu đó nó khớp với đồng thuận của chuyên gia 91% số lần.</td></tr>
     <tr><td><code>ratings-only</code></td><td><code>pass</code> nếu Rating của Characteristic là <code>+</code> hoặc <code>++</code>, <code>fail</code> nếu thấp hơn, <code>unknown</code> nếu không có Rating</td><td>Cho thấy riêng các con số đạt được đến đâu, không cần Claude.</td></tr>
-    <tr><td><code>claude-code-skill</code></td><td>Chạy <code>claude -p</code> ở chế độ headless trong checkout, chỉ với plugin này, các tool chỉ đọc và output có cấu trúc. Tốn tiền (có giới hạn chi phí cho mỗi file).</td><td>Chính là sản phẩm.</td></tr>
-    <tr><td><code>claude-code-without-plugin</code></td><td>Cùng kiểu Run headless, cùng model, tool và output, nhưng không có plugin và không có MCP server nào; câu hỏi nằm trong prompt thay vì trong skill</td><td>Claude tự làm một mình: thứ mà plugin phải vượt qua. Các tiêu chí được cố định trong <code>docs/evaluation/success-criteria.md</code>.</td></tr>
+    <tr><td><code>claude-code-skill</code></td><td>Chạy <code>claude -p</code> ở chế độ headless trong checkout, chỉ với plugin này, các tool chỉ đọc và output có cấu trúc. Có dùng Claude, với giới hạn chi phí cho mỗi file.</td><td>Chính là sản phẩm.</td></tr>
+    <tr><td><code>claude-code-without-plugin</code></td><td>Cùng kiểu Run headless, cùng model, tool và output, không có plugin hay MCP server nào; câu hỏi nằm trong prompt</td><td>Claude tự làm một mình: thứ mà plugin phải vượt qua.</td></tr>
+    <tr><td><code>claude-code-rubric-only</code></td><td>Chỉ có rubric của skill, không có MCP server hay Measure nào</td><td>Tách phần hướng dẫn ra khỏi các con số.</td></tr>
+    <tr><td><code>claude-code-measures-only</code></td><td>Chỉ có MCP server, không có skill</td><td>Tách các con số ra khỏi phần hướng dẫn.</td></tr>
+    <tr><td><code>claude-code-sonarqube</code></td><td>Claude Code với plugin SonarQube và một server SonarQube cục bộ</td><td>So sánh với một tool đã có sẵn.</td></tr>
     <tr><td><code>deepagents-agent</code></td><td>Agent ban đầu, chỉ dùng LLM; bị gỡ bỏ ở phase 6, nhưng các Finding đã ghi lại của nó vẫn được chấm điểm</td><td>Cho thấy đánh giá thuần LLM đạt được đến đâu.</td></tr>
   </table>
 
-  <h3>Những gì được chấm điểm</h3>
-  <ul>
-    <li><b>Leniency (độ dễ dãi)</b>: tỷ lệ <code>pass</code> của từng Approach, cho từng Characteristic và tổng thể (lệnh <code>score-evaluation</code>).</li>
-    <li><b>Stability (độ ổn định)</b>: một Run lặp lại có cho cùng Verdict không? Tỷ lệ các cặp có cùng một Verdict ở mọi lần lặp, và Krippendorff's alpha giữa các lần lặp.</li>
-    <li><b>Framing flip rate (tỷ lệ lật do cách đặt vấn đề)</b>: chạy lại skill với một prompt khẳng định "code đã qua phân tích tĩnh" và đếm số Verdict bị thay đổi (lệnh <code>flip-rate</code>).</li>
-  </ul>
-
-  <div class="note"><b>Tiêu chuẩn thành công (ADR 0001):</b>
-    <ul style="margin:6px 0 0">
-      <li>≥ 90% Characteristic có cùng Verdict qua năm Run;</li>
-      <li>flip rate được báo cáo;</li>
-      <li>100% Evidence được trích là có thật;</li>
-      <li>mọi pass hoặc fail đều trích một Measure.</li>
-    </ul>
-  </div>
-  <p>Những phần của tiêu chuẩn cần đến người chấm (accuracy so với consensus của họ, tỷ lệ pass gần
-  với tỷ lệ của họ) đã bị bỏ vào ngày 2026-12-07.</p>
+  <h3>Đọc thêm ở đâu</h3>
+  <p>Tất cả nằm trong <code>docs/evaluation/</code>: <code>computed-numbers-check.md</code> (các con số),
+  <code>held-out-study-results.md</code> và <code>second-held-out-study-results.md</code> (tìm lỗi),
+  <code>edit-check-test.md</code> (code mới) và <code>success-criteria.md</code> (các tiêu chí đầu tiên).
+  Các lệnh nằm trong <code>backend/README.md</code>.</p>
 </section>
 
 <!-- 11 -->
@@ -764,7 +794,7 @@ def process_order(order):
 <!-- 12 -->
 <section id="repo">
   <h2>Bản đồ repo</h2>
-  <p class="kicker">Khoảng 3.100 dòng Python với 249 test. Mọi thứ đều có một chỗ rõ ràng.</p>
+  <p class="kicker">Khoảng 5.900 dòng Python với 435 test. Mọi thứ đều có một chỗ rõ ràng. Cây dưới đây bỏ bớt một số module nhỏ.</p>
 <pre class="tree"><code>.claude-plugin/          <span class="c">marketplace.json + plugin.json (MCP server, hook, tùy chọn người dùng). Thư mục gốc của repo CHÍNH LÀ plugin.</span>
 plugin/
   skills/evaluate/       <span class="c">SKILL.md: một Finding cho mỗi Characteristic</span>
@@ -784,6 +814,8 @@ backend/                 <span class="c">dự án uv độc lập, Python 3.12</
       unit_interfacing.py   <span class="c">đếm tham số</span>
       parsed_file.py        <span class="c">parse một lần, tìm các dòng code</span>
       file_volume.py · duplication.py · module_coupling.py
+      module_state.py · hidden_dependencies.py   <span class="c">điều khiến một hàm khó test độc lập</span>
+      unit_scope.py · project_definitions.py · import_bindings.py   <span class="c">tra cứu tên cho hai module trên</span>
       production_test_split.py  <span class="c">đây có phải code test không?</span>
       file_scope.py         <span class="c">thu hẹp Measure của dự án về một file</span>
       worst_functions.py    <span class="c">top-n theo cyclomatic complexity</span>
@@ -795,19 +827,23 @@ backend/                 <span class="c">dự án uv độc lập, Python 3.12</
       characteristic_ratings.py   <span class="c">ma trận V18.0, lấy trung bình, Rating partial</span>
       project_ratings.py · file_profile.py · rating_changes.py
     evaluation/
-      evaluation_set.py     <span class="c">tải tập, checkout các commit cố định</span>
-      size_only.py · ratings_only.py · claude_code_skill.py   <span class="c">mỗi Approach một module</span>
+      evaluation_set.py     <span class="c">tải tập, checkout các commit cố định và các file có lỗi cài vào</span>
+      size_only.py · ratings_only.py   <span class="c">các Approach không dùng Claude</span>
+      claude_code_skill.py  <span class="c">mọi Approach dùng Claude Code, có và không có plugin</span>
+      sonarqube_server.py   <span class="c">SonarQube cục bộ, cho Approach dùng nó</span>
       approach_runs.py      <span class="c">chạy một Approach trên cả tập, tiếp tục từ chỗ đã dừng</span>
       recorded_findings.py  <span class="c">ghi thêm/đọc JSONL, an toàn khi crash</span>
-      agreement.py · evaluation_scores.py · score_report.py
-      framing_flips.py · rating_calibration.py
-  evaluation/              <span class="c">evaluation_set.json, calibration_set.json, calibration_risk_profiles.json</span>
+      agreement.py · evaluation_scores.py · score_report.py · framing_flips.py
+      planted_defect_*.py   <span class="c">tải, kiểm tra và chấm điểm các Planted defect</span>
+      approach_comparison.py · paired_*.py   <span class="c">so sánh có plugin với không có plugin</span>
+      rating_calibration.py
+  evaluation/              <span class="c">Evaluation set, Calibration set và các tập Planted defect, kèm patch</span>
   tests/                   <span class="c">phản chiếu src/; fixtures/sample_project là mục tiêu demo lộn xộn</span>
 docs/
   adr/0001-deliver-as-claude-code-plugin.md   <span class="c">bản ghi quyết định QUAN TRỌNG NHẤT, hãy đọc</span>
-  evaluation/evaluation-set.md · rating-calibration.md
+  evaluation/              <span class="c">kế hoạch và kết quả các nghiên cứu, kiểm tra số liệu, hiệu chỉnh</span>
   research/                <span class="c">ngưỡng SIG</span>
-scripts/                   <span class="c">select_*_set.py, calibrate_rating_thresholds.py, apply_branch_protection.sh</span>
+scripts/                   <span class="c">chọn các tập, hiệu chỉnh giới hạn, kiểm tra số liệu, bảo vệ nhánh main</span>
 .github/                   <span class="c">CI (lint-typecheck-test), Dependabot, mẫu PR, CODEOWNERS, ruleset của main</span>
 .claude/                   <span class="c">setting Claude Code của nhóm, các rule (đặt tên, comment, git, cấu trúc), skill bên thứ ba</span>
 CLAUDE.md · GLOSSARY.md · README.md · LICENSE (MIT)</code></pre>
@@ -870,15 +906,27 @@ claude plugin validate .</code></pre>
     <tr><td>2</td><td>Lấp các khoảng trống về Measure: Measure cấp file/dự án, interfacing, volume, trùng lặp, coupling, tách production/test</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>3</td><td>Risk profile, Rating cho System property, ánh xạ sang Characteristic</td><td><span class="tag ok">xong</span></td></tr>
     <tr><td>4</td><td>Harness đánh giá, các baseline, ngưỡng hiệu chỉnh</td><td><span class="tag ok">xong</span> (không có người chấm: các Approach được so sánh với nhau)</td></tr>
-    <tr><td>5</td><td>Đánh giá cho tốt: Evidence trước, bỏ qua lời tự nhận của người dùng; rubric cho từng Characteristic</td><td><span class="tag todo">đang làm</span></td></tr>
+    <tr><td>5</td><td>Đánh giá cho tốt: quyết định từ code trước, rồi đối chiếu với Measure; bỏ qua lời tự nhận của người dùng</td><td><span class="tag ok">xong</span> (chưa chứng minh được Verdict tốt hơn)</td></tr>
     <tr><td>6</td><td>Gỡ bỏ agent, API và Langfuse; viết lại tài liệu</td><td><span class="tag ok">xong</span></td></tr>
-    <tr><td>7</td><td>Phát hành: phiên bản, icon, tài liệu cài đặt</td><td><span class="tag ok">xong</span> (0.2.0, #80)</td></tr>
+    <tr><td>7</td><td>Phát hành: phiên bản, icon, tài liệu cài đặt</td><td><span class="tag ok">xong</span> (hiện là 0.2.2, #122)</td></tr>
   </table>
-  <p>Gần đây: hook, skill <code>review</code> và tool <code>rate_changes</code>; giấy phép MIT;
+  <p>Đến 0.2.0: hook, skill <code>review</code> và tool <code>rate_changes</code>; giấy phép MIT;
   một đợt sửa lỗi (#75–#79) giúp hook so sánh với đúng file trước khi sửa, chỉ đếm trùng lặp bên
   trong code production, đi theo được import của namespace package (và hiệu chỉnh lại module
   coupling), giúp <code>rate_changes</code> so sánh cùng loại với nhau, và giúp các Finding đã ghi
   lại an toàn khi crash; sau đó là phiên bản 0.2.0 với icon và tài liệu cài đặt (#80).</p>
+  <p><b>Từ sau 0.2.0</b> (2026-12-07 đến 2026-12-23):</p>
+  <ul>
+    <li>Hai nghiên cứu held-out đã so sánh Claude Code có và không có plugin, còn một thử nghiệm viết
+      code nhỏ dừng lại trước khi thử đến plugin. Sau đó dự án dừng việc kiểm tra xem Verdict có tốt
+      hơn không.</li>
+    <li>Skill <code>evaluate</code> giờ quyết định từ code trước khi gọi tool (#107).</li>
+    <li>Measure mới: module state và hidden dependencies (#103).</li>
+    <li>0.2.1 sửa những lỗi mà đợt kiểm tra số liệu tìm ra: stub <code>@overload</code>, module test ở
+      thư mục gốc, các hàm trùng tên và file đổi tên (#110, #111, #113, #114). Nó cũng giúp hook kiểm
+      tra mỗi lần sửa chạy được sau khi cài đặt bình thường (#116).</li>
+    <li>0.2.2 ghim phiên bản lizard và hiệu chỉnh lại các giới hạn (#121).</li>
+  </ul>
   <p><b>Cánh cửa một chiều (one-way door):</b> cái tên. Khi người khác đã cài plugin, đổi tên sẽ
   làm hỏng bản cài của họ. Mọi thứ khác đều có thể hoàn tác.</p>
 </section>
@@ -897,12 +945,12 @@ claude plugin validate .</code></pre>
       từ benchmark của SIG. Rating không bao giờ tự nhận là chứng nhận của SIG hay TÜV NORD.</li>
     <li><b>Hook dựa vào một trường không có trong tài liệu chính thức</b> (<code>originalFile</code>).
       Nếu thiếu, nó quay về cách dựng lại file cũ, hoặc im lặng.</li>
-    <li><b>Chưa được kiểm chứng với con người.</b> Không có người chấm, nên không có gì cho thấy
-      Verdict của skill là đúng, chỉ cho thấy chúng dễ dãi, ổn định và chống lại cách đặt vấn đề
-      đến mức nào.</li>
-    <li><b>Một vài lỗi nhỏ đã biết</b>: lizard cắt cụt một số ít hàm ngay tại chữ ký hàm (5 trên
-      14.258 hàm trong Calibration set); sửa <code>.gitignore</code> không làm mới cache của
-      working tree.</li>
+    <li><b>Chưa chứng minh được Verdict tốt hơn.</b> Không có người chấm, và các nghiên cứu
+      không cho thấy plugin giúp Claude tìm ra nhiều lỗi hơn. Xem <a href="#evaluation">mục 10</a>.</li>
+    <li><b>Hàm bị di chuyển trông như hàm mới.</b> <code>rate_changes</code> theo được các file mà git
+      nhận ra là đổi tên, nhưng một hàm chuyển sang file khác vẫn bị tính là mới.</li>
+    <li><b>Một vài điểm nhỏ đã biết</b>: các dòng của một hàm nằm trong hàm khác chỉ được tính cho hàm
+      bên trong; sửa <code>.gitignore</code> không làm mới cache của working tree.</li>
   </ul>
 </section>
 
@@ -914,14 +962,14 @@ claude plugin validate .</code></pre>
     <div class="n">1</div><div class="t"><p><code>GLOSSARY.md</code> và <code>README.md</code>: 10 phút.</p></div>
     <div class="n">2</div><div class="t"><p><code>docs/adr/0001-deliver-as-claude-code-plugin.md</code>: vì sao mọi thứ lại như vậy.</p></div>
     <div class="n">3</div><div class="t"><p><code>plugin/skills/evaluate/SKILL.md</code>: Claude thực sự được dặn làm gì.</p></div>
-    <div class="n">4</div><div class="t"><p><code>schemas.py</code>, rồi <code>measures/project_measures.py</code> → <code>ratings/risk_profiles.py</code> → <code>ratings/system_property_ratings.py</code> → <code>ratings/characteristic_ratings.py</code>. Đó là toàn bộ pipeline trong chưa đến 700 dòng.</p></div>
+    <div class="n">4</div><div class="t"><p><code>schemas.py</code>, rồi <code>measures/project_measures.py</code> → <code>ratings/risk_profiles.py</code> → <code>ratings/system_property_ratings.py</code> → <code>ratings/characteristic_ratings.py</code>. Đó là phần lõi của pipeline, trong chưa đến 800 dòng.</p></div>
     <div class="n">5</div><div class="t"><p><code>mcp_server.py</code> và <code>edit_hook.py</code>: hai adapter mà Claude Code giao tiếp.</p></div>
     <div class="n">6</div><div class="t"><p>Chạy <code>uv run maintainability-lens measure --target tests/fixtures/sample_project</code> rồi <code>claude --plugin-dir .</code> để xem nó hoạt động từ đầu đến cuối.</p></div>
   </div>
 </section>
 
 <footer>
-  Viết cho người mới, dựa trên trạng thái của <code>main</code> tại commit 44cc367 (2026-12-07). Khi
+  Viết cho người mới, dựa trên trạng thái của <code>main</code> tại commit e935ec0 (2026-12-23). Khi
   code và trang này mâu thuẫn, code và <code>docs/adr/0001</code> là đúng. Bản tiếng Anh:
   <a href="maintainability-lens-explained.html">maintainability-lens-explained.html</a>.
 </footer>
