@@ -4,7 +4,8 @@
   (there are no raters), replaced by
   [docs/evaluation/success-criteria.md](../evaluation/success-criteria.md)
 - **Date:** 2026-11-16
-- **Evidence:** [docs/research/claude-code-maintainability-tool-pivot.md](../research/claude-code-maintainability-tool-pivot.md)
+- **Evidence:** [the pivot research, as it stood at 291e92a](https://github.com/Group-Project-USTH/group-project/blob/291e92a/docs/research/claude-code-maintainability-tool-pivot.md)
+  (removed from `docs/` on 2026-12-23)
 
 ## Context
 
