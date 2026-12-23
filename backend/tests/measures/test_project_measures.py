@@ -83,6 +83,13 @@ def test_function_lines_of_code_skip_comments_and_blank_lines(tmp_path: Path) ->
     assert measure_values(tmp_path, MeasureName.FUNCTION_LINES_OF_CODE) == {"f": 2}
 
 
+def test_consecutive_one_line_functions_are_all_measured(tmp_path: Path) -> None:
+    write_module(tmp_path, "app.py", "def f(x): ...\ndef g(x): ...\ndef h(x): return x\n")
+
+    assert measure_values(tmp_path, MeasureName.FUNCTION_LINES_OF_CODE) == {"f": 1, "g": 1, "h": 1}
+    assert measure_values(tmp_path, MeasureName.CYCLOMATIC_COMPLEXITY) == {"f": 1, "g": 1, "h": 1}
+
+
 def test_cognitive_complexity_adds_the_nesting_level(tmp_path: Path) -> None:
     write_module(
         tmp_path,

@@ -26,7 +26,8 @@ profiles of every project are in
 [`backend/evaluation/calibration_risk_profiles.json`](../../backend/evaluation/calibration_risk_profiles.json),
 with the lines of code at each file fan-in value.
 
-They were measured with lizard 1.26.1. lizard 1.26.0 under-counted the lines of code of some
+They were measured with lizard 1.26.2, and the plugin installs exactly that version, so the
+limits and the Measures they are applied to come from the same tool. lizard 1.26.0 under-counted the lines of code of some
 functions, for example ones ending in a multi-line f-string; measuring with it moved four
 limits below by 0.1 percentage point and no project's Rating. Rerun the calibration whenever
 a Measure tool changes.
@@ -50,6 +51,20 @@ project's root counts as test code, and `@typing.overload` stubs are not units.
   54.8 / 27.8 / 9.3 with 100. One project more or less can move a limit by several points.
 - Five Ratings changed, each one step better: unit size for setuptools and pandas, unit
   interfacing for mcp, module coupling for numpy and oauthlib.
+
+Recalibrated on 2026-12-23 with lizard 1.26.2. Version 1.26.1 gave no lines of code or complexity
+for a function written on one line, such as `def f(): ...`, when another function follows it.
+
+- The Risk profiles of 51 of the 99 projects changed. Module coupling does not use lizard and did
+  not change.
+- Four limits moved, by at most 0.4 percentage point: unit size `+` and `o`, unit interfacing `++`
+  and `o`.
+- Eight Ratings changed, each by one step. The new Measures alone change three, all for the worse:
+  unit size for setuptools and pandas, unit interfacing for referencing. The new limits add five,
+  all for the better: unit size for fonttools, python-discovery and pytest-xdist, unit interfacing
+  for pytest-xdist and hpack.
+- Until then the plugin accepted any lizard from 1.26.0 up to 2, so an install could rate with a
+  version the limits were not calibrated on.
 
 ## Method
 
@@ -92,8 +107,8 @@ many of the 99 projects get that Rating.
 | Rating | > 15 | > 30 | > 60 | projects |
 |---|---|---|---|---|
 | `++` | 31.4 | 9.3 | 0.0 | 5 |
-| `+` | 56.1 | 32.2 | 10.5 | 30 |
-| `o` | 66.6 | 44.4 | 21.4 | 30 |
+| `+` | 56.2 | 32.5 | 10.7 | 31 |
+| `o` | 66.7 | 44.5 | 21.4 | 29 |
 | `-` | 78.7 | 63.2 | 37.8 | 30 |
 | `--` | above | above | above | 4 |
 
@@ -101,9 +116,9 @@ many of the 99 projects get that Rating.
 
 | Rating | > 2 | > 4 | > 6 | projects |
 |---|---|---|---|---|
-| `++` | 16.4 | 2.1 | 0.0 | 5 |
-| `+` | 31.7 | 12.5 | 6.4 | 31 |
-| `o` | 40.9 | 22.3 | 11.9 | 29 |
+| `++` | 16.8 | 2.3 | 0.0 | 6 |
+| `+` | 31.7 | 12.5 | 6.4 | 30 |
+| `o` | 40.5 | 22.1 | 11.8 | 29 |
 | `-` | 62.1 | 38.5 | 30.7 | 30 |
 | `--` | above | above | above | 4 |
 
@@ -124,7 +139,7 @@ fan-in above 3, and no limit can split a tie at zero.
 
 | | > low | > moderate | > high |
 |---|---|---|---|
-| Unit size, Python `+` | 56.1 | 32.2 | 10.5 |
+| Unit size, Python `+` | 56.2 | 32.5 | 10.7 |
 | Unit size, V18.1 4 stars | 48.0 | 24.2 | 9.1 |
 | Unit interfacing, Python `+` | 31.7 | 12.5 | 6.4 |
 | Unit interfacing, V18.1 4 stars | 15.4 | 3.4 | 0.9 |
