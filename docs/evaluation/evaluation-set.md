@@ -22,7 +22,7 @@ uv run --project backend python scripts/select_evaluation_set.py <checkout-folde
 ```
 
 The same script drew the originals of the fresh planted-defect set
-([`planted-defects-fresh.md`](planted-defects-fresh.md)) with `--seed 20261216 --id-prefix N
+([its record at 291e92a](https://github.com/Group-Project-USTH/group-project/blob/291e92a/docs/evaluation/planted-defects-fresh.md)) with `--seed 20261216 --id-prefix N
 --exclude backend/evaluation/evaluation_set.json`.
 
 Only references (repository, commit and path) are stored, never copies. The projects are

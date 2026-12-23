@@ -806,7 +806,7 @@ backend/                 <span class="c">dự án uv độc lập, Python 3.12</
 docs/
   adr/0001-deliver-as-claude-code-plugin.md   <span class="c">bản ghi quyết định QUAN TRỌNG NHẤT, hãy đọc</span>
   evaluation/evaluation-set.md · rating-calibration.md
-  research/                <span class="c">nghiên cứu pivot, ngưỡng SIG, ghi chú về SonarQube</span>
+  research/                <span class="c">ngưỡng SIG</span>
 scripts/                   <span class="c">select_*_set.py, calibrate_rating_thresholds.py, apply_branch_protection.sh</span>
 .github/                   <span class="c">CI (lint-typecheck-test), Dependabot, mẫu PR, CODEOWNERS, ruleset của main</span>
 .claude/                   <span class="c">setting Claude Code của nhóm, các rule (đặt tên, comment, git, cấu trúc), skill bên thứ ba</span>
@@ -858,8 +858,8 @@ claude plugin validate .</code></pre>
   <h2>Lịch sử và quyết định</h2>
   <p class="kicker">Vì sao nó trông như thế này. Bản ghi đầy đủ: <code>docs/adr/0001-deliver-as-claude-code-plugin.md</code>.</p>
   <p>Dự án bắt đầu với tên <i>maintainability-agent</i>: một sản phẩm chat trên web với backend
-  FastAPI và một agent DeepAgents dùng một prompt chung chung, không có Measure nào. Nghiên cứu
-  (<code>docs/research/claude-code-maintainability-tool-pivot.md</code>) cho thấy đánh giá chỉ
+  FastAPI và một agent DeepAgents dùng một prompt chung chung, không có Measure nào. <a href="https://github.com/Group-Project-USTH/group-project/blob/291e92a/docs/research/claude-code-maintainability-tool-pivot.md">Nghiên cứu</a>
+  cho thấy đánh giá chỉ
   bằng LLM là không đáng tin, và không tool nào hiện có (SonarQube, CodeScene, SIG, Codacy,
   DeepSource) đưa ra Verdict cho từng Characteristic dựa trên Measure. Vì vậy ngày 2026-11-16 nhóm
   chuyển hướng (pivot) sang một plugin Claude Code và đổi tên thành <b>maintainability-lens</b>.</p>

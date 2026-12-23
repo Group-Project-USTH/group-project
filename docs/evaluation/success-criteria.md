@@ -76,7 +76,7 @@ Verdict going against the Rating "must say why", not whether it would accept the
 without rework. So the step 2 Runs and the first planted-defect Runs (2026-12-09) gave the
 two Approaches different questions. Their numbers stand as recorded, with that difference.
 The skill now asks the question above. The fresh planted-defect set
-(`planted-defects-fresh.md`) tests the skill both before and after this change.
+([its record at 291e92a](https://github.com/Group-Project-USTH/group-project/blob/291e92a/docs/evaluation/planted-defects-fresh.md)) tests the skill both before and after this change.
 
 ## Changed on 2026-12-17
 
